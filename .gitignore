@@ -1,0 +1,24 @@
+# Local environments and downloads
+software/.venv/
+software/wheelhouse/
+/data/
+/tmp/
+archives/local_history/
+
+# Regenerable inference output; reviewed JSON summaries stay versioned
+software/artifacts/audio_inventory.json
+software/artifacts/parameters/
+software/artifacts/vectors/
+software/artifacts/*.npz
+software/artifacts/*.log
+software/artifacts/installed_dependencies.json
+software/*.log
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Authentication/configuration must never be committed
+.env
+.env.*
+*.pem
+*.key

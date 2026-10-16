@@ -1,0 +1,68 @@
+{
+  "accuracy": {
+    "reference_top1_percent": 97.90776152980878,
+    "candidate_top1_percent": 97.90776152980878,
+    "drop_percentage_points": 0.0,
+    "graduate_accuracy_gate": true
+  },
+  "tensors": {
+    "label": {
+      "passed": true,
+      "mode": "bits",
+      "shape": [
+        4445
+      ],
+      "dtype": "int32",
+      "max_abs_error": 0.0,
+      "rmse": 0.0,
+      "nrmse": 0.0,
+      "first_difference": null,
+      "mismatch_count": 0,
+      "candidate_nonfinite": 0,
+      "saturation_count": 0,
+      "overflow_count": 0,
+      "reference_min": 0.0,
+      "reference_max": 11.0
+    },
+    "logits": {
+      "passed": true,
+      "mode": "bits",
+      "shape": [
+        4445,
+        12
+      ],
+      "dtype": "float32",
+      "max_abs_error": 0.0,
+      "rmse": 0.0,
+      "nrmse": 0.0,
+      "first_difference": null,
+      "mismatch_count": 0,
+      "candidate_nonfinite": 0,
+      "saturation_count": 0,
+      "overflow_count": 0,
+      "reference_min": -2.368072032928467,
+      "reference_max": 4.638411521911621
+    },
+    "prediction": {
+      "passed": true,
+      "mode": "bits",
+      "shape": [
+        4445
+      ],
+      "dtype": "int64",
+      "max_abs_error": 0.0,
+      "rmse": 0.0,
+      "nrmse": 0.0,
+      "first_difference": null,
+      "mismatch_count": 0,
+      "candidate_nonfinite": 0,
+      "saturation_count": 0,
+      "overflow_count": 0,
+      "reference_min": 0.0,
+      "reference_max": 11.0
+    }
+  },
+  "first_divergence": null,
+  "passed": true,
+  "candidate_event_policy": "Saturation/overflow counters must be supplied by candidate backend; not inferred from decoded values"
+}

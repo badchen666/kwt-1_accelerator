@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "scope": "All frozen manifests regenerated from verified archive without expanded full training/testing data",
+  "manifest_sha256": {
+    "calibration.jsonl": "14088395bf191397af1896a575fe3913f587ac7623a8bf75b82a7ff331bb2cd7",
+    "enumeration.json": "3cd9f7d1fd7b416e440b8b40e5d353ee6d64d639ff6f5c219c11b74e16e38412",
+    "smoke.jsonl": "99e05857b05b5e1ab2a9dba038b4c49a53da319f327ebbb2b27e56dfc9823754",
+    "testing.jsonl": "585bb3947c068e4ab82ad2e0a27a0b2c02aa454d53e0dfc422e82d6d643f1119",
+    "training.jsonl": "ed9aeaafcdd3f6f9b36e3d7c5488a3cc96d75f16ca3db08c1b7504c86065bbcd",
+    "validation.jsonl": "01b8fe8fdc2039f16777ae6e9d411ba22bcccf7cfc6a1226d82a62d641231a5c"
+  }
+}

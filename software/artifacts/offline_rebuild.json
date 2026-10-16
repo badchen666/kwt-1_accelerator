@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "scope": "same physical Windows machine, new project directory, new venv, no Git metadata, offline wheel installation",
+  "second_physical_machine_tested": false,
+  "relocated_root": "D:\\2026_design\\tmp\\kwt1_offline_reproduction",
+  "python": "D:\\2026_design\\tmp\\kwt1_offline_reproduction\\software\\.venv\\Scripts\\python.exe",
+  "original_environment_not_used": true,
+  "dependency_set_identical": true,
+  "smoke_samples": 48,
+  "all_layer_checkpoint_arrays_identical": {
+    "validation_000000.npz": true,
+    "validation_000009.npz": true,
+    "validation_000010.npz": true
+  },
+  "install_log_sha256": "3b07f1cc3ab82411f499dde11f7d498bf9506ccfaadad632396401062e7aeda5",
+  "smoke_log_sha256": "5c455fe587b9e165aeb7e233309925c6a86af6b8ff5d926ae3b14046aa531fc2"
+}

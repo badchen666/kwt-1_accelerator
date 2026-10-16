@@ -1,0 +1,110 @@
+{
+  "passed": true,
+  "labels": [
+    "_silence_",
+    "_unknown_",
+    "yes",
+    "no",
+    "up",
+    "down",
+    "left",
+    "right",
+    "on",
+    "off",
+    "stop",
+    "go"
+  ],
+  "enumeration_sha256": "3cd9f7d1fd7b416e440b8b40e5d353ee6d64d639ff6f5c219c11b74e16e38412",
+  "audio_checks": {
+    "total": 105829,
+    "shorter_than_1s": 10435,
+    "exactly_1s": 95394
+  },
+  "corpus_split_counts": {
+    "training": 84843,
+    "validation": 9981,
+    "testing": 11005
+  },
+  "corpus_speaker_counts": {
+    "training": 2112,
+    "validation": 256,
+    "testing": 250
+  },
+  "intersections": {
+    "training__validation": {
+      "real_file_count": 0,
+      "speaker_count": 0
+    },
+    "training__testing": {
+      "real_file_count": 0,
+      "speaker_count": 0
+    },
+    "validation__testing": {
+      "real_file_count": 0,
+      "speaker_count": 0
+    }
+  },
+  "counts": {
+    "validation": {
+      "_unknown_": 371,
+      "on": 363,
+      "left": 352,
+      "right": 363,
+      "no": 406,
+      "_silence_": 371,
+      "yes": 397,
+      "up": 350,
+      "down": 377,
+      "stop": 350,
+      "off": 373,
+      "go": 372
+    },
+    "testing": {
+      "stop": 411,
+      "go": 402,
+      "yes": 419,
+      "no": 405,
+      "_silence_": 408,
+      "_unknown_": 408,
+      "right": 396,
+      "left": 412,
+      "down": 406,
+      "off": 402,
+      "up": 425,
+      "on": 396
+    },
+    "training": {
+      "no": 3130,
+      "yes": 3228,
+      "_unknown_": 3077,
+      "_silence_": 3077,
+      "stop": 3111,
+      "on": 3086,
+      "right": 3019,
+      "down": 3134,
+      "left": 3037,
+      "up": 2948,
+      "go": 3106,
+      "off": 2970
+    }
+  },
+  "smoke_count": 48,
+  "calibration_count": 1024,
+  "calibration_counts": {
+    "stop": 100,
+    "right": 97,
+    "down": 80,
+    "left": 87,
+    "on": 78,
+    "go": 97,
+    "_unknown_": 83,
+    "yes": 81,
+    "no": 85,
+    "off": 76,
+    "up": 87,
+    "_silence_": 73
+  },
+  "waveform_policy": "TF PCM int16 / 32768; first 16000 samples then right zero pad; no augmentation; silence all zero; float32 little endian hash",
+  "testing_policy": "indexed and audited only; no tuning or evaluation",
+  "official_600": "not available; no claim of official evaluation set"
+}

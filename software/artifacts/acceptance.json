@@ -1,0 +1,96 @@
+{
+  "passed": true,
+  "scope": "Hardware-independent software prework P0-1 through P0-6",
+  "requirements": {
+    "P0-1": {
+      "passed": true,
+      "evidence": [
+        "assets.json",
+        "strict_restore.json",
+        "environment.json",
+        "inference_config.json"
+      ],
+      "description": "162 inference variables exactly equal checkpoint; no optimizer execution"
+    },
+    "P0-2": {
+      "passed": true,
+      "evidence": [
+        "data_audit.json",
+        "manifests/",
+        "../../provenance/dataset_archive.json"
+      ],
+      "description": "Official split and unknown/silence selection, frozen actual enumeration and ordered manifests; zero cross-split speaker overlap"
+    },
+    "P0-3": {
+      "passed": true,
+      "evidence": [
+        "smoke.json",
+        "validation.json",
+        "validation_predictions.npz",
+        "misclassified.json"
+      ],
+      "description": "Full 4445 validation samples, Top-1 97.907762%"
+    },
+    "P0-4": {
+      "passed": true,
+      "evidence": [
+        "smoke.json",
+        "vectors/",
+        "validation.json"
+      ],
+      "description": "Waveform -> frontend -> full [99,64] encoder -> CLS classifier; split/reconnect agrees"
+    },
+    "P0-5": {
+      "passed": true,
+      "evidence": [
+        "parameters/fp32.npz",
+        "parameters/layout.json",
+        "vectors/layout.json",
+        "smoke.json"
+      ],
+      "description": "All 12 layers and classifier replayed from exported arrays by independent NumPy/SciPy implementation"
+    },
+    "P0-6": {
+      "passed": true,
+      "evidence": [
+        "calibration.json",
+        "calibration_0512.json",
+        "selftest.json",
+        "dot_boundary_vectors.npz"
+      ],
+      "description": "1024 training samples, all layers/operators, exact moments/histograms and sampled quantiles; comparator failure injection passes"
+    }
+  },
+  "manifest_sha256": {
+    "calibration.jsonl": "14088395bf191397af1896a575fe3913f587ac7623a8bf75b82a7ff331bb2cd7",
+    "smoke.jsonl": "99e05857b05b5e1ab2a9dba038b4c49a53da319f327ebbb2b27e56dfc9823754",
+    "testing.jsonl": "585bb3947c068e4ab82ad2e0a27a0b2c02aa454d53e0dfc422e82d6d643f1119",
+    "training.jsonl": "ed9aeaafcdd3f6f9b36e3d7c5488a3cc96d75f16ca3db08c1b7504c86065bbcd",
+    "validation.jsonl": "01b8fe8fdc2039f16777ae6e9d411ba22bcccf7cfc6a1226d82a62d641231a5c"
+  },
+  "offline_rebuild": {
+    "passed": true,
+    "scope": "same physical Windows machine, new project directory, new venv, no Git metadata, offline wheel installation",
+    "second_physical_machine_tested": false,
+    "relocated_root": "D:\\2026_design\\tmp\\kwt1_offline_reproduction",
+    "python": "D:\\2026_design\\tmp\\kwt1_offline_reproduction\\software\\.venv\\Scripts\\python.exe",
+    "original_environment_not_used": true,
+    "dependency_set_identical": true,
+    "smoke_samples": 48,
+    "all_layer_checkpoint_arrays_identical": {
+      "validation_000000.npz": true,
+      "validation_000009.npz": true,
+      "validation_000010.npz": true
+    },
+    "install_log_sha256": "3b07f1cc3ab82411f499dde11f7d498bf9506ccfaadad632396401062e7aeda5",
+    "smoke_log_sha256": "5c455fe587b9e165aeb7e233309925c6a86af6b8ff5d926ae3b14046aa531fc2"
+  },
+  "limits": [
+    "Not an accepted integer/MXFP backend or RTL signoff",
+    "No final format, scales, approximation or memory layout frozen",
+    "Quantiles estimated from deterministic samples; min/max and moments/histograms exact",
+    "Official 600-sample list unavailable; test split not used for tuning or evaluation",
+    "Offline new-directory environment tested on this physical machine; actual second physical machine not tested",
+    "Large generated tensors, full audio inventory and environments are excluded from Git; regenerate with documented commands"
+  ]
+}

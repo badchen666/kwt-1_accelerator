@@ -1,0 +1,30 @@
+{
+  "per_layer_macs": {
+    "qkv": 1216512,
+    "attention_qk": 627264,
+    "attention_pv": 627264,
+    "attention_output": 405504,
+    "ffn1": 1622016,
+    "ffn2": 1622016
+  },
+  "encoder_macs_per_sample": 73446912,
+  "mac_definition": "one multiplication and accumulation counted as one MAC; no cycle/area claim",
+  "fp32_encoder_input_bytes": 25344,
+  "fp32_encoder_output_bytes": 25344,
+  "fp32_encoder_parameter_bytes": 2390016,
+  "per_layer_activation_shapes": {
+    "qkv": [
+      99,
+      64
+    ],
+    "scores": [
+      99,
+      99
+    ],
+    "ffn": [
+      99,
+      256
+    ]
+  },
+  "minimal_encoder_transfer_policy": "input+output+weights once; cache reuse and physical packing not assumed"
+}

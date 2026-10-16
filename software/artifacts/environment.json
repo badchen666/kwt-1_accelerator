@@ -1,0 +1,16 @@
+{
+  "python": "3.9.12 (main, Apr  4 2022, 05:22:27) [MSC v.1916 64 bit (AMD64)]",
+  "executable": "D:\\2026_design\\software\\.venv\\Scripts\\python.exe",
+  "platform": "Windows-10-10.0.26200-SP0",
+  "tensorflow": "2.10.1",
+  "tensorflow_addons": "0.18.0",
+  "numpy": "1.23.5",
+  "devices": [
+    "PhysicalDevice(name='/physical_device:CPU:0', device_type='CPU')"
+  ],
+  "env": {
+    "CUDA_VISIBLE_DEVICES": "-1",
+    "TF_ENABLE_ONEDNN_OPTS": "0"
+  },
+  "upstream_commit": "237e4097afd4f6851e0b82f0a8d65c2dfe8eae30"
+}

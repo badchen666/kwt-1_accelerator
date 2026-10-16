@@ -1,0 +1,138 @@
+[
+  {
+    "Path": "tmp",
+    "Bytes": 4776673838.0
+  },
+  {
+    "Path": "research",
+    "Bytes": 1311597538.0
+  },
+  {
+    "Path": "software/wheelhouse",
+    "Bytes": 376622291.0
+  },
+  {
+    "Path": "docs/模块复用与验收清单.md",
+    "Bytes": 10909
+  },
+  {
+    "Path": "docs/开源模块调研与落地方案.md",
+    "Bytes": 42333
+  },
+  {
+    "Path": "docs/LLMT_mxfp_v5迁移评估.md",
+    "Bytes": 18953
+  },
+  {
+    "Path": "data/downloads/speech_commands_v0.02.tar.gz",
+    "Bytes": 2428923189
+  },
+  {
+    "Path": "software/artifacts/audio_inventory.json",
+    "Bytes": 34487802
+  },
+  {
+    "Path": "tmp",
+    "Bytes": 1487715324.0
+  },
+  {
+    "Path": "software/artifacts/parameters",
+    "Bytes": 2707412.0
+  },
+  {
+    "Path": "software/artifacts/vectors",
+    "Bytes": 21374173.0
+  },
+  {
+    "Path": "software\\artifacts\\dot_boundary_vectors.npz",
+    "Bytes": 10821
+  },
+  {
+    "Path": "software\\artifacts\\validation_predictions.npz",
+    "Bytes": 195491
+  },
+  {
+    "Path": "software\\acceptance_run.log",
+    "Bytes": 6131
+  },
+  {
+    "Path": "software\\clean_clone.log",
+    "Bytes": 14918
+  },
+  {
+    "Path": "software\\clone_fetch.log",
+    "Bytes": 217
+  },
+  {
+    "Path": "software\\curated_acceptance.log",
+    "Bytes": 6884
+  },
+  {
+    "Path": "software\\curated_data_audit.log",
+    "Bytes": 234
+  },
+  {
+    "Path": "software\\data_sequential.log",
+    "Bytes": 179
+  },
+  {
+    "Path": "software\\data.log",
+    "Bytes": 0
+  },
+  {
+    "Path": "software\\final_smoke.log",
+    "Bytes": 5600
+  },
+  {
+    "Path": "software\\git_add.log",
+    "Bytes": 228
+  },
+  {
+    "Path": "software\\git_commit.log",
+    "Bytes": 11468
+  },
+  {
+    "Path": "software\\git_diff_check.log",
+    "Bytes": 0
+  },
+  {
+    "Path": "software\\history_archive.log",
+    "Bytes": 280
+  },
+  {
+    "Path": "software\\minimal_smoke.log",
+    "Bytes": 6277
+  },
+  {
+    "Path": "software\\prepare_minimal_data.log",
+    "Bytes": 66
+  },
+  {
+    "Path": "software\\probe.log",
+    "Bytes": 5804
+  },
+  {
+    "Path": "software\\reproduce.log",
+    "Bytes": 105
+  },
+  {
+    "Path": "software\\selftest.log",
+    "Bytes": 677
+  },
+  {
+    "Path": "software\\wheelhouse_complete.log",
+    "Bytes": 8048
+  },
+  {
+    "Path": "software\\wheelhouse.log",
+    "Bytes": 9754
+  },
+  {
+    "Path": "software\\artifacts\\offline_install.log",
+    "Bytes": 6382
+  },
+  {
+    "Path": "software\\artifacts\\offline_smoke.log",
+    "Bytes": 5630
+  }
+]

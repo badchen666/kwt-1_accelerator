@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "scope": "Actual Git clone, brand new online-installed venv, no external dataset, same Windows machine",
+  "online_bootstrap_passed": true,
+  "dependency_versions_identical": true,
+  "smoke_samples": 48,
+  "strict_restore_variables": 162,
+  "runtime_git_blobs_identical": true,
+  "runtime_blob_count": 121,
+  "debug_tensors_identical": {
+    "validation_000000.npz": true,
+    "validation_000009.npz": true,
+    "validation_000010.npz": true
+  },
+  "compared_tensor_count": 699,
+  "second_physical_machine_tested": false
+}

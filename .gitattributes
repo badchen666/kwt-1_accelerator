@@ -1,0 +1,8 @@
+* text=auto eol=lf
+# Preserve pinned upstream and fixture bytes for SHA-256 verification.
+third_party/** -text
+tests/fixtures/** -text
+software/artifacts/manifests/** -text
+*.pdf -text
+*.npz -text
+*.wav -text

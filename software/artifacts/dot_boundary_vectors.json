@@ -1,0 +1,62 @@
+{
+  "K64/zero": {
+    "length": 64,
+    "mathematical_sum_fp64": 0.0,
+    "policy": "format-independent input; final encoded golden depends on rounding, accumulation and overflow contract"
+  },
+  "K64/cancel": {
+    "length": 64,
+    "mathematical_sum_fp64": 0.0,
+    "policy": "format-independent input; final encoded golden depends on rounding, accumulation and overflow contract"
+  },
+  "K64/random": {
+    "length": 64,
+    "mathematical_sum_fp64": -174.46602781432654,
+    "policy": "format-independent input; final encoded golden depends on rounding, accumulation and overflow contract"
+  },
+  "K64/large": {
+    "length": 64,
+    "mathematical_sum_fp64": 68715282496.0,
+    "policy": "format-independent input; final encoded golden depends on rounding, accumulation and overflow contract"
+  },
+  "K99/zero": {
+    "length": 99,
+    "mathematical_sum_fp64": 0.0,
+    "policy": "format-independent input; final encoded golden depends on rounding, accumulation and overflow contract"
+  },
+  "K99/cancel": {
+    "length": 99,
+    "mathematical_sum_fp64": -1.0,
+    "policy": "format-independent input; final encoded golden depends on rounding, accumulation and overflow contract"
+  },
+  "K99/random": {
+    "length": 99,
+    "mathematical_sum_fp64": -51.311376231852556,
+    "policy": "format-independent input; final encoded golden depends on rounding, accumulation and overflow contract"
+  },
+  "K99/large": {
+    "length": 99,
+    "mathematical_sum_fp64": 106293952611.0,
+    "policy": "format-independent input; final encoded golden depends on rounding, accumulation and overflow contract"
+  },
+  "K256/zero": {
+    "length": 256,
+    "mathematical_sum_fp64": 0.0,
+    "policy": "format-independent input; final encoded golden depends on rounding, accumulation and overflow contract"
+  },
+  "K256/cancel": {
+    "length": 256,
+    "mathematical_sum_fp64": 0.0,
+    "policy": "format-independent input; final encoded golden depends on rounding, accumulation and overflow contract"
+  },
+  "K256/random": {
+    "length": 256,
+    "mathematical_sum_fp64": -122.5108435065772,
+    "policy": "format-independent input; final encoded golden depends on rounding, accumulation and overflow contract"
+  },
+  "K256/large": {
+    "length": 256,
+    "mathematical_sum_fp64": 274861129984.0,
+    "policy": "format-independent input; final encoded golden depends on rounding, accumulation and overflow contract"
+  }
+}
