@@ -1,0 +1,14 @@
+{
+  "n": 4445,
+  "ok": 4350,
+  "top1": 97.8628,
+  "E0_top1": 97.93,
+  "E2s_top1": 97.84,
+  "drop_vs_E0_pp": 0.0672,
+  "threshold_2pp": 95.93,
+  "margin_pp": 1.9328,
+  "flips_vs_E0": 18,
+  "bitexact_right_E0_wrong": 6,
+  "bitexact_wrong_E0_right": 9,
+  "both_right": 4344
+}

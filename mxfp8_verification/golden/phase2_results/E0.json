@@ -1,0 +1,8 @@
+{
+  "top1": 97.9302587176603,
+  "cfg": {
+    "w_quant": [],
+    "a_quant": [],
+    "nonlin_fp16": false
+  }
+}

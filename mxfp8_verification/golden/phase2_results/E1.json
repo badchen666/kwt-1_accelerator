@@ -1,0 +1,15 @@
+{
+  "top1": 97.84026996625423,
+  "cfg": {
+    "w_quant": [
+      "patch",
+      "qkv",
+      "comb",
+      "ffn1",
+      "ffn2",
+      "head"
+    ],
+    "a_quant": [],
+    "nonlin_fp16": false
+  }
+}

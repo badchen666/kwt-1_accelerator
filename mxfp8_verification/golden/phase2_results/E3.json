@@ -1,0 +1,26 @@
+{
+  "top1": 97.88526434195725,
+  "n_ok": 4351,
+  "n": 4445,
+  "cfg": {
+    "w_quant": [
+      "patch",
+      "qkv",
+      "comb",
+      "ffn1",
+      "ffn2",
+      "head"
+    ],
+    "a_quant": [
+      "patch",
+      "qkv",
+      "qk",
+      "av",
+      "comb",
+      "ffn1",
+      "ffn2",
+      "head"
+    ],
+    "nonlin_fp16": true
+  }
+}
