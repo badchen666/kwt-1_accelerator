@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "contract": "LN64-Q88-RSQRT-NORM2-LUT-Q17-RNE-v1",
+  "address_bits": 6,
+  "fraction_bits": 12,
+  "entries_per_parity": 65,
+  "total_table_bits": 2340,
+  "cases": 69940,
+  "nonconstant_cases": 69924,
+  "valid_nonconstant_cases": 69908,
+  "range_error_cases": 16,
+  "constant_cases": 16,
+  "expected_rtl_latency_cycles": 3,
+  "expected_rtl_initiation_interval": 1
+}

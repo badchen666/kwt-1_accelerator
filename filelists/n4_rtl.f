@@ -1,0 +1,12 @@
+../rtl/layernorm/ln_q88_rsqrt_lut_rom.sv
+../rtl/layernorm/ln_q88_rsqrt_lut.sv
+../rtl/layernorm/ln_q88_online_stats.sv
+../rtl/layernorm/ln_q88_online_stats4.sv
+../rtl/layernorm/ln_q88_n4_slot_scheduler.sv
+../rtl/layernorm/ln_q88_rsqrt_scheduler.sv
+../rtl/layernorm/ln_q88_rsqrt_scheduler_ii8.sv
+../rtl/layernorm/ln_q88_rsqrt_scheduler_x4.sv
+../rtl/layernorm/ln_q88_normalize8.sv
+../rtl/layernorm/ln_q88_normalize4.sv
+../syn/dc/rtl/softmax_s_vector_fifo_dc.sv
+../rtl/layernorm/ln_q88_n4_top.sv

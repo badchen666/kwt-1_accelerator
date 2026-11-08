@@ -1,0 +1,12 @@
+# Keep RTL, scripts, filelists and verification vectors deterministic across OSes.
+* text=auto eol=lf
+
+# Binary simulation inputs and generated numeric archives.
+*.bin binary
+*.npz binary
+*.npy binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.zip binary
+*.ddc binary

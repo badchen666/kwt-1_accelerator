@@ -1,0 +1,17 @@
+{
+  "status": "PASS",
+  "contract": "LN64-Q88-ONLINE-D64-4CTX-v2",
+  "rows": 4388,
+  "groups": 1097,
+  "entries": 35104,
+  "constant_rows": 11,
+  "sha256": {
+    "n3_x.mem": "67801ee32d17cb218c6545313328cf9d80acb23ea28e428e157742bd0d325cb3",
+    "n3_s.mem": "991ea516d412707665e6215907664b8a06d960930cf4c5eee03f50fa87de7702",
+    "n3_q.mem": "03bf6c30def42db86d27904f2ad955d5abaefc0da32f7fcf1c6069c8d91ebfb9",
+    "n3_d.mem": "459be1b299e79b96aa59f0362cf3885bbf4473c12b12e43979a438d780bd28e2",
+    "n3_v.mem": "dc9da15eeabc3e62398ae4d7ab879dd0bec74cbc4539648c7f5101205cd9d1c2",
+    "n3_flags.mem": "417dc507169bc9d37e884ed2e95449d646542f7fc5813e175a79992142b0f4db"
+  },
+  "note": "S/Q/D/V are independent whole-row integer references; downstream rsqrt/affine errors do not suppress N3 statistics."
+}

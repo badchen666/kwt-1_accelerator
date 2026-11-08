@@ -1,0 +1,32 @@
+{
+  "status": "PASS",
+  "contract": "LN64-Q88-SIGNED-MXFP8-E4M3-RNE-v1",
+  "source_n4_y_sha256": "7e634532fd5d67bb45ebbbd6e856a15e485b277f379dce9c878e73d0e3337499",
+  "groups": 1092,
+  "rows": 4368,
+  "y_entries": 34944,
+  "mxfp8_entries": 2184,
+  "directed_groups": 25,
+  "directed_valid_rows": 99,
+  "directed_mxfp8_entries": 50,
+  "scale_vectors": 32769,
+  "e4m3_vectors": 1638424,
+  "softmax_cross_checks": 4369,
+  "scale_range": [
+    103,
+    127
+  ],
+  "zero_code": "0x80",
+  "zero_scale": 127,
+  "entry_layout": "four 256-bit rows, each 32 signed E4M3 codes; four E8M0 bytes; entry=row_group*2+block_index",
+  "sha256": {
+    "n5_entry_data.mem": "e77499874657d6129ebb430dc482c482cd8407517b4c35112ad0b5546f2e5a0f",
+    "n5_entry_scale.mem": "4e28624d844634d47cf6ec8b4f99b2486372034482c62e7381806e5fdb88f896",
+    "n5_entry_maxima.mem": "b0657daae793714a730dff3128837d06dd3ce303c142aa5e1c47ae39ff89a5e7",
+    "n5_partial_entry_data.mem": "0dbb9232c6e6832d38ab82c3d407b5229c2ceeb72cc8c955760d7a820a508537",
+    "n5_partial_entry_scale.mem": "253efa6f32469a5d482cadfe34af853348d12d64b95a803d50287cef65422900",
+    "n5_partial_entry_maxima.mem": "236231765a30d60153977d07a879f851a9f2b69b15fd90561e14bba271c5085f",
+    "n5_e4m3_vectors.mem": "9604b0f8139224c51bcd00b2c0ad047120ec309c10bff92aa27b04d35256c351",
+    "n5_scale_vectors.mem": "d7119f25936b58c01e7458f3888c9c4728adf228fbf6a190229420f7de345d8a"
+  }
+}

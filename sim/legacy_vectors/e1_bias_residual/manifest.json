@@ -1,0 +1,18 @@
+{
+  "contract": "RNE_FP32(RNE_FP32(Y+bias)+residual)->S16.F11",
+  "beats": 867,
+  "real_post_elements": 6336,
+  "special_add_elements": 580,
+  "fx16_boundary_elements": 16,
+  "sources": {
+    "fp32_special_cross": 73,
+    "fx16_rne_boundaries": 2,
+    "real_post_projected_bias_residual": 792
+  },
+  "errors": {
+    "0": 6621,
+    "1": 129,
+    "2": 2,
+    "3": 184
+  }
+}

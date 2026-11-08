@@ -1,0 +1,33 @@
+{
+  "status": "PASS",
+  "contract": "FFN256-Q88-ACC65-BIASPOST-GELU512Q20-MXFP8-v1",
+  "source": "real KWT-1 layer-0 LN1 output and W1/b1",
+  "rows": 99,
+  "columns": 256,
+  "row_groups": 25,
+  "acc_tiles": 1600,
+  "gelu_vectors": 3200,
+  "mxfp8_entries": 200,
+  "conversion_errors": 0,
+  "input_range": [
+    -3.44921875,
+    2.2578125
+  ],
+  "output_range": [
+    -0.171875,
+    2.23046875
+  ],
+  "max_abs_gelu_error_same_q88_input": 0.001982392073360817,
+  "source_x_sha256": "c8a77c8243a7402a2a2c64a686ee15268b3982e1c0aaf432301a246acb00b4bf",
+  "table_sha256": "9fa6b3f1e72f5b451d520b4afe94dd74c66f6fd6cb350101faa7c7b48cbdba43",
+  "entry_layout": "entry=row_group*8+block; four rows of 32 E4M3 plus four scales",
+  "sha256": {
+    "ffn1_acc65.mem": "4d53d56b25b6c413d7a220b28f56336bc8669a5f859deb4c34c782034a5e0358",
+    "ffn1_bias.mem": "070daa0f0eea7aa72eedb4c386a1e15928cdb409b545a9e5e160fa90c6854cfa",
+    "ffn1_entry_data.mem": "048584e6192d8c17c8787e3896221997eb8b1e2be642176c72def83b84927827",
+    "ffn1_entry_scale.mem": "032e96bd6b9885faf5f5eb89a3f25792d5b685c227639bfff2a0f97324029cd3",
+    "ffn1_gelu.mem": "b5a51984fcbe6234d2ef85ca331f5551d47797d296f14e9d69c8229dadfcac46",
+    "ffn1_hidden.mem": "17cdd9f2c1f0da05dcc4cccdc303248ae06c296cfad3de1acc5a341f2fc80114",
+    "ffn1_x1.mem": "c0f838c50fc1db6c34f0ec542677a73f3f5ee951e32454631287cc4753f1d55f"
+  }
+}

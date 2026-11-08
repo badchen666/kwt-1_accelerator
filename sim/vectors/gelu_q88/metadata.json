@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "contract": "GELU-Q88-LUT512-Q20-RNE-RTL4-v1",
+  "input_codes": 65536,
+  "input_range": [
+    -32768,
+    32767
+  ],
+  "layout": "{input_u16, expected_u16}",
+  "vector_sha256": "e2be127954119c733f1f5d5639a15e5b9356fc66c92c434e65a0936b027513fe",
+  "table_sha256": "9fa6b3f1e72f5b451d520b4afe94dd74c66f6fd6cb350101faa7c7b48cbdba43"
+}

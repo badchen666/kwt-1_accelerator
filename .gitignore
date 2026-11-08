@@ -1,0 +1,31 @@
+# Verilator and simulator build products
+build/
+**/build/
+**/obj_dir/
+**/obj_*/
+
+# Runtime results (checked-in baselines are under sim/baseline)
+results/
+**/results/
+!attention_top/sim/results/
+attention_top/sim/results/*
+!attention_top/sim/results/.gitkeep
+
+# Python caches and reference-model runtime output
+__pycache__/
+*.py[cod]
+**/golden/phase3_results/
+
+# EDA outputs
+WORK/
+*.ddc
+*.svf
+*.pvl
+*.syn
+*.mr
+
+# Editors and operating systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
