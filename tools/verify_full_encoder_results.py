@@ -18,6 +18,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 ARCHIVE = ROOT / "model" / "reference"
 RESULT = Path(os.environ.get("FULL_RESULT_DIR", str(ROOT / "sim" / "results" / "encoder_full")))
+INPUT = Path(os.environ.get("FULL_INPUT", str(ROOT / "sim" / "data" / "kwt1_layer0_full.bin")))
 
 
 def install_numba_fallback():
@@ -43,8 +44,8 @@ BACKEND = install_numba_fallback()
 sys.path.insert(0, str(ARCHIVE))
 sys.path.insert(0, str(ROOT / "model"))
 sys.path.insert(0, str(ROOT / "tools"))
-from kwt_bitexact import gemm_bits  # noqa: E402
-from kwt_fx16_softmax import gemm_acc65  # noqa: E402
+from kwt_bitexact import _gemm_f32, _q_w, gemm_bits  # noqa: E402
+from kwt_fx16_softmax import attention_fx16, gemm_acc65  # noqa: E402
 from ln_q88_rsqrt_lut import ERROR_NAMES, ln_rows_lut_numba, make_lut  # noqa: E402
 from gen_ln_q88_n5_vectors import make_entries  # noqa: E402
 from ffn_q88_gelu import CONTRACT as FFN1_RTL_CONTRACT, ffn1_q88  # noqa: E402
@@ -61,8 +62,74 @@ def read_packed(prefix, lines, kblocks):
     return codes, scales
 
 
+def check_attention(tensors):
+    """Recompute Attention from source X/weights, not from captured RTL intermediates."""
+    x = tensors["X"].view(np.float32)
+    q = _gemm_f32(x, _q_w(tensors["Wq"].view(np.float32)))
+    k = _gemm_f32(x, _q_w(tensors["Wk"].view(np.float32)))
+    v = _gemm_f32(x, _q_w(tensors["Wv"].view(np.float32)))
+    expected_attn, expected_fx, expected_p_codes, expected_p_scales = attention_fx16(q, k, v)
+
+    # Use this file's independent bit-level encoder: +0 is canonical 0x00,
+    # unlike kwt_bitexact's historical 0x80 zero-code compatibility quirk.
+    expected_q_codes, expected_q_scales = quantize_mxfp8(q)
+    expected_k_codes, expected_k_scales = quantize_mxfp8(k)
+    expected_v_codes, expected_v_scales = quantize_mxfp8(
+        np.pad(v.T.astype(np.float32), ((0, 0), (0, 29))))
+    expected_a_codes, expected_a_scales = quantize_mxfp8(expected_attn)
+    actual_q_codes, actual_q_scales = read_packed("q_mxfp8", 99, 2)
+    actual_k_codes, actual_k_scales = read_packed("k_mxfp8", 99, 2)
+    actual_v_codes, actual_v_scales = read_packed("v_mxfp8", 64, 4)
+    actual_a_codes, actual_a_scales = read_packed("a_mxfp8", 99, 2)
+    # V uses (K-block, column, element) FP32 writeback.  Only 99 sequence rows
+    # are real; the 29 padded rows do not participate in PV.
+    actual_v_fp32 = np.fromfile(
+        RESULT / "v_fp32.bin", dtype="<u4").reshape(4, 64, 32).transpose(0, 2, 1).reshape(128, 64)[:99]
+    expected_v_fp32 = v.astype(np.float32).view(np.uint32)
+    valid_v_mask = np.zeros((64, 4, 32), dtype=bool)
+    for block in range(4):
+        valid_v_mask[:, block, :max(0, min(32, 99 - block * 32))] = True
+
+    raw_entries = (RESULT / "p_entries.bin").read_bytes()
+    if len(raw_entries) != 100 * 132:
+        raise ValueError(f"unexpected P entry byte count: {len(raw_entries)}")
+    actual_p_codes = np.empty((99, 4, 32), dtype=np.uint8)
+    actual_p_scales = np.empty((99, 4), dtype=np.uint8)
+    for row in range(99):
+        row_group, lane = divmod(row, 4)
+        for block in range(4):
+            offset = (row_group * 4 + block) * 132
+            actual_p_codes[row, block] = np.frombuffer(
+                raw_entries[offset + lane * 32:offset + lane * 32 + 32], dtype=np.uint8)
+            actual_p_scales[row, block] = raw_entries[offset + 128 + lane]
+
+    return {
+        "source": "input X and FP32 Wq/Wk/Wv; independent MXFP8 GEMM and integer FX16 Softmax",
+        "qk_fx16_elements": int(expected_fx.size),
+        "q_mxfp8_code_mismatches": mismatch_count(actual_q_codes, expected_q_codes),
+        "q_mxfp8_scale_mismatches": mismatch_count(actual_q_scales, expected_q_scales),
+        "k_mxfp8_code_mismatches": mismatch_count(actual_k_codes, expected_k_codes),
+        "k_mxfp8_scale_mismatches": mismatch_count(actual_k_scales, expected_k_scales),
+        "v_fp32_bit_mismatches": mismatch_count(actual_v_fp32, expected_v_fp32),
+        "v_mxfp8_code_mismatches": mismatch_count(actual_v_codes[valid_v_mask], expected_v_codes[valid_v_mask]),
+        "v_mxfp8_scale_mismatches": mismatch_count(actual_v_scales, expected_v_scales),
+        "valid_v_codes": int(np.count_nonzero(valid_v_mask)),
+        "v_padded_codes_excluded": int(valid_v_mask.size - np.count_nonzero(valid_v_mask)),
+        "p_code_mismatches": mismatch_count(actual_p_codes, expected_p_codes),
+        "p_scale_mismatches": mismatch_count(actual_p_scales, expected_p_scales),
+        "p_code_first_mismatch": first_mismatch(actual_p_codes, expected_p_codes),
+        "p_scale_first_mismatch": first_mismatch(actual_p_scales, expected_p_scales),
+        "a_mxfp8_code_mismatches": mismatch_count(actual_a_codes, expected_a_codes),
+        "a_mxfp8_scale_mismatches": mismatch_count(actual_a_scales, expected_a_scales),
+        "a_code_first_mismatch": first_mismatch(actual_a_codes, expected_a_codes),
+        "a_scale_first_mismatch": first_mismatch(actual_a_scales, expected_a_scales),
+        "valid_p_codes": int(expected_p_codes.size),
+        "valid_p_scales": int(expected_p_scales.size),
+    }
+
+
 def load_tensors():
-    data = (ROOT / "sim" / "data" / "kwt1_layer0_full.bin").read_bytes()
+    data = INPUT.read_bytes()
     magic, version, rows, cols, count = struct.unpack_from("<5I", data)
     assert (magic, version, rows, cols) == (0x4B575431, 1, 99, 64)
     offset = 20
@@ -268,6 +335,7 @@ def main():
     if system.get("status") != "RTL_COMPLETE_PASS_PENDING_GOLDEN":
         raise RuntimeError("RTL protocol/timing regression did not pass")
 
+    attention = check_attention(tensors)
     rtl_gelu = system.get("gelu_model", "").startswith("RTL Q8.8")
     x1_codes, x1_scales = read_packed("x1_mxfp8", 99, 2)
     w1_codes, w1_scales = read_packed("w1_mxfp8", 256, 2)
@@ -384,6 +452,7 @@ def main():
         "backend": BACKEND,
         "scope": scope,
         "valid_ln_elements_each": 6336,
+        "attention": attention,
         "ffn1_and_gelu": ffn1,
         "ln1": ln1,
         "ln2": ln2,
@@ -398,7 +467,8 @@ def main():
     }
     element_count_ok = (ffn1["gelu_elements"] == 25344 if rtl_gelu else
                         ffn1["bias_elements"] == 25344 and ffn1["gelu_elements"] == 25344)
-    if (zero_mismatches(ffn1) or zero_mismatches(ln1) or zero_mismatches(ln2)
+    if (zero_mismatches(attention) or zero_mismatches(ffn1)
+            or zero_mismatches(ln1) or zero_mismatches(ln2)
             or not element_count_ok or ffn1.get("conversion_errors", 0)
             or ffn1["g_real_blocks"] != 792 or ln1["entry_count"] != 50 or ln2["entry_count"] != 50
             or system["ln1_entries"] != 50 or system["ln2_entries"] != 50

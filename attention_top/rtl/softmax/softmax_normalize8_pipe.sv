@@ -29,8 +29,10 @@ module softmax_normalize8_pipe (
             wire [16:0] rounded = truncated +
                 ((product[37] && ((|product[36:0]) || product[38])) ? 17'd1 : 17'd0);
             assign probability_comb[lane*16 +: 16] = in_valid_mask[lane] ? rounded[15:0] : 16'd0;
-            assign error_comb[lane] = in_valid_mask[lane] &&
-                ((rounded > 17'd32768) || (rounded == 0 && in_exp[lane*16 +: 16] != 0));
+            // A small non-zero exp may legally round to zero in UQ1.15.
+            // The frozen Golden emits zero probability for this underflow;
+            // only a result above the representable probability range errors.
+            assign error_comb[lane] = in_valid_mask[lane] && (rounded > 17'd32768);
         end
     endgenerate
     assign in_ready = !out_valid || out_ready;

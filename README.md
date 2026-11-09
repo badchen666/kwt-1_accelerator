@@ -1,8 +1,8 @@
-# KWT-1 单层 Encoder RTL 工程
+# KWT-1 Encoder RTL 工程
 
-本工程收拢当前已经完成的 KWT-1 第 0 层 Encoder RTL、真实 E203 控制链路、共享 SRAM 硬件任务序列器、真实样本仿真、独立整数 Golden、单元测试源码和综合脚本。原始工作区目录保持不变，本目录作为后续统一维护和 Git 版本管理入口。
+本工程收拢当前已经完成的 KWT-1 Encoder RTL、真实 E203 控制链路、共享 SRAM 硬件任务序列器、真实样本仿真、独立整数 Golden、12 层逐层链接验证、单元测试源码和综合脚本。原始工作区目录保持不变，本目录作为后续统一维护和 Git 版本管理入口。
 
-当前实测范围是**一个真实 KWT-1 输入的一层 Encoder**，不是完整 12 层网络。直接调度和真实 E203＋固件＋硬件序列器两种控制路径均已通过逐位验收。
+当前已完成**一个真实 KWT-1 输入的 12 层 Encoder 主体实测**：每层使用真实权重，下一层输入直接采用上一层 RTL 的 LN2 Q8.8 输出，直接调度和真实 E203＋固件＋硬件序列器两种控制路径均通过独立逐位验收。该结果不是单门铃连续 12 层调度，也不包含逐层主机权重预载、Patch Projection 和分类头。
 
 ## 目录结构
 
@@ -35,7 +35,7 @@ encoder_top/
 │   ├── src/                     # 直接调度与 E203 C++ 逐周期测试平台
 │   ├── firmware/                # E203 门铃／状态轮询固件
 │   ├── unit/                    # LayerNorm／GELU／残差等单元测试
-│   ├── data/                    # 真实 KWT-1 第 0 层输入
+│   ├── data/                    # 真实 KWT-1 单层输入及 12 层逐层链接输入
 │   ├── vectors/                 # 已生成的单元验证向量
 │   ├── baseline/                # 已验收的完整 Encoder 冻结结果
 │   └── Makefile                 # 构建、运行、独立检查、回归和 lint
@@ -75,7 +75,35 @@ make attention         # 单独运行 Attention 子工程回归
 make clean             # 仅清理 Verilator 构建产物
 ```
 
-## 当前冻结验收结果
+## 12 层逐层链接实测结果
+
+12 层均已完成直接调度与真实 E203 控制运行，Q／K／V、Softmax P、PV、AWc、FFN、GELU、残差和 LN 的独立数值检查全部为 0 失配。150 MHz 下累计结果如下：
+
+| 计时口径 | 累计周期 | 累计耗时 |
+|---|---:|---:|
+| 直接调度核心 | 202,944 cycles | 1.35296 ms |
+| 直接调度含初始 X／Wq | 210,852 cycles | 1.40568 ms |
+| **E203 doorbell→done，主口径** | **288,072 cycles** | **1.92048 ms** |
+| E203 core | 280,032 cycles | 1.86688 ms |
+| E203 boot→complete，逐层独立启动求和 | 288,456 cycles | 1.92304 ms |
+
+完成 `sim/` 中的构建后，可从本目录重新运行：
+
+```bash
+python tools/run_kwt1_12layer_rtl.py --start 0 --stop 12
+```
+
+结果位于 `sim/results/kwt1_12layer/`。该目录只归档汇总 JSON 和独立检查报告，大型逐周期中间转储不纳入 Git。
+
+设计与波形资料入口：
+
+- [最新完整单层 Encoder 泳道图](docs/images/encoder_full_swimlane.png)
+- [Attention／量化／LN 优化泳道图](docs/images/)
+- [整体与模块设计文档](docs/design/)
+- [MXFP8 数值规格和精度验证资料](docs/mxfp8/)
+- [12 层实测汇总](sim/results/kwt1_12layer/summary.json)
+
+## 单层冻结验收结果
 
 基于 `sample00_down` 的 KWT-1 第 0 层完整 RTL 数据流：
 

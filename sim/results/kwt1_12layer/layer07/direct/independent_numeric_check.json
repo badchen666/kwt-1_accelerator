@@ -1,0 +1,109 @@
+{
+  "status": "PASS",
+  "backend": "numba",
+  "scope": "RTL Attention/AWc/FFN1 ACC65+Q8.8+bias+LUT GELU+MXFP8/FFN2/residuals/LNs; independent integer Golden",
+  "valid_ln_elements_each": 6336,
+  "attention": {
+    "source": "input X and FP32 Wq/Wk/Wv; independent MXFP8 GEMM and integer FX16 Softmax",
+    "qk_fx16_elements": 9801,
+    "q_mxfp8_code_mismatches": 0,
+    "q_mxfp8_scale_mismatches": 0,
+    "k_mxfp8_code_mismatches": 0,
+    "k_mxfp8_scale_mismatches": 0,
+    "v_fp32_bit_mismatches": 0,
+    "v_mxfp8_code_mismatches": 0,
+    "v_mxfp8_scale_mismatches": 0,
+    "valid_v_codes": 6336,
+    "v_padded_codes_excluded": 1856,
+    "p_code_mismatches": 0,
+    "p_scale_mismatches": 0,
+    "p_code_first_mismatch": null,
+    "p_scale_first_mismatch": null,
+    "a_mxfp8_code_mismatches": 0,
+    "a_mxfp8_scale_mismatches": 0,
+    "a_code_first_mismatch": null,
+    "a_scale_first_mismatch": null,
+    "valid_p_codes": 12672,
+    "valid_p_scales": 396
+  },
+  "ffn1_and_gelu": {
+    "contract": "FFN256-Q88-ACC65-BIASPOST-GELU512Q20-MXFP8-v1",
+    "ffn1_acc65_rtl_bit_mismatches": 0,
+    "gelu_q88_rtl_mismatches": 0,
+    "g_mxfp8_code_mismatches": 0,
+    "g_mxfp8_scale_mismatches": 0,
+    "g_code_first_mismatch": null,
+    "g_scale_first_mismatch": null,
+    "rtl_trace_row_groups_checked": 25,
+    "rtl_trace_acc_tiles_checked": 1600,
+    "rtl_trace_gelu_vectors_checked": 3200,
+    "gelu_elements": 25344,
+    "g_real_blocks": 792,
+    "conversion_errors": 0
+  },
+  "ln1": {
+    "acc65_bit_mismatches": 0,
+    "acc65_first_mismatch": null,
+    "awc_q88_mismatches": 0,
+    "residual_q88_mismatches": 0,
+    "residual_first_mismatch": null,
+    "ln_y_q88_mismatches": 0,
+    "ln_y_first_mismatch": null,
+    "ln_rtl_error_count": 0,
+    "entry_count": 50,
+    "entry_data_mismatches": 0,
+    "entry_scale_mismatches": 0,
+    "diagnostics": {
+      "sum_range": [
+        -273,
+        129
+      ],
+      "sumsq_range": [
+        3649966,
+        6113985
+      ],
+      "variance_plus_epsilon_range": [
+        233589628,
+        391276539
+      ],
+      "constant_rows": 0
+    }
+  },
+  "ln2": {
+    "acc65_bit_mismatches": 0,
+    "acc65_first_mismatch": null,
+    "awc_q88_mismatches": 0,
+    "residual_q88_mismatches": 0,
+    "residual_first_mismatch": null,
+    "ln_y_q88_mismatches": 0,
+    "ln_y_first_mismatch": null,
+    "ln_rtl_error_count": 0,
+    "entry_count": 50,
+    "entry_data_mismatches": 0,
+    "entry_scale_mismatches": 0,
+    "diagnostics": {
+      "sum_range": [
+        -153,
+        125
+      ],
+      "sumsq_range": [
+        4151610,
+        5708695
+      ],
+      "variance_plus_epsilon_range": [
+        265689384,
+        365356667
+      ],
+      "constant_rows": 0
+    }
+  },
+  "ln2_residual_source": "captured RTL LN1 Y Q8.8 (X1), not original X",
+  "protocol": {
+    "ln1_entries": 50,
+    "ln2_entries": 50,
+    "total_y_sram_writes": 800,
+    "max_shared_sram_read_bytes_per_cycle": 32,
+    "max_shared_sram_write_bytes_per_cycle": 32,
+    "single_encoder_cycles": 16912
+  }
+}

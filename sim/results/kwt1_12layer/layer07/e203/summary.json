@@ -1,0 +1,13 @@
+{
+  "status":"E203_RTL_ENCODER_PASS",
+  "control_path":"real E203 ITCM firmware -> custom-3 NICE -> mem ICB -> shared-SRAM task sequencer",
+  "firmware_words":12,"preload_records":3978,
+  "doorbell_cycle":3998,"core_start_cycle":4668,"done_cycle":28004,"complete_cycle":28026,
+  "doorbell_to_done_cycles":24006,"core_cycles":23336,"boot_to_complete_cycles":24038,
+  "doorbell_to_done_microseconds_150mhz":160.04,"core_microseconds_150mhz":155.573333333,"boot_to_complete_microseconds_150mhz":160.253333333,
+  "ln1_y_values_compared":6336,"ln1_entries_compared":50,
+  "ln1_y_mismatches":0,"ln1_entry_data_mismatches":0,"ln1_entry_scale_mismatches":0,
+  "ln2_y_values_compared":6336,"ln2_entries_compared":50,
+  "ln2_y_mismatches":0,"ln2_entry_data_mismatches":0,"ln2_entry_scale_mismatches":0,
+  "completion_status":2
+}
