@@ -16,6 +16,8 @@ module encoder_e1_dma_r2_top (
     input wire [31:0] aux_rd_tag,input wire [3:0] aux_rd_last,input wire [7:0] aux_rd_priority,
     input wire [3:0] aux_rd_credit,output wire [3:0] aux_rd_resp_valid,output wire [255:0] aux_rd_resp_data,
     output wire [7:0] aux_rd_resp_tag,output wire aux_rd_resp_last,
+    input wire seq_rd_valid,output wire seq_rd_ready,input wire [31:0] seq_rd_addr,
+    output wire seq_rd_resp_valid,output wire [255:0] seq_rd_resp_data,
     input wire [1:0] aux_wr_valid,output wire [1:0] aux_wr_ready,input wire [63:0] aux_wr_addr,
     input wire [511:0] aux_wr_data,input wire [63:0] aux_wr_strb,input wire [1:0] aux_wr_last,
     input wire [3:0] aux_wr_priority,output wire adapter_rd_error,adapter_wr_error

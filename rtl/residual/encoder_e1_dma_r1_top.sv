@@ -16,6 +16,8 @@ module encoder_e1_dma_r1_top (
     input wire [31:0] aux_rd_tag,input wire [3:0] aux_rd_last,input wire [7:0] aux_rd_priority,
     input wire [3:0] aux_rd_credit,output wire [3:0] aux_rd_resp_valid,output wire [255:0] aux_rd_resp_data,
     output wire [7:0] aux_rd_resp_tag,output wire aux_rd_resp_last,
+    input wire seq_rd_valid,output wire seq_rd_ready,input wire [31:0] seq_rd_addr,
+    output wire seq_rd_resp_valid,output wire [255:0] seq_rd_resp_data,
     input wire [1:0] aux_wr_valid,output wire [1:0] aux_wr_ready,input wire [63:0] aux_wr_addr,
     input wire [511:0] aux_wr_data,input wire [63:0] aux_wr_strb,input wire [1:0] aux_wr_last,
     input wire [3:0] aux_wr_priority
@@ -25,17 +27,20 @@ module encoder_e1_dma_r1_top (
     wire [1:0] gen_req_priority;
     wire core_wr_valid,core_wr_ready,core_wr_last;wire [31:0] core_wr_addr,core_wr_strb;
     wire [255:0] core_wr_data;wire [1:0] core_wr_priority;
-    wire [5:0] rd_valid,rd_ready,rd_last,rd_grant;
-    assign rd_valid={aux_rd_valid,gen_req_valid,desc_req_valid};
-    assign rd_last={aux_rd_last,gen_req_last,1'b0};
-    wire [191:0] rd_addr={aux_rd_addr,gen_req_addr,desc_req_addr};
-    wire [47:0] rd_tag={aux_rd_tag,8'd0,8'd0};
-    wire [11:0] rd_priority={aux_rd_priority,gen_req_priority,2'd0};
-    wire [5:0] rd_credit={aux_rd_credit,gen_req_credit,1'b1};
+    wire [6:0] rd_valid,rd_ready,rd_last,rd_grant;
+    assign rd_valid={seq_rd_valid,aux_rd_valid,gen_req_valid,desc_req_valid};
+    assign rd_last={1'b0,aux_rd_last,gen_req_last,1'b0};
+    wire [223:0] rd_addr={seq_rd_addr,aux_rd_addr,gen_req_addr,desc_req_addr};
+    wire [55:0] rd_tag={8'd0,aux_rd_tag,8'd0,8'd0};
+    wire [13:0] rd_priority={2'd0,aux_rd_priority,gen_req_priority,2'd0};
+    wire [6:0] rd_credit={1'b1,aux_rd_credit,gen_req_credit,1'b1};
     assign desc_req_ready=rd_ready[0];assign gen_req_ready=rd_ready[1];assign aux_rd_ready=rd_ready[5:2];
+    assign seq_rd_ready=rd_ready[6];
     assign desc_resp_valid=mem_rd_resp_valid&&mem_rd_resp_tag[2:0]==0;
     assign gen_resp_valid=mem_rd_resp_valid&&mem_rd_resp_tag[2:0]==1;
     assign gen_resp_last=mem_rd_resp_tag[3];
+    assign seq_rd_resp_valid=mem_rd_resp_valid&&mem_rd_resp_tag[2:0]==6;
+    assign seq_rd_resp_data=mem_rd_resp_data;
     assign aux_rd_resp_valid={mem_rd_resp_valid&&mem_rd_resp_tag[2:0]==5,
         mem_rd_resp_valid&&mem_rd_resp_tag[2:0]==4,mem_rd_resp_valid&&mem_rd_resp_tag[2:0]==3,
         mem_rd_resp_valid&&mem_rd_resp_tag[2:0]==2};

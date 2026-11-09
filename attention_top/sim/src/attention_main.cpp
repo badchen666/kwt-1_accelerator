@@ -104,6 +104,9 @@ public:
     bool gen_rd_accepted = false, gen_rd_last = false;
     uint32_t gen_rd_keep = 0;
     std::array<uint8_t, 32> gen_rd_bytes{};
+    bool mem_wr_accepted = false;
+    uint32_t mem_wr_addr = 0, mem_wr_strb = 0;
+    std::array<uint32_t, 8> mem_wr_data{};
     bool quant_req_accepted = false, quant_done_seen = false;
     uint8_t quant_done_id = 0;
     bool pack_start_accepted = false, pack_done_seen = false;
@@ -113,6 +116,13 @@ public:
     std::map<uint32_t, uint8_t> quant_scale_writes;
 #ifdef ENCODER_FULL
     std::vector<TrafficSample> traffic;
+#endif
+#ifdef E203_PRELOAD_EXPORT
+    struct E203InitRecord {
+        uint32_t addr = 0, strb = 0;
+        std::array<uint32_t, 8> words{};
+    };
+    std::vector<E203InitRecord> e203_init_records;
 #endif
 
     Hardware() : dut(new Vdma_parallel_top) {
@@ -133,6 +143,9 @@ public:
             const uint32_t offset = addr & 127u;
             return offset == 64u || offset == 96u;
         }
+        // FFN1_hi G Entries use the standard code@+0 / scale@+64 layout.
+        if (addr >= 0x55000u && addr < 0x5E000u)
+            return (addr & 127u) == 64u;
 #endif
         return in_range && (addr & 127u) == 64u;
     }
@@ -190,7 +203,11 @@ public:
             traffic_sample.sram_read_bytes = bytes;
 #endif
         }
-        if (dut->dbg_mem_wr_valid && dut->dbg_mem_wr_ready) {
+        mem_wr_accepted = dut->dbg_mem_wr_valid && dut->dbg_mem_wr_ready;
+        if (mem_wr_accepted) {
+            mem_wr_addr = dut->dbg_mem_wr_addr;
+            mem_wr_strb = dut->dbg_mem_wr_strb;
+            for (int word = 0; word < 8; ++word) mem_wr_data[word] = dut->dbg_mem_wr_data[word];
             ++write_grants;
             const uint32_t bytes = static_cast<uint32_t>(__builtin_popcount(dut->dbg_mem_wr_strb));
             write_bytes += bytes;
@@ -310,6 +327,13 @@ public:
     }
 
     void initWrite(uint32_t addr, const std::array<uint32_t, 8>& words, uint32_t strb = 0xFFFFFFFFu) {
+#ifdef E203_PRELOAD_EXPORT
+        E203InitRecord record;
+        record.addr = addr;
+        record.strb = strb;
+        record.words = words;
+        e203_init_records.push_back(record);
+#endif
         dut->init_wr_addr = addr;
         dut->init_wr_strb = strb;
         for (int i = 0; i < 8; ++i) dut->init_wr_data[i] = words[i];
@@ -450,6 +474,16 @@ private:
         dut->n6_dst_bank = 0;
         dut->ffn1_start_valid = 0;
         dut->ffn1_bias_base = 0;
+#ifdef ENCODER_GELU_RTL
+        dut->ffn1_spill_base = 0;
+        dut->ffn1_g_sram_mode = 0;
+        dut->ffn1_g_sram_base = 0;
+        dut->ffn1_row_group_base = 0;
+        dut->ffn1_dst_bank = 0;
+        dut->ffn1_dst_entry = 0;
+        dut->ffn1_entry_count = 0;
+        dut->ffn1_fill_enable = 0;
+#endif
 #endif
     }
 };

@@ -56,6 +56,7 @@ READ_OPERANDS = {
     "Wc": ("A", "Wc"),
     "FFN1_c0": ("X1", "W1"), "FFN1_c1": ("X1", "W1"),
     "FFN1_c2": ("X1", "W1"), "FFN1_c3": ("X1", "W1"),
+    "FFN1_hi_stream": ("X1", "W1"),
     "FFN2_lo": ("G_lo", "W2"), "FFN2_hi": ("G_hi", "W2"),
 }
 for group in range(16, 25):
@@ -83,6 +84,8 @@ def classify_sram_read(cycle, address, data):
         (0x30000, 0x38000, "V", "V"),
         (0x46000, 0x4A000, "PV_lo", "PV_lo"),
         (0x4A000, 0x4C300, "PV_hi", "PV_hi"),
+        (0x4D000, 0x51800, "FFN1_Q88_spill", "FFN1_hi Q8.8 spill"),
+        (0x55000, 0x5E000, "G_hi", "G_hi（MXFP8）"),
         (0x60000, 0x60180, "LN1", "γ1β1/bc＋X"),
         (0x61000, 0x64200, "LN1", "γ1β1/bc＋X"),
         (0x60400, 0x60580, "LN2", "γ2β2/b2＋X1"),

@@ -3,6 +3,9 @@
 // Shared-SRAM traffic all execute in RTL.  Host software supplies independent
 // Golden checks and testbench control; its wall time is never counted.
 #include "encoder_n6_main.cpp"
+#ifdef E203_PRELOAD_EXPORT
+#include "e203_descriptor_export.hpp"
+#endif
 
 #ifdef FFN1_BACKPRESSURE_TRACE
 #include "Vdma_parallel_top___024root.h"
@@ -22,8 +25,10 @@ const uint32_t N6_PARAM2_BASE = 0x60400;
 const uint32_t X1_Y_BASE = 0x64200;
 const uint32_t LN2_Y_BASE = 0x67400;
 const uint32_t LN2_ENTRY_BASE = 0x7C400;
-// Two 2 KiB Q8.8 group slots: 0x7E400..0x7F400, above LN2 Entries.
-const uint32_t FFN1_Q88_SPILL_BASE = 0x7E400;
+// Low chunks retain two 2 KiB slots.  FFN1_hi uses nine linear slots
+// (18 KiB), while its 72 quantized Entries occupy 36 KiB in DMA layout.
+const uint32_t FFN1_Q88_SPILL_BASE = 0x4D000;
+const uint32_t FFN1_G_SRAM_BASE = 0x55000;
 const uint32_t FFN1_CHUNK0_BASE = 0x4D000;
 const uint32_t FFN1_CHUNK1_BASE = 0x55000;
 const char* FULL_OUT_DIR = "results/encoder_full";
@@ -82,13 +87,13 @@ public:
             !root->dma_parallel_top__DOT__u_ffn1_gelu__DOT__spill_req_fire;
         s.bias_read_dma_stall += root->dma_parallel_top__DOT__u_ffn1_gelu__DOT__bias_request &&
             !root->dma_parallel_top__DOT__u_ffn1_gelu__DOT__bias_req_fire;
-        s.spill_write_dma_stall += root->dma_parallel_top__DOT__ffn1_wr_valid &&
-            !root->dma_parallel_top__DOT__ffn1_wr_ready;
+        s.spill_write_dma_stall += hw_.dut->dbg_mem_wr_valid && hw_.dut->ffn1_busy &&
+            !hw_.dut->dbg_mem_wr_ready;
         const bool issue_valid = hw_.dut->mxe_valid_in;
         const bool issue_ready = hw_.dut->ffn1_issue_ready;
         s.issue_stall += issue_valid && !issue_ready;
         s.issue_bias_stall += issue_valid && active && !bias_loaded;
-        s.issue_group_credit_stall += issue_valid && active && bias_loaded && groups >= 2;
+        s.issue_group_credit_stall += issue_valid && !issue_ready && active && bias_loaded && groups >= 2;
         s.issue_accept += issue_valid && issue_ready;
         s.quant_stall += hw_.dut->ffn1_dbg_gelu_valid && !hw_.dut->ffn1_dbg_gelu_accept;
         s.fill_stall += root->dma_parallel_top__DOT__ffn1_fill_valid && !hw_.dut->ffn1_dbg_fill_valid;
@@ -123,7 +128,7 @@ public:
             }
         }
         std::ofstream json(path);
-        json << "{\n  \"scope\":\"real sample00_down KWT-1 layer0, eleven FFN1 tasks; post-edge observation only\",\n"
+        json << "{\n  \"scope\":\"real sample00_down KWT-1 layer0, two low tasks plus continuous FFN1_hi; post-edge observation only\",\n"
              << "  \"response_depth\":8,\n  \"tasks\":[\n";
         auto emit = [&json](const Ffn1BackpressureStats& s) {
             json << "    {\"name\":\"" << s.name << "\",\"start_cycle\":" << s.start_cycle
@@ -342,13 +347,16 @@ public:
     uint64_t start = 0, end = 0;
     explicit RtlGeluCapture(Hardware& hw) : hw_(hw) {}
     void configure(PackedOperand& destination, int row_offset, int dst_bank,
-                   int dst_entry, int expected_entries) {
+                   int dst_entry, int expected_entries, bool sram_mode = false) {
         destination_ = &destination;
         row_offset_ = row_offset;
         dst_bank_ = dst_bank;
         dst_entry_ = dst_entry;
         expected_entries_ = expected_entries;
+        sram_mode_ = sram_mode;
         entry_count_ = gelu_count_ = raw_tile_count_ = 0;
+        sram_beat_ = 0;
+        pending_block_ = Block{};
         raw_.assign(static_cast<size_t>(expected_entries) * 8 * 16, 0);
         raw_sign_.assign(raw_.size(), 0);
         activated_.assign(static_cast<size_t>(expected_entries) * 16 * 8, 0);
@@ -379,7 +387,8 @@ public:
                     (hw_.dut->ffn1_dbg_gelu_data[lane / 2] >> ((lane % 2) * 16)) & 0xFFFFu;
             ++gelu_count_;
         }
-        processFill();
+        if (sram_mode_) processSramFill();
+        else processFill();
     }
     // Also used on the exact cycle where the AB0 write gate is released.
     void processFill() {
@@ -414,45 +423,68 @@ public:
         ++entry_count_;
         end = hw_.cycles;
     }
+    void processSramFill() {
+        if (!hw_.mem_wr_accepted || hw_.mem_wr_addr < FFN1_G_SRAM_BASE ||
+            hw_.mem_wr_addr >= FFN1_G_SRAM_BASE + static_cast<uint32_t>(expected_entries_) * 512)
+            return;
+        const int lane = sram_beat_ / 2;
+        const bool scale_phase = (sram_beat_ & 1) != 0;
+        const uint32_t expected_addr = FFN1_G_SRAM_BASE +
+            static_cast<uint32_t>(entry_count_) * 512 + static_cast<uint32_t>(lane) * 128 +
+            (scale_phase ? 64 : 0);
+        const uint32_t expected_strb = scale_phase ? 1u : 0xFFFFFFFFu;
+        if (hw_.mem_wr_addr != expected_addr || hw_.mem_wr_strb != expected_strb)
+            throw std::runtime_error("RTL GELU SRAM Entry address/strobe/order mismatch");
+        if (!scale_phase) {
+            for (int element = 0; element < 32; ++element)
+                pending_block_.codes[element] =
+                    (hw_.mem_wr_data[element / 4] >> ((element % 4) * 8)) & 0xFFu;
+        } else {
+            pending_block_.scale = hw_.mem_wr_data[0] & 0xFFu;
+            const int local = entry_count_;
+            const int row = row_offset_ + (local / 8) * 4 + lane;
+            const int kb = local % 8;
+            if (row < 99) destination_->blocks[row * 8 + kb] = pending_block_;
+        }
+        ++sram_beat_;
+        if (sram_beat_ == 8) {
+            sram_beat_ = 0;
+            ++entry_count_;
+            end = hw_.cycles;
+        }
+    }
     bool done() const {
         return entry_count_ == expected_entries_ && gelu_count_ == expected_entries_ * 16 &&
                raw_tile_count_ == expected_entries_ * 8;
     }
     int entries() const { return entry_count_; }
-    void dumpRaw(const std::string& name) const {
+    void dumpRaw(const std::string& name, int first_entry = 0, int entries = -1) const {
+        if (entries < 0) entries = expected_entries_ - first_entry;
+        if (first_entry < 0 || entries < 0 || first_entry + entries > expected_entries_)
+            throw std::runtime_error("invalid RTL GELU raw dump range");
+        const size_t begin = static_cast<size_t>(first_entry) * 128;
+        const size_t end = begin + static_cast<size_t>(entries) * 128;
         std::ofstream out(fullPath(name + ".hex"));
-        for (size_t index = 0; index < raw_.size(); ++index)
+        for (size_t index = begin; index < end; ++index)
             out << static_cast<unsigned>(raw_sign_[index]) << std::hex
                 << std::setw(16) << std::setfill('0') << raw_[index] << "\n";
         std::ofstream activated(fullPath(name + "_activated.hex"));
-        for (uint16_t value : activated_)
-            activated << std::hex << std::setw(4) << std::setfill('0') << value << "\n";
+        for (size_t index = begin; index < end; ++index)
+            activated << std::hex << std::setw(4) << std::setfill('0') << activated_[index] << "\n";
     }
 private:
     Hardware& hw_;
     PackedOperand* destination_ = nullptr;
     int row_offset_ = 0, dst_bank_ = 0, dst_entry_ = 0;
     int expected_entries_ = 0, entry_count_ = 0, gelu_count_ = 0, raw_tile_count_ = 0;
+    bool sram_mode_ = false;
+    int sram_beat_ = 0;
+    Block pending_block_{};
     std::vector<uint64_t> raw_;
     std::vector<uint8_t> raw_sign_;
     std::vector<uint16_t> activated_;
 };
 
-const int FFN1_HI_ORDER[9] = {16, 17, 18, 19, 24, 20, 21, 22, 23};
-int ffn1HiStorageGroup(int row_group) {
-    switch (row_group) {
-        case 16: return 0;
-        case 17: return 1;
-        case 18: return 2;
-        case 19: return 3;
-        case 20: return 4;
-        case 21: return 6;
-        case 22: return 7;
-        case 23: return 5;
-        case 24: return 8;
-        default: throw std::runtime_error("invalid FFN1 high row group");
-    }
-}
 #endif
 
 void mergeBlocks(PackedOperand& destination, const PackedOperand& source, int row_offset) {
@@ -473,6 +505,8 @@ int main(int argc, char** argv) {
         Hardware hw;
 #ifdef ENCODER_GELU_RTL
         hw.dut->ffn1_spill_base = FFN1_Q88_SPILL_BASE;
+        hw.dut->ffn1_g_sram_mode = 0;
+        hw.dut->ffn1_g_sram_base = FFN1_G_SRAM_BASE;
         hw.dut->ffn1_row_group_base = 0;
         hw.dut->ffn1_dst_bank = 0;
         hw.dut->ffn1_dst_entry = 0;
@@ -500,6 +534,12 @@ int main(int argc, char** argv) {
         writeQ88Vector256(hw, B1_FP32, tensors.at("b1"));
 #else
         writeFp32Vector(hw, B1_FP32, tensors.at("b1"));
+#endif
+
+#ifdef E203_PRELOAD_EXPORT
+        e203_export::exportImage(hw, FULL_OUT_DIR);
+        std::cout << "E203_PRELOAD_EXPORT_PASS writes=" << hw.e203_init_records.size() << "\n";
+        return 0;
 #endif
 
         Scheduler scheduler(hw);
@@ -540,6 +580,32 @@ int main(int argc, char** argv) {
         qk_gemm.configure("QKt", 99, 99, 64, 1, 1, nullptr, ROW_MAJOR, &softmax_rtl);
         scheduler.gemm = &qk_gemm; scheduler.writer = nullptr; scheduler.quant = &v_quant; scheduler.softmax = &softmax_rtl;
         scheduler.runUntil([&]() { return qk_gemm.done && v_quant.done && softmax_rtl.done(); });
+        dumpPacked("q_mxfp8", q_quant.result);
+        dumpPacked("k_mxfp8", k_quant.result);
+        dumpPacked("v_mxfp8", v_quant.result);
+        softmax_rtl.dumpEntries(fullPath("p_entries.bin"));
+        {
+            std::ofstream out(fullPath("v_fp32.bin"), std::ios::binary);
+            out.write(reinterpret_cast<const char*>(v_writer.bytes.data()), v_writer.bytes.size());
+        }
+        {
+            std::ofstream out(fullPath("pv_buffer.bin"), std::ios::binary);
+            const auto* r = hw.dut->rootp;
+            const auto& p_mem = r->dma_parallel_top__DOT__u_mxe__DOT__u_activation_reuse_buffer__DOT__g_lane_group__BRA__0__KET____DOT__u_bank0__DOT__mem;
+            const auto& v_mem = r->dma_parallel_top__DOT__u_mxe__DOT__u_weight_cache__DOT__g_lane_group__BRA__0__KET____DOT__u_bank0__DOT__mem;
+            auto dumpEntries = [&](const auto& mem, unsigned count) {
+                for (unsigned entry = 0; entry < count; ++entry) {
+                    for (unsigned lane = 0; lane < 4; ++lane) {
+                        for (unsigned byte = 0; byte < 33; ++byte) {
+                            const uint8_t value = (mem[entry][lane * 8 + byte / 4] >> ((byte % 4) * 8)) & 0xFFu;
+                            out.write(reinterpret_cast<const char*>(&value), 1);
+                        }
+                    }
+                }
+            };
+            dumpEntries(p_mem, 100);
+            dumpEntries(v_mem, 64);
+        }
         o_lo_writer.configure("O_lo_streaming_writeback", O_LO_FP32, 64 * 64 * 4);
         pv_lo_gemm.configure("PV_lo", 64, 64, 99, 0, 0, &o_lo_writer, ROW_MAJOR);
         a_lo_quant.configure("A_lo", pv_lo_gemm.output, false, O_LO_FP32, &o_lo_writer, false, 1, 0, 0);
@@ -563,6 +629,12 @@ int main(int argc, char** argv) {
             a_mx.blocks[row * 2 + kb] = row < 64 ? a_lo_quant.result.at(row, kb) : a_hi_quant.result.at(row - 64, kb);
         dumpPacked("a_mxfp8", a_mx);
         dumpPacked("wc_mxfp8", wc_mx);
+        {
+            std::ofstream lo(fullPath("pv_lo_fp32.bin"), std::ios::binary);
+            std::ofstream hi(fullPath("pv_hi_fp32.bin"), std::ios::binary);
+            lo.write(reinterpret_cast<const char*>(o_lo_writer.bytes.data()), o_lo_writer.bytes.size());
+            hi.write(reinterpret_cast<const char*>(o_hi_writer.bytes.data()), o_hi_writer.bytes.size());
+        }
 
         // LN1: real Wc ACC65 -> Q8.8 -> bc + X -> LN, plus real Y SRAM writeback.
         hw.dut->n6_param_base = N6_PARAM_BASE; hw.dut->n6_x_base = N6_X_BASE;
@@ -608,7 +680,8 @@ int main(int argc, char** argv) {
         g_mx.lines = 99; g_mx.k = 256; g_mx.kblocks = 8; g_mx.fill_block_count = 200;
         g_mx.blocks.resize(99 * 8);
 #ifdef ENCODER_GELU_RTL
-        std::vector<uint64_t> ffn1_lo_cycles(2), ffn1_hi_cycles(9);
+        std::vector<uint64_t> ffn1_lo_cycles(2);
+        uint64_t ffn1_hi_stream_cycles = 0, ffn1_hi_ab0_fill_cycles = 0;
         RtlGeluCapture gelu_capture(hw);
 #ifdef FFN1_BACKPRESSURE_TRACE
         Ffn1BackpressureMonitor backpressure(hw);
@@ -623,6 +696,7 @@ int main(int argc, char** argv) {
             scheduler.weight_fill = chunk == 0 ? &w2_fill : nullptr;
             scheduler.activation_fill = nullptr; scheduler.softmax = nullptr;
             hw.dut->ffn1_bias_base = B1_FP32;
+            hw.dut->ffn1_g_sram_mode = 0;
             hw.dut->ffn1_row_group_base = chunk * 8;
             hw.dut->ffn1_dst_bank = 1;
             hw.dut->ffn1_dst_entry = chunk * 64;
@@ -666,30 +740,29 @@ int main(int argc, char** argv) {
             ffn1_lo_cycles[chunk] = hw.cycles - task_start;
         }
 
-        // AB0 still holds X1.  Compute the high row groups in an order that lets
-        // each result reuse only Entries whose source rows have already retired.
-        // Each task drains completely before the next one starts.
-        for (int order = 0; order < 9; ++order) {
-            const int rg = FFN1_HI_ORDER[order];
-            const int storage = ffn1HiStorageGroup(rg);
+        // FFN1_hi is one continuous 35-row MXE job.  ACC/Q8.8 spill, GELU and
+        // quantization follow it streaming; G Entries go to shared SRAM rather
+        // than conflicting with the X1 values still being read from AB0.
+        {
             GemmJob gemm(hw, intervals);
             const uint64_t task_start = hw.cycles;
-            gemm.configure("FFN1_hi_rg" + std::to_string(rg), rg == 24 ? 3 : 4, 256, 64, 0, 0,
-                           nullptr, ROW_MAJOR, nullptr, rg * 2, rg);
-            gelu_capture.configure(g_mx, rg * 4, 0, storage * 8, 8);
+            gemm.configure("FFN1_hi_stream", 35, 256, 64, 0, 0,
+                           nullptr, ROW_MAJOR, nullptr, 32, 16);
+            gelu_capture.configure(g_mx, 64, 0, 0, 72, true);
             scheduler.gemm = &gemm; scheduler.writer = nullptr; scheduler.quant = nullptr;
-            scheduler.weight_fill = nullptr;
+            scheduler.weight_fill = nullptr; scheduler.activation_fill = nullptr;
             hw.dut->ffn1_bias_base = B1_FP32;
-            hw.dut->ffn1_row_group_base = rg;
+            hw.dut->ffn1_g_sram_mode = 1;
+            hw.dut->ffn1_g_sram_base = FFN1_G_SRAM_BASE;
+            hw.dut->ffn1_row_group_base = 16;
             hw.dut->ffn1_dst_bank = 0;
-            hw.dut->ffn1_dst_entry = storage * 8;
-            hw.dut->ffn1_entry_count = 8;
-            // AB0 is single-port: finish every X1 read before writing G back.
+            hw.dut->ffn1_dst_entry = 0;
+            hw.dut->ffn1_entry_count = 72;
             hw.dut->ffn1_fill_enable = 0;
             hw.dut->ffn1_start_valid = 1;
             scheduler.step(); hw.dut->ffn1_start_valid = 0;
 #ifdef FFN1_BACKPRESSURE_TRACE
-            backpressure.begin("FFN1_rgbase" + std::to_string(hw.dut->ffn1_row_group_base));
+            backpressure.begin("FFN1_hi_stream");
 #endif
             bool chain_done = false;
             scheduler.runUntil([&]() { return gemm.done && gelu_capture.done() && chain_done; }, [&]() {
@@ -697,25 +770,47 @@ int main(int argc, char** argv) {
 #ifdef FFN1_BACKPRESSURE_TRACE
                 backpressure.sample();
 #endif
-                if (gemm.done && !hw.dut->ffn1_fill_enable) {
-                    hw.dut->ffn1_fill_enable = 1;
-                    hw.dut->eval();
-                    gelu_capture.processFill();
-                }
                 if (hw.dut->ffn1_done_valid) chain_done = true;
-                if (hw.dut->ffn1_error_valid) throw std::runtime_error("FFN1 RTL GELU high-group stream error");
+                if (hw.dut->ffn1_error_valid) {
+                    std::ostringstream message;
+                    message << "FFN1_hi continuous stream error at cycle " << hw.cycles
+                            << " entries=" << gelu_capture.entries()
+                            << " output_count=" << hw.dut->ffn1_dbg_output_count
+                            << " tile_drops=" << hw.dut->ffn1_dbg_tile_drops
+                            << " raw_gelu=" << hw.dut->ffn1_dbg_gelu_row_group
+                            << "/" << hw.dut->ffn1_dbg_gelu_pair_index;
+                    throw std::runtime_error(message.str());
+                }
             });
 #ifdef FFN1_BACKPRESSURE_TRACE
             backpressure.finish();
 #endif
-            if (!chain_done || hw.dut->ffn1_dbg_output_count != 8 ||
+            if (!chain_done || hw.dut->ffn1_dbg_output_count != 72 ||
                 hw.dut->ffn1_dbg_tile_drops != 0)
-                throw std::runtime_error("FFN1 RTL GELU high-group count/drop mismatch");
-            gelu_capture.dumpRaw("ffn1_rtl_raw_rg" + std::to_string(rg));
-            intervals.push_back(Interval{"FFN1_GELU_rg" + std::to_string(rg), "gelu_rtl",
+                throw std::runtime_error("FFN1_hi continuous count/drop mismatch");
+            for (int rg = 16; rg < 25; ++rg)
+                gelu_capture.dumpRaw("ffn1_rtl_raw_rg" + std::to_string(rg), (rg - 16) * 8, 8);
+            intervals.push_back(Interval{"FFN1_hi_GELU_G_to_SRAM", "gelu_rtl",
                                          task_start, hw.cycles});
-            ffn1_hi_cycles[order] = hw.cycles - task_start;
+            ffn1_hi_stream_cycles = hw.cycles - task_start;
         }
+
+        // X1 has completely retired from AB0.  Reload G_hi as Entries 0..71;
+        // this gives FFN2_hi a linear layout and removes its nine-way split too.
+        PackedOperand g_hi;
+        g_hi.lines = 35; g_hi.k = 256; g_hi.kblocks = 8;
+        g_hi.fill_block_count = 288; g_hi.base = FFN1_G_SRAM_BASE;
+        g_hi.blocks.resize(35 * 8);
+        for (int row = 0; row < 35; ++row) for (int kb = 0; kb < 8; ++kb)
+            g_hi.blocks[row * 8 + kb] = g_mx.blocks[(row + 64) * 8 + kb];
+        FillJob g_hi_fill(hw, intervals);
+        g_hi_fill.configure("G_hi_SRAM_to_AB0", g_hi, false, 0);
+        hw.dut->activation_reuse_buffer_bank = 1;
+        scheduler.gemm = nullptr; scheduler.writer = nullptr; scheduler.quant = nullptr;
+        scheduler.weight_fill = nullptr; scheduler.activation_fill = &g_hi_fill;
+        const uint64_t fill_start = hw.cycles;
+        scheduler.runUntil([&]() { return g_hi_fill.done; });
+        ffn1_hi_ab0_fill_cycles = hw.cycles - fill_start;
         dumpPacked("g_mxfp8", g_mx);
         dumpPacked("w1_mxfp8", w1_mx); dumpPacked("w2_mxfp8", w2_mx);
 #ifdef FFN1_BACKPRESSURE_TRACE
@@ -803,40 +898,22 @@ int main(int argc, char** argv) {
             ln2.process(hw);
             if (hw.dut->n6_error_valid) throwFullN6Error(hw, "FFN2_lo/LN2 error");
         });
-#ifdef ENCODER_GELU_RTL
-        ffn2_hi_all_done = true;
-        for (int rg = 16; rg < 25; ++rg) {
-            GemmJob ffn2_hi(hw, intervals);
-            ffn2_hi.configure("FFN2_hi_rg" + std::to_string(rg), rg == 24 ? 3 : 4, 64, 256, 0, 1,
-                              nullptr, ROW_MAJOR, nullptr, ffn1HiStorageGroup(rg) * 8, rg);
-            scheduler.gemm = &ffn2_hi;
-            scheduler.runUntil([&]() { return ffn2_hi.done; }, [&]() {
-                ln2.process(hw);
-                if (hw.dut->n6_error_valid) throwFullN6Error(hw, "FFN2_hi/LN2 error");
-            });
-            ffn2_hi_all_done = ffn2_hi_all_done && ffn2_hi.done;
-            ffn2_hi_issue_total += ffn2_hi.stats.issue;
-            ffn2_hi_stall_total += ffn2_hi.softmax_credit_stalls;
-        }
-#else
         GemmJob ffn2_hi(hw, intervals);
         ffn2_hi.configure("FFN2_hi", 35, 64, 256, 0, 1, nullptr, ROW_MAJOR, nullptr, 0, 16);
         scheduler.gemm = &ffn2_hi;
-        ffn2_hi_all_done = ffn2_hi.done;
-        ffn2_hi_issue_total = ffn2_hi.stats.issue;
-        ffn2_hi_stall_total = ffn2_hi.softmax_credit_stalls;
-#endif
+        scheduler.runUntil([&]() { return ffn2_hi.done; }, [&]() {
+            ln2.process(hw);
+            if (hw.dut->n6_error_valid) throwFullN6Error(hw, "FFN2_hi/LN2 error");
+        });
         scheduler.runUntil([&]() { return ln2_done && !hw.dut->n6_busy && ln2.entry_count == 50 &&
             hw.dut->n6_wb_entry_writes == 50 && hw.dut->n6_wb_y_writes == 800; }, [&]() {
             ln2.process(hw);
             if (hw.dut->n6_done_valid) ln2_done = true;
             if (hw.dut->n6_error_valid) throwFullN6Error(hw, "FFN2_hi/LN2/writeback error");
         });
-#ifndef ENCODER_GELU_RTL
         ffn2_hi_all_done = ffn2_hi.done;
         ffn2_hi_issue_total = ffn2_hi.stats.issue;
         ffn2_hi_stall_total = ffn2_hi.softmax_credit_stalls;
-#endif
         checkN6Protocol(ln2, "LN2");
         const uint64_t full_done = hw.cycles;
         dumpN6Full("ln2", ln2);
@@ -906,11 +983,11 @@ int main(int argc, char** argv) {
              << ",\"single_encoder_with_initial_x_wq_microseconds_150mhz\":" << static_cast<double>(full_done-initial_x_wq_start)/150.0 << ",\n";
 #ifdef ENCODER_GELU_RTL
         json << "  \"ffn1_lo_chunk_cycles\":[" << ffn1_lo_cycles[0] << "," << ffn1_lo_cycles[1] << "],\n"
-             << "  \"ffn1_hi_group_cycles\":[";
-        for (int index = 0; index < 9; ++index)
-            json << ffn1_hi_cycles[index] << (index == 8 ? "" : ",");
-        json << "],\n  \"ffn1_hi_compute_order\":[16,17,18,19,24,20,21,22,23],\n"
-             << "  \"ffn1_hi_storage_groups\":{\"16\":0,\"17\":1,\"18\":2,\"19\":3,\"20\":4,\"21\":6,\"22\":7,\"23\":5,\"24\":8},\n";
+             << "  \"ffn1_hi_stream_cycles\":" << ffn1_hi_stream_cycles << ",\n"
+             << "  \"ffn1_hi_ab0_fill_cycles\":" << ffn1_hi_ab0_fill_cycles << ",\n"
+             << "  \"ffn1_hi_compute_order\":\"continuous_16_to_24\",\n"
+             << "  \"ffn1_hi_g_sram_base\":" << FFN1_G_SRAM_BASE << ",\n"
+             << "  \"ffn1_hi_g_entries\":72,\n";
 #else
         json << "  \"ffn1_chunk_cycles\":[" << chunk_end[0]-chunk_start[0] << "," << chunk_end[1]-chunk_start[1]
              << "," << chunk_end[2]-chunk_start[2] << "," << chunk_end[3]-chunk_start[3] << "],\n";

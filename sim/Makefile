@@ -20,7 +20,17 @@ ifeq ($(BACKPRESSURE),1)
 CPP_DEFINES += -DFFN1_BACKPRESSURE_TRACE
 endif
 
-.PHONY: all build run verify regression lint attention clean
+E203_EXPORT_DIR := build/e203_export
+E203_EXPORT_SIM := $(E203_EXPORT_DIR)/Vdma_parallel_top
+E203_IMAGE_DIR := results/e203_image
+E203_DIR := build/e203
+E203_SIM := $(E203_DIR)/Vencoder_e203_top
+E203_RESULT_DIR := results/e203_run
+E203_RTL_FILELIST := $(PROJECT_ROOT)/filelists/encoder_e203.f
+E203_RTL_SOURCES := $(RTL_SOURCES) $(addprefix $(PROJECT_ROOT)/filelists/,\
+	$(filter-out -F%,$(shell cat $(E203_RTL_FILELIST))))
+
+.PHONY: all build run verify regression lint attention e203-export e203-firmware e203-build e203-run clean
 all: regression
 build: $(SIM)
 
@@ -54,5 +64,41 @@ lint:
 		-I$(PROJECT_ROOT)/attention_top/rtl/softmax -I$(PROJECT_ROOT)/rtl/gelu \
 		--top-module $(TOP) -F $(RTL_FILELIST)
 
+$(E203_EXPORT_SIM): $(RTL_SOURCES) $(RTL_INCLUDES) $(RTL_FILELIST) \
+	src/encoder_full_main.cpp src/encoder_n6_main.cpp src/e203_descriptor_export.hpp \
+	$(PROJECT_ROOT)/attention_top/sim/src/attention_main.cpp \
+	$(PROJECT_ROOT)/attention_top/sim/src/attention_reference.hpp Makefile
+	mkdir -p $(E203_EXPORT_DIR)
+	$(VERILATOR) --cc --exe --build -j $(JOBS) \
+		--top-module dma_parallel_top --Mdir $(E203_EXPORT_DIR) \
+		-CFLAGS "-std=c++14 -O2 $(CPP_DEFINES) -DE203_PRELOAD_EXPORT" -Wno-fatal $(RTL_DEFINES) \
+		-I$(PROJECT_ROOT)/attention_top/rtl/softmax -I$(PROJECT_ROOT)/rtl/gelu \
+		-F $(RTL_FILELIST) src/encoder_full_main.cpp
+
+e203-export: $(E203_EXPORT_SIM)
+	mkdir -p $(E203_IMAGE_DIR)
+	FULL_OUT_DIR=$(E203_IMAGE_DIR) $(E203_EXPORT_SIM) $(INPUT) $(E203_IMAGE_DIR)/unused.json
+
+e203-firmware:
+	$(PYTHON) ../tools/gen_e203_firmware.py
+
+$(E203_SIM): $(E203_RTL_SOURCES) $(RTL_INCLUDES) $(RTL_FILELIST) $(E203_RTL_FILELIST) \
+	src/encoder_e203_main.cpp Makefile
+	mkdir -p $(E203_DIR)
+	$(VERILATOR) --cc --exe --build -j $(JOBS) --sv --timing \
+		--top-module encoder_e203_top --Mdir $(E203_DIR) \
+		-CFLAGS "-std=c++14 -O2" -Wno-fatal -Wno-WIDTH -Wno-PINMISSING \
+		-Wno-TIMESCALEMOD -Wno-DEFOVERRIDE \
+		$(RTL_DEFINES) +define+DISABLE_SV_ASSERTION=1 \
+		-I$(PROJECT_ROOT)/attention_top/rtl/softmax -I$(PROJECT_ROOT)/rtl/gelu \
+		-I$(PROJECT_ROOT)/third_party/hbirdv2/rtl/e203/core \
+		-F $(E203_RTL_FILELIST) src/encoder_e203_main.cpp
+
+e203-build: $(E203_SIM)
+
+e203-run: $(E203_SIM) e203-export e203-firmware
+	mkdir -p $(E203_RESULT_DIR)
+	$(E203_SIM) $(E203_IMAGE_DIR) $(RESULT_DIR) $(E203_RESULT_DIR)
+
 clean:
-	rm -rf $(BUILD_DIR)
+	rm -rf $(BUILD_DIR) $(E203_EXPORT_DIR) $(E203_DIR)

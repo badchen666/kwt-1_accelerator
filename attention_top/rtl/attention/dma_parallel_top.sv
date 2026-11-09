@@ -143,6 +143,13 @@ module dma_parallel_top (
     input  wire [31:0]  init_wr_addr,
     input  wire [255:0] init_wr_data,
     input  wire [31:0]  init_wr_strb,
+`ifdef ENCODER_N6
+    input  wire         seq_rd_valid,
+    output wire         seq_rd_ready,
+    input  wire [31:0]  seq_rd_addr,
+    output wire         seq_rd_resp_valid,
+    output wire [255:0] seq_rd_resp_data,
+`endif
     output wire         adapter_rd_error,
     output wire         adapter_wr_error,
 
@@ -153,6 +160,7 @@ module dma_parallel_top (
     output wire         dbg_mem_wr_ready,
     output wire [31:0]  dbg_mem_wr_addr,
     output wire [31:0]  dbg_mem_wr_strb,
+    output wire [255:0] dbg_mem_wr_data,
     output wire         dbg_quant_data_valid,
     output wire         dbg_quant_data_ready,
     output wire [31:0]  dbg_quant_data_addr,
@@ -239,6 +247,8 @@ module dma_parallel_top (
     input  wire [31:0]  ffn1_bias_base,
 `ifdef ENCODER_GELU_RTL
     input  wire [31:0]  ffn1_spill_base,
+    input  wire         ffn1_g_sram_mode,
+    input  wire [31:0]  ffn1_g_sram_base,
 `endif
     output wire         ffn1_busy,
     output wire         ffn1_done_valid,
@@ -460,6 +470,7 @@ module dma_parallel_top (
     wire unified_mem_wr_valid, unified_mem_wr_ready;
     wire [31:0] unified_mem_wr_addr;
     wire [31:0] unified_mem_wr_strb;
+    wire [255:0] unified_mem_wr_data;
 
     assign dbg_mem_rd_valid = unified_mem_rd_valid;
     assign dbg_mem_rd_ready = unified_mem_rd_ready;
@@ -468,6 +479,7 @@ module dma_parallel_top (
     assign dbg_mem_wr_ready = unified_mem_wr_ready;
     assign dbg_mem_wr_addr = unified_mem_wr_addr;
     assign dbg_mem_wr_strb = unified_mem_wr_strb;
+    assign dbg_mem_wr_data = unified_mem_wr_data;
     assign dbg_quant_data_valid = data_wr_valid;
     assign dbg_quant_data_ready = data_wr_ready;
     assign dbg_quant_data_addr = data_wr_addr;
@@ -863,6 +875,7 @@ module dma_parallel_top (
     encoder_ffn1_gelu_stream u_ffn1_gelu (
         .clk(clk),.rst_n(rst_n),.start_valid(ffn1_start_valid),.start_ready(ffn1_start_ready),
         .cfg_bias_base(ffn1_bias_base),.cfg_spill_base(ffn1_spill_base),
+        .cfg_g_sram_mode(ffn1_g_sram_mode),.cfg_g_sram_base(ffn1_g_sram_base),
         .cfg_row_group_base(ffn1_row_group_base),
         .cfg_dst_bank(ffn1_dst_bank),.cfg_dst_entry(ffn1_dst_entry),
         .cfg_entry_count(ffn1_entry_count),.busy(ffn1_busy),.done_valid(ffn1_done_valid),
@@ -950,12 +963,16 @@ module dma_parallel_top (
         .mem_rd_req_addr(unified_mem_rd_addr), .mem_rd_req_tag(), .mem_rd_req_last(),
         .mem_rd_resp_valid(), .mem_rd_resp_data(), .mem_rd_resp_tag(), .mem_rd_resp_last(),
         .mem_wr_req_valid(unified_mem_wr_valid), .mem_wr_req_ready(unified_mem_wr_ready),
-        .mem_wr_req_addr(unified_mem_wr_addr), .mem_wr_req_data(),
+        .mem_wr_req_addr(unified_mem_wr_addr), .mem_wr_req_data(unified_mem_wr_data),
         .mem_wr_req_strb(unified_mem_wr_strb), .mem_wr_req_last(),
         .gen_rd_valid(gen_rd_valid), .gen_rd_ready(gen_rd_ready),
         .gen_rd_data(gen_rd_data), .gen_rd_keep(gen_rd_keep), .gen_rd_last(gen_rd_last),
         .gen_wr_valid(gen_wr_valid), .gen_wr_ready(gen_wr_ready),
         .gen_wr_data(gen_wr_data), .gen_wr_strb(gen_wr_strb), .gen_wr_last(gen_wr_last),
+`ifdef ENCODER_N6
+        .seq_rd_valid(seq_rd_valid), .seq_rd_ready(seq_rd_ready), .seq_rd_addr(seq_rd_addr),
+        .seq_rd_resp_valid(seq_rd_resp_valid), .seq_rd_resp_data(seq_rd_resp_data),
+`endif
 `ifdef ENCODER_E1
         .aux_rd_valid({e1_rd_valid, quant_mem_valid, activation_req_valid, weight_req_valid}),
         .aux_rd_ready({e1_rd_ready, aux_rd_ready}),

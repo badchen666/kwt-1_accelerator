@@ -191,7 +191,7 @@ sim/results/attention_dataflow_timeline.svg
 - 后续单层集成修改统一以本目录为源，更新 `filelists/attention.f`，不要再引回 `softmax_desgin/rtl/`。
 - `softmax_sram_1r1w.sv` 例化 `RAMTP128X16`，只在定义 `SOFTMAX_USE_SMIC40_SRAM` 并提供工艺宏库时使用，因此不列入默认行为级仿真清单。
 - 修改 RTL 后必须重新运行 `make regression`；如果调度或周期有意改变，应建立新的基线并单独审核数值结果，不能继续要求整份周期 JSON 与旧基线相同。
-- 当前完整 Encoder DC 使用根工程的 `filelists/encoder_full.f` 和 `syn/dc/run_full_encoder_dc_150mhz.sh`，覆盖完整 Softmax、两次残差／LayerNorm、FFN1／FFN2、真实 GELU RTL、共享 SRAM spill 与复用 Buffer 宏。`run_20261108_214022` 的 Total cell area 为 **2.099332051948 mm²**，其中标准单元 **1.314946315620 mm²**、已计价 SRAM 宏 **0.784385736328 mm²**；150 MHz setup 已收敛，但仍有 8 条微小 hold、13 条 max-transition 及 min-capacitance 显示精度余项，不能宣称完整 signoff。N6 历史基线 `run_20261108_004647` 为 **1.926260534407 mm²**，与当前结果的差值包含新增 FFN／GELU，不能当作 FIFO 改造的净收益。详见 `DC_AI_Engine_当前顶层面积报告.md`；`DC_150MHz_面积报告.md` 保留旧 Attention 顶层历史基线。默认 `attention.f` 仍用于不含 N6 的 Attention 行为级回归。
+- 当前完整 Encoder DC 使用根工程的 `filelists/encoder_full.f` 和 `syn/dc/run_full_encoder_dc_150mhz.sh`，覆盖完整 Softmax、两次残差／LayerNorm、FFN1／FFN2、真实 GELU RTL、共享 SRAM spill 与复用 Buffer 宏。连续化版本 `run_20261109_021910` 的 Total cell area 为 **2.111763295624 mm²**，其中标准单元 **1.327377559296 mm²**、已计价 SRAM 宏 **0.784385736328 mm²**；较上一版增加 **0.012431243676 mm²（0.592152%）**。150 MHz pre-layout setup 已收敛，但仍有 8 条微小 hold、13 条 max-transition 及 29 条 min-capacitance 显示精度余项，不能宣称完整 signoff。N6 历史基线 `run_20261108_004647` 为 **1.926260534407 mm²**，与当前结果的差值包含新增 FFN／GELU，不能当作 FIFO 改造的净收益。详见 `DC_AI_Engine_当前顶层面积报告.md`；`DC_150MHz_面积报告.md` 保留旧 Attention 顶层历史基线。默认 `attention.f` 仍用于不含 N6 的 Attention 行为级回归。
 - 本目录不包含 E203 CPU、完整固件或完整 12 层硬件模型。NICE 请求由 C++ 测试平台按协议驱动。
 
 实现状态和后续完整模型工作见 `KWT-1当前实现与待实现流程.md`，参数及优化方向见 `单层Attention参数与优化方向.md`。

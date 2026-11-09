@@ -52,6 +52,8 @@ def main():
         required |= {"quant:G_c0", "quant:G_c1", "quant:G_hi"}
     else:
         required.add("FFN1_Q88_spill")
+    if any(event["name"] == "G_hi_SRAM_to_AB0" for event in data["intervals"]):
+        required.add("G_hi")
     rows = plot.load_traffic(core_start, core_end)
     items, track_count = plot.collect_sram_read_annotations(rows, data, core_start)
     core_stats = coverage_stats(rows, items, required)

@@ -1,11 +1,11 @@
-// Six-client E1 read arbiter. Client 5 is the committed bias/residual stream.
+// Seven-client read arbiter. Client 6 is the low-priority task-descriptor reader.
 module encoder_e1_read_arbiter (
     input wire clk,rst_n,
-    input wire [5:0] req_valid,output reg [5:0] req_ready,
-    input wire [191:0] req_addr,input wire [47:0] req_tag,
-    input wire [5:0] req_last,input wire [11:0] req_priority,input wire [5:0] req_credit,
+    input wire [6:0] req_valid,output reg [6:0] req_ready,
+    input wire [223:0] req_addr,input wire [55:0] req_tag,
+    input wire [6:0] req_last,input wire [13:0] req_priority,input wire [6:0] req_credit,
     output reg mem_req_valid,input wire mem_req_ready,output reg [31:0] mem_req_addr,
-    output reg [7:0] mem_req_tag,output reg mem_req_last,output reg [5:0] grant_onehot
+    output reg [7:0] mem_req_tag,output reg mem_req_last,output reg [6:0] grant_onehot
 );
     reg [5:0] high_burst_count;
     reg [2:0] selected,hold_client;
@@ -25,6 +25,7 @@ module encoder_e1_read_arbiter (
                 selected=4;selected_valid=1;end
             // Once Wc post-processing starts, its residual stream must not starve.
             if(req_valid[5]&&req_credit[5])begin selected=5;selected_valid=1;end
+            if(!selected_valid&&req_valid[6]&&req_credit[6])begin selected=6;selected_valid=1;end
         end
         mem_req_valid=selected_valid;mem_req_addr=0;mem_req_tag=0;mem_req_last=0;
         req_ready=0;grant_onehot=0;

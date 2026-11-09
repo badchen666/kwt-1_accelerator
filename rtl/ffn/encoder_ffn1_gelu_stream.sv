@@ -9,6 +9,8 @@ module encoder_ffn1_gelu_stream (
     output wire          start_ready,
     input  wire [31:0]   cfg_bias_base,
     input  wire [31:0]   cfg_spill_base,
+    input  wire          cfg_g_sram_mode,
+    input  wire [31:0]   cfg_g_sram_base,
     input  wire [4:0]    cfg_row_group_base,
     input  wire          cfg_dst_bank,
     input  wire [6:0]    cfg_dst_entry,
@@ -106,7 +108,8 @@ module encoder_ffn1_gelu_stream (
     localparam integer RESPONSE_DEPTH = 8;
 
     reg active;
-    reg [31:0] bias_base, spill_base;
+    reg [31:0] bias_base, spill_base, g_sram_base;
+    reg g_sram_mode;
     reg [4:0] row_group_base;
     reg dst_bank;
     reg [6:0] dst_entry;
@@ -119,7 +122,8 @@ module encoder_ffn1_gelu_stream (
     assign start_ready = !active;
 
     // Convert at the SRAM write boundary.  The 256-bit converted tile is exactly
-    // one shared-SRAM line; conversion flags remain in a small sideband array.
+    // one shared-SRAM line.  High-row streaming uses nine linear spill groups;
+    // the original two-slot mode remains unchanged for the low chunks.
     wire [255:0] converted_acc;
     wire [31:0] converted_acc_error;
     genvar converter_lane;
@@ -137,29 +141,50 @@ module encoder_ffn1_gelu_stream (
 
     wire [4:0] acc_local_group = acc_row_group - row_group_base;
     wire acc_slot = acc_local_group[0];
+    wire [3:0] acc_group_index = g_sram_mode ? acc_local_group[3:0] : {3'd0, acc_slot};
+    wire [31:0] acc_spill_addr = spill_base +
+        (g_sram_mode ? ({27'd0, acc_local_group} << 11) : (acc_slot ? 32'h800 : 32'd0)) +
+        {21'd0, acc_col_tile, 5'd0};
+
+    // One Entry is serialized as four code lines followed by their scale lines
+    // interleaved per lane: code0/scale0/.../code3/scale3.  ACC has priority
+    // because its valid input has no backpressure; G writes use its bubbles.
+    reg g_entry_pending;
+    reg [7:0] g_entry_index;
+    reg [1023:0] g_entry_data;
+    reg [31:0] g_entry_scale;
+    reg g_entry_last;
+    reg [2:0] g_write_beat;
+    wire g_write_valid = active && g_sram_mode && g_entry_pending;
     wire acc_write_fire = acc_valid && active && mem_wr_req_ready;
-    assign mem_wr_req_valid = acc_valid && active;
-    assign mem_wr_req_addr = spill_base + (acc_slot ? 32'h800 : 32'd0) +
-                             {21'd0, acc_col_tile, 5'd0};
-    assign mem_wr_req_data = converted_acc;
-    assign mem_wr_req_strb = 32'hFFFF_FFFF;
-    assign mem_wr_req_last = acc_last;
-    assign mem_wr_req_priority = 2'd3;
+    wire g_write_fire = g_write_valid && !acc_valid && mem_wr_req_ready;
+    wire [31:0] g_write_addr = g_sram_base + ({24'd0, g_entry_index} << 9) +
+                               ({30'd0, g_write_beat[2:1]} << 7) +
+                               (g_write_beat[0] ? 32'd64 : 32'd0);
+    wire [255:0] g_scale_line = {248'd0, g_entry_scale[g_write_beat[2:1]*8 +: 8]};
+    assign mem_wr_req_valid = (acc_valid && active) || g_write_valid;
+    assign mem_wr_req_addr = acc_valid ? acc_spill_addr : g_write_addr;
+    assign mem_wr_req_data = acc_valid ? converted_acc :
+                             (g_write_beat[0] ? g_scale_line :
+                              g_entry_data[g_write_beat[2:1]*256 +: 256]);
+    assign mem_wr_req_strb = acc_valid ? 32'hFFFF_FFFF :
+                             (g_write_beat[0] ? 32'h0000_0001 : 32'hFFFF_FFFF);
+    assign mem_wr_req_last = acc_valid ? acc_last : (g_entry_last && g_write_beat == 7);
+    assign mem_wr_req_priority = acc_valid ? 2'd3 : 2'd2;
 
     reg [31:0] spill_error [0:127];
     reg [3:0] spill_col_valid [0:127];
-    reg [3:0] spill_row_valid [0:1];
-    reg [6:0] group_write_count [0:1];
+    reg [3:0] spill_row_valid [0:8];
+    reg [6:0] group_write_count [0:8];
 
-    // Only two consecutive four-row groups may be in flight.  The issue side
-    // counts final-K tile issues, so all 64 tiles of a group are accounted for.
+    // Legacy mode admits two groups.  Linear G-SRAM mode has storage for all
+    // nine groups, so downstream backpressure cannot artificially split MXE.
     reg [3:0] issue_group_count, release_group_count;
     reg [6:0] issue_tile_count;
     wire [4:0] groups_in_flight = {1'b0, issue_group_count} - {1'b0, release_group_count};
     wire issue_tile_accept = active && mxe_issue_valid && mxe_issue_last;
-    // The host drives the row-group tag after sampling ready, so ready must
-    // depend only on credits.  ACC-side counts validate the resulting order.
-    assign mxe_issue_ready = active && bias_loaded && (groups_in_flight < 2);
+    assign mxe_issue_ready = active && bias_loaded &&
+                             (g_sram_mode || (groups_in_flight < 2));
 
     // Bias reads precede all spill reads.  Tag bit 4 survives the system read
     // arbiter and distinguishes the two response classes unambiguously.
@@ -173,10 +198,9 @@ module encoder_ffn1_gelu_stream (
     reg [6:0] read_req_count, read_resp_count, core_accept_count;
     reg [2:0] spill_outstanding;
     wire read_slot = read_group[0];
+    wire [3:0] read_group_index = g_sram_mode ? read_group[3:0] : {3'd0, read_slot};
     // A read may follow only a tile already accepted by the SRAM write port.
-    // The registered write count gives one cycle of read-first separation and
-    // removes the former wait for all 64 tiles of the four-row group.
-    wire current_group_has_data = group_write_count[read_slot] > read_req_count;
+    wire current_group_has_data = group_write_count[read_group_index] > read_req_count;
 
     reg [255:0] response_data [0:RESPONSE_DEPTH-1];
     reg [31:0] response_error [0:RESPONSE_DEPTH-1];
@@ -199,7 +223,9 @@ module encoder_ffn1_gelu_stream (
     assign mem_rd_req_valid = bias_request || spill_request;
     assign mem_rd_req_addr = bias_request ?
                              (bias_base + {22'd0, bias_req_count, 5'd0}) :
-                             (spill_base + (read_slot ? 32'h800 : 32'd0) +
+                             (spill_base +
+                              (g_sram_mode ? ({27'd0, read_group} << 11) :
+                                             (read_slot ? 32'h800 : 32'd0)) +
                               {20'd0, read_req_count, 5'd0});
     assign mem_rd_req_tag = bias_request ? 8'h00 : 8'h10;
     assign mem_rd_req_last = bias_request ? (bias_req_count == 15) : (read_req_count == 63);
@@ -249,14 +275,16 @@ module encoder_ffn1_gelu_stream (
         .dbg_gelu_row_group(dbg_gelu_row_group), .dbg_gelu_pair_index(dbg_gelu_pair_index)
     );
 
-    assign fill_valid = shared_fill_valid && active;
-    assign shared_fill_ready = fill_ready && active;
+    assign fill_valid = shared_fill_valid && active && !g_sram_mode;
+    assign shared_fill_ready = active &&
+                               (g_sram_mode ? !g_entry_pending : fill_ready);
     assign fill_bank = dst_bank;
     assign fill_entry = dst_entry + shared_fill_entry[6:0];
     assign fill_data = shared_fill_data;
     assign fill_scale = shared_fill_scale;
     assign fill_last = shared_fill_last;
     wire fill_fire = fill_valid && fill_ready;
+    wire shared_fill_accept = shared_fill_valid && shared_fill_ready;
 
     integer index;
     always @(posedge clk or negedge rst_n) begin
@@ -267,6 +295,8 @@ module encoder_ffn1_gelu_stream (
             error_valid <= 1'b0;
             bias_base <= 32'd0;
             spill_base <= 32'd0;
+            g_sram_mode <= 1'b0;
+            g_sram_base <= 32'd0;
             row_group_base <= 5'd0;
             dst_bank <= 1'b0;
             dst_entry <= 7'd0;
@@ -286,10 +316,16 @@ module encoder_ffn1_gelu_stream (
             response_rd_ptr <= 3'd0;
             response_wr_ptr <= 3'd0;
             response_count <= 4'd0;
-            group_write_count[0] <= 7'd0;
-            group_write_count[1] <= 7'd0;
-            spill_row_valid[0] <= 4'd0;
-            spill_row_valid[1] <= 4'd0;
+            g_entry_pending <= 1'b0;
+            g_entry_index <= 8'd0;
+            g_entry_data <= 1024'd0;
+            g_entry_scale <= 32'd0;
+            g_entry_last <= 1'b0;
+            g_write_beat <= 3'd0;
+            for (index = 0; index < 9; index = index + 1) begin
+                group_write_count[index] <= 7'd0;
+                spill_row_valid[index] <= 4'd0;
+            end
             dbg_tile_drops <= 32'd0;
             dbg_output_count <= 32'd0;
         end else begin
@@ -302,13 +338,14 @@ module encoder_ffn1_gelu_stream (
                 error_valid <= 1'b0;
                 bias_base <= cfg_bias_base;
                 spill_base <= cfg_spill_base;
+                g_sram_mode <= cfg_g_sram_mode;
+                g_sram_base <= cfg_g_sram_base;
                 row_group_base <= cfg_row_group_base;
                 dst_bank <= cfg_dst_bank;
                 dst_entry <= cfg_dst_entry;
                 expected_entries <= cfg_entry_count;
-                // All eleven FFN1 tasks use the same b1.  Keep its 512-byte
-                // local copy across tasks; invalidate it only after reset or
-                // when the caller selects a different bias base address.
+                // All FFN1 tasks use the same b1.  Keep its local copy across
+                // tasks and invalidate it only for a different source address.
                 if (!bias_loaded || (bias_base != cfg_bias_base)) begin
                     bias_loaded <= 1'b0;
                     bias_req_count <= 5'd0;
@@ -330,10 +367,16 @@ module encoder_ffn1_gelu_stream (
                 response_rd_ptr <= 3'd0;
                 response_wr_ptr <= 3'd0;
                 response_count <= 4'd0;
-                group_write_count[0] <= 7'd0;
-                group_write_count[1] <= 7'd0;
-                spill_row_valid[0] <= 4'd0;
-                spill_row_valid[1] <= 4'd0;
+                g_entry_pending <= 1'b0;
+                g_entry_index <= 8'd0;
+                g_entry_data <= 1024'd0;
+                g_entry_scale <= 32'd0;
+                g_entry_last <= 1'b0;
+                g_write_beat <= 3'd0;
+                for (index = 0; index < 9; index = index + 1) begin
+                    group_write_count[index] <= 7'd0;
+                    spill_row_valid[index] <= 4'd0;
+                end
                 dbg_tile_drops <= 32'd0;
                 dbg_output_count <= 32'd0;
             end else if (active) begin
@@ -361,14 +404,20 @@ module encoder_ffn1_gelu_stream (
                 end
 
                 if (acc_write_fire) begin
-                    if (group_write_count[acc_slot] >= 64 || acc_col_tile != group_write_count[acc_slot][5:0]) begin
+                    if ((g_sram_mode && acc_local_group >= 9) ||
+                        group_write_count[acc_group_index] >= 64 ||
+                        acc_col_tile != group_write_count[acc_group_index][5:0]) begin
                         error_valid <= 1'b1;
                         dbg_tile_drops <= dbg_tile_drops + 1'b1;
                     end else begin
-                        spill_error[{acc_slot, acc_col_tile}] <= converted_acc_error;
-                        spill_col_valid[{acc_slot, acc_col_tile}] <= acc_col_valid;
-                        spill_row_valid[acc_slot] <= acc_row_valid;
-                        group_write_count[acc_slot] <= group_write_count[acc_slot] + 1'b1;
+                        if (!g_sram_mode) begin
+                            spill_error[{acc_slot, acc_col_tile}] <= converted_acc_error;
+                            spill_col_valid[{acc_slot, acc_col_tile}] <= acc_col_valid;
+                        end else if (|converted_acc_error) begin
+                            error_valid <= 1'b1;
+                        end
+                        spill_row_valid[acc_group_index] <= acc_row_valid;
+                        group_write_count[acc_group_index] <= group_write_count[acc_group_index] + 1'b1;
                     end
                 end
                 if (acc_valid && !mem_wr_req_ready) begin
@@ -392,11 +441,13 @@ module encoder_ffn1_gelu_stream (
                 end
                 if (response_push) begin
                     response_data[response_wr_ptr] <= mem_rd_resp_data;
-                    response_error[response_wr_ptr] <= spill_error[{read_slot, read_resp_count[5:0]}];
+                    response_error[response_wr_ptr] <= g_sram_mode ? 32'd0 :
+                        spill_error[{read_slot, read_resp_count[5:0]}];
                     response_group[response_wr_ptr] <= read_group;
                     response_col[response_wr_ptr] <= read_resp_count[5:0];
-                    response_row_valid[response_wr_ptr] <= spill_row_valid[read_slot];
-                    response_col_valid[response_wr_ptr] <= spill_col_valid[{read_slot, read_resp_count[5:0]}];
+                    response_row_valid[response_wr_ptr] <= spill_row_valid[read_group_index];
+                    response_col_valid[response_wr_ptr] <= g_sram_mode ? 4'hF :
+                        spill_col_valid[{read_slot, read_resp_count[5:0]}];
                     response_last[response_wr_ptr] <= read_resp_count == 63;
                     response_wr_ptr <= response_wr_ptr + 1'b1;
                 end
@@ -413,7 +464,7 @@ module encoder_ffn1_gelu_stream (
                         core_accept_count <= 7'd0;
                         read_req_count <= 7'd0;
                         read_resp_count <= 7'd0;
-                        group_write_count[read_slot] <= 7'd0;
+                        group_write_count[read_group_index] <= 7'd0;
                         read_group <= read_group + 1'b1;
                         release_group_count <= release_group_count + 1'b1;
                     end else begin
@@ -426,7 +477,34 @@ module encoder_ffn1_gelu_stream (
                       (mem_rd_resp_tag[4] && bias_loaded)))
                     error_valid <= 1'b1;
 
-                if (fill_fire) begin
+                if (g_sram_mode) begin
+                    if (shared_fill_accept) begin
+                        g_entry_pending <= 1'b1;
+                        g_entry_index <= shared_fill_entry;
+                        g_entry_data <= shared_fill_data;
+                        g_entry_scale <= shared_fill_scale;
+                        g_entry_last <= shared_fill_last;
+                        g_write_beat <= 3'd0;
+                        if (shared_fill_entry >= expected_entries ||
+                            shared_fill_entry != dbg_output_count[7:0] ||
+                            shared_fill_last != (shared_fill_entry[2:0] == 3'd7))
+                            error_valid <= 1'b1;
+                    end
+                    if (g_write_fire) begin
+                        if (g_write_beat == 7) begin
+                            g_entry_pending <= 1'b0;
+                            g_write_beat <= 3'd0;
+                            dbg_output_count <= dbg_output_count + 1'b1;
+                            if (dbg_output_count + 1'b1 == expected_entries) begin
+                                active <= 1'b0;
+                                busy <= 1'b0;
+                                done_valid <= 1'b1;
+                            end
+                        end else begin
+                            g_write_beat <= g_write_beat + 1'b1;
+                        end
+                    end
+                end else if (fill_fire) begin
                     dbg_output_count <= dbg_output_count + 1'b1;
                     if (shared_fill_entry >= expected_entries)
                         error_valid <= 1'b1;
@@ -448,7 +526,7 @@ module encoder_ffn1_gelu_stream (
                                 busy, active};
     assign dbg_chain_error = {chain_numeric_error, 1'b0};
 
-    wire unused_status = &{1'b0, mem_rd_resp_last, acc_local_group[4:1],
+    wire unused_status = &{1'b0, mem_rd_resp_last, acc_local_group[4],
                            dbg_hidden_valid, dbg_hidden_data, dbg_hidden_error,
-                           chain_busy, shared_fill_bank, index};
+                           chain_busy, shared_fill_bank};
 endmodule

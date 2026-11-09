@@ -2,13 +2,15 @@
   "status":"RTL_COMPLETE_PASS_PENDING_GOLDEN",
   "rtl_scope":"Attention, FFN1 MXE+ACC65/Q8.8+bias+GELU+signed-MXFP8, FFN2 ACC65, both residuals, LN1/LN2 and SRAM writeback",
   "gelu_model":"RTL Q8.8 LUT512/Q20, 8 lanes, II=1; no software GELU in the measured path",
-  "core_start_cycle":4573,"ln1_done_cycle":12566,"ffn1_quant_done_cycle":18603,"ln2_start_cycle":18603,"full_done_cycle":21992,
-  "attention_ln1_cycles":7993,"ffn1_and_g_quant_cycles":6037,"ffn2_ln2_cycles":3389,"single_encoder_cycles":17419,"single_encoder_microseconds_150mhz":116.126666667,"initial_x_wq_start_cycle":3914,"single_encoder_with_initial_x_wq_cycles":18078,"single_encoder_with_initial_x_wq_microseconds_150mhz":120.52,
+  "core_start_cycle":4573,"ln1_done_cycle":12566,"ffn1_quant_done_cycle":18176,"ln2_start_cycle":18176,"full_done_cycle":21485,
+  "attention_ln1_cycles":7993,"ffn1_and_g_quant_cycles":5610,"ffn2_ln2_cycles":3309,"single_encoder_cycles":16912,"single_encoder_microseconds_150mhz":112.746666667,"initial_x_wq_start_cycle":3914,"single_encoder_with_initial_x_wq_cycles":17571,"single_encoder_with_initial_x_wq_microseconds_150mhz":117.14,
   "ffn1_lo_chunk_cycles":[1555,1151],
-  "ffn1_hi_group_cycles":[256,256,256,256,256,256,256,256,256],
-  "ffn1_hi_compute_order":[16,17,18,19,24,20,21,22,23],
-  "ffn1_hi_storage_groups":{"16":0,"17":1,"18":2,"19":3,"20":4,"21":6,"22":7,"23":5,"24":8},
+  "ffn1_hi_stream_cycles":1298,
+  "ffn1_hi_ab0_fill_cycles":579,
+  "ffn1_hi_compute_order":"continuous_16_to_24",
+  "ffn1_hi_g_sram_base":348160,
+  "ffn1_hi_g_entries":72,
   "ffn2_lo_issue":2048,"ffn2_hi_issue":1152,"ffn2_lo_credit_stalls":0,"ffn2_hi_credit_stalls":0,
   "ln1_entries":50,"ln2_entries":50,"ln1_y_sram_writes":400,"ln2_entry_sram_writes":50,"total_y_sram_writes":800,
-  "core_read_bytes":234272,"core_write_bytes":192360,"max_shared_sram_read_bytes_per_cycle":32,"max_shared_sram_write_bytes_per_cycle":32
+  "core_read_bytes":243776,"core_write_bytes":201864,"max_shared_sram_read_bytes_per_cycle":32,"max_shared_sram_write_bytes_per_cycle":32
 }

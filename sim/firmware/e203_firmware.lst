@@ -1,0 +1,12 @@
+80000000: 000800b7  lui   x1, 0x00080
+80000004: 80008093  addi  x1, x1, -2048
+80000008: 0000f07b  custom3 DOORBELL, rs1=x1
+8000000c: 0000517b  poll: custom3 STATUS, rd=x2
+80000010: 00417193  andi  x3, x2, 4
+80000014: 00019663  bne   x3, x0, complete
+80000018: 00217113  andi  x2, x2, 2
+8000001c: fe0108e3  beq   x2, x0, poll
+80000020: a00801b7  complete: lui x3, 0xA0080
+80000024: ff018193  addi  x3, x3, -16
+80000028: 0021a023  sw    x2, 0(x3)
+8000002c: 0000006f  halt: jal x0, halt
