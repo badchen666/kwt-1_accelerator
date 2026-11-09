@@ -1,11 +1,11 @@
 // Real KWT-1 PV->A->Wc->Q8.8 residual->LN->signed-MXFP8 N6 regression.
 #define main attention_original_main_unused
-#include "../../attention_top/sim/src/attention_main.cpp"
+#include "../../attention_top/sim/src/attention_main_2x2.cpp"
 #undef main
 
 namespace {
 const uint32_t WC_BASE = 0x1C000;
-const uint32_t N6_PARAM_BASE = 0x60000;
+const uint32_t N6_PARAM_BASE = 0x7D000;
 const uint32_t N6_X_BASE = 0x61000;
 const char* OUT_DIR = "results/encoder_n6";
 
@@ -38,33 +38,33 @@ void initializeN6Inputs(Hardware& hw, const Matrix& x, const Matrix& gamma,
     writeQ88Words(hw, N6_PARAM_BASE, gamma);
     writeQ88Words(hw, N6_PARAM_BASE + 128, beta);
     writeQ88Words(hw, N6_PARAM_BASE + 256, bias);
-    // line=column-pair/2; each line contains two 4-row x 2-column beats.
-    for (int rg = 0; rg < 25; ++rg) for (int line = 0; line < 16; ++line) {
+    // Each 32-byte line holds four consecutive two-row/two-column Q8.8 beats.
+    for (int rg = 0; rg < 50; ++rg) for (int line = 0; line < 8; ++line) {
         std::array<uint32_t, 8> words{};
-        for (int half = 0; half < 2; ++half) for (int lane = 0; lane < 8; ++lane) {
-            const int row = rg * 4 + lane / 2;
-            const int col = (line * 2 + half) * 2 + lane % 2;
+        for (int beat = 0; beat < 4; ++beat) for (int lane = 0; lane < 4; ++lane) {
+            const int row = rg * 2 + lane / 2;
+            const int col = (line * 4 + beat) * 2 + lane % 2;
             const uint16_t code = row < 99 ? static_cast<uint16_t>(q88Code(x.at(row, col))) : 0;
-            const int index = half * 8 + lane;
+            const int index = beat * 4 + lane;
             words[index / 2] |= static_cast<uint32_t>(code) << ((index % 2) * 16);
         }
-        hw.initWrite(N6_X_BASE + (rg * 16 + line) * 32, words);
+        hw.initWrite(N6_X_BASE + (rg * 8 + line) * 32, words);
     }
 }
 
 struct N6Capture {
-    std::vector<uint64_t> raw = std::vector<uint64_t>(25 * 16 * 16, 0);
-    std::vector<uint8_t> raw_sign = std::vector<uint8_t>(25 * 16 * 16, 0);
-    std::vector<uint16_t> awc = std::vector<uint16_t>(25 * 16 * 16, 0);
+    std::vector<uint64_t> raw = std::vector<uint64_t>(50 * 32 * 4, 0);
+    std::vector<uint8_t> raw_sign = std::vector<uint8_t>(50 * 32 * 4, 0);
+    std::vector<uint16_t> awc = std::vector<uint16_t>(50 * 32 * 4, 0);
     std::vector<uint16_t> residual = std::vector<uint16_t>(100 * 64, 0);
     std::vector<uint16_t> y = std::vector<uint16_t>(100 * 64, 0);
     std::vector<uint8_t> y_error = std::vector<uint8_t>(100 * 64, 0);
-    std::array<bool, 400> acc_seen{};
-    std::array<bool, 800> residual_seen{}, y_seen{};
-    std::array<bool, 50> entry_seen{};
-    std::array<std::array<uint32_t, 32>, 50> entry_data{};
-    std::array<uint32_t, 50> entry_scale{};
-    std::array<uint64_t, 25> residual_first{}, residual_last{}, y_first{}, y_last{}, entry_first{}, entry_last{};
+    std::array<bool, 1600> acc_seen{};
+    std::array<bool, 1600> residual_seen{}, y_seen{};
+    std::array<bool, 100> entry_seen{};
+    std::array<std::array<uint32_t, 16>, 100> entry_data{};
+    std::array<uint32_t, 100> entry_scale{};
+    std::array<uint64_t, 50> residual_first{}, residual_last{}, y_first{}, y_last{}, entry_first{}, entry_last{};
     uint64_t acc_count = 0, residual_count = 0, y_count = 0, entry_count = 0;
     uint64_t first_group_cycle = 0, last_group_cycle = 0, max_group_interval = 0;
 
@@ -73,32 +73,36 @@ struct N6Capture {
             if (!hw.dut->dbg_mxe_acc65_valid) throw std::runtime_error("N6 Q8.8 valid without ACC65 valid");
             const int rg = hw.dut->n6_dbg_acc_q88_row_group;
             const int nt = hw.dut->n6_dbg_acc_q88_col_tile;
-            if (rg < 0 || rg >= 25 || nt < 0 || nt >= 16) throw std::runtime_error("N6 ACC tag out of range");
-            const int tile = rg * 16 + nt;
+            if (rg < 0 || rg >= 50 || nt < 0 || nt >= 32) {
+                std::ostringstream message;
+                message << "N6 ACC tag out of range: rg=" << rg << " nt=" << nt;
+                throw std::runtime_error(message.str());
+            }
+            const int tile = rg * 32 + nt;
             if (acc_seen[tile]) throw std::runtime_error("N6 duplicate ACC tile");
             acc_seen[tile] = true;
-            for (int lane = 0; lane < 16; ++lane) {
-                const int index = tile * 16 + lane;
+            for (int lane = 0; lane < 4; ++lane) {
+                const int index = tile * 4 + lane;
                 const int bit = lane * 65;
                 const uint64_t low = wideWord(hw.dut->dbg_mxe_acc65_sum.data(), bit);
                 const uint64_t high = wideWord(hw.dut->dbg_mxe_acc65_sum.data(), bit + 32);
-                raw_sign[index] = (hw.dut->dbg_mxe_acc65_sum[bit / 32 + 2] >> (bit % 32)) & 1u;
+                raw_sign[index] = wideWord(hw.dut->dbg_mxe_acc65_sum.data(), bit + 64) & 1u;
                 raw[index] = low | (high << 32);
-                awc[index] = (hw.dut->n6_dbg_acc_q88_data[lane / 2] >> ((lane % 2) * 16)) & 0xFFFFu;
+                awc[index] = (hw.dut->n6_dbg_acc_q88_data >> (lane * 16)) & 0xFFFFu;
             }
             if (hw.dut->n6_dbg_acc_q88_error) throw std::runtime_error("N6 ACC65 to Q8.8 conversion error");
             ++acc_count;
         }
         if (hw.dut->n6_dbg_residual_valid) {
             const uint32_t tag = hw.dut->n6_dbg_residual_tag;
-            if (tag >= 800 || residual_seen[tag]) throw std::runtime_error("N6 residual tag duplicate/out of range");
+            if (tag >= 1600 || residual_seen[tag]) throw std::runtime_error("N6 residual tag duplicate/out of range");
             residual_seen[tag] = true;
             const int rg = tag / 32, pair = tag % 32;
             if (pair == 0) residual_first[rg] = hw.cycles;
             if (pair == 31) residual_last[rg] = hw.cycles;
-            for (int lane = 0; lane < 8; ++lane) {
-                const int index = (rg * 4 + lane / 2) * 64 + pair * 2 + lane % 2;
-                residual[index] = (hw.dut->n6_dbg_residual_data[lane / 2] >> ((lane % 2) * 16)) & 0xFFFFu;
+            for (int lane = 0; lane < 4; ++lane) {
+                const int index = (rg * 2 + lane / 2) * 64 + pair * 2 + lane % 2;
+                residual[index] = (hw.dut->n6_dbg_residual_data >> (lane * 16)) & 0xFFFFu;
             }
             if (hw.dut->n6_dbg_residual_error) throw std::runtime_error("N6 residual Q8.8 overflow");
             ++residual_count;
@@ -106,14 +110,14 @@ struct N6Capture {
         if (hw.dut->n6_dbg_y_valid) {
             const int rg = hw.dut->n6_dbg_y_row_group, pair = hw.dut->n6_dbg_y_pair_index;
             const int tag = rg * 32 + pair;
-            if (rg < 0 || rg >= 25 || pair < 0 || pair >= 32 || y_seen[tag])
+            if (rg < 0 || rg >= 50 || pair < 0 || pair >= 32 || y_seen[tag])
                 throw std::runtime_error("N6 Y tag duplicate/out of range");
             y_seen[tag] = true;
             if (pair == 0) y_first[rg] = hw.cycles;
             if (pair == 31) y_last[rg] = hw.cycles;
-            for (int lane = 0; lane < 8; ++lane) {
-                const int index = (rg * 4 + lane / 2) * 64 + pair * 2 + lane % 2;
-                y[index] = (hw.dut->n6_dbg_y_data[lane / 2] >> ((lane % 2) * 16)) & 0xFFFFu;
+            for (int lane = 0; lane < 4; ++lane) {
+                const int index = (rg * 2 + lane / 2) * 64 + pair * 2 + lane % 2;
+                y[index] = (hw.dut->n6_dbg_y_data >> (lane * 16)) & 0xFFFFu;
                 y_error[index] = (hw.dut->n6_dbg_y_error >> lane) & 1u;
             }
             if (hw.dut->n6_dbg_y_last != (pair == 31)) throw std::runtime_error("N6 Y last flag mismatch");
@@ -121,10 +125,10 @@ struct N6Capture {
         }
         if (hw.dut->n6_dbg_fill_valid) {
             const int entry = hw.dut->n6_dbg_fill_entry;
-            if (entry < 0 || entry >= 50 || entry_seen[entry]) throw std::runtime_error("N6 Entry duplicate/out of range");
+            if (entry < 0 || entry >= 100 || entry_seen[entry]) throw std::runtime_error("N6 Entry duplicate/out of range");
             if (hw.dut->n6_dbg_fill_bank) throw std::runtime_error("N6 Entry did not target AB0");
             entry_seen[entry] = true;
-            for (int word = 0; word < 32; ++word) entry_data[entry][word] = hw.dut->n6_dbg_fill_data[word];
+            for (int word = 0; word < 16; ++word) entry_data[entry][word] = hw.dut->n6_dbg_fill_data[word];
             entry_scale[entry] = hw.dut->n6_dbg_fill_scale;
             if (hw.dut->n6_dbg_fill_last != (entry % 2 == 1)) throw std::runtime_error("N6 Entry group-last mismatch");
             const int rg = entry / 2;

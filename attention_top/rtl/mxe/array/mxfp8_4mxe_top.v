@@ -1,6 +1,6 @@
-// Four 4-lane MXE arrays with identical 128x128 double-bank activation
-// and weight reuse buffers.  Each buffer entry contains four independent
-// 32-element MXFP8 blocks and their four scales.
+// Two 2-lane MXE arrays with identical double-bank activation and weight
+// reuse buffers. Each buffer entry contains two independent 32-element
+// MXFP8 blocks and their two scales; depth remains 128 entries per bank.
 //
 // The external 512 KiB shared SRAM is the system main memory and the DMA
 // data source.  The on-chip buffers are software-managed reuse buffers,
@@ -8,14 +8,15 @@
 // E203 configures the DMA and computation schedule; the DMA explicitly
 // fills an inactive bank while the other bank supplies the MXE arrays.
 //
-// Activation mapping: 32 four-row groups x four K blocks = 128 entries.
-// Weight mapping:     32 four-column tiles x four K blocks = 128 entries.
-// There is no per-MXE row buffer or load/reuse state machine.
+// Activation mapping: up to 64 two-row groups x four K blocks = 256 logical
+// entries; an individual resident chunk is limited to 128 entries per bank.
+// Weight mapping follows the same two-column-tile rule. There is no per-MXE
+// row buffer or load/reuse state machine.
 module mxfp8_4mxe_top #(
     parameter K_MAX = 128,
-    parameter N_MAX = 128,
-    parameter NUM_MXE = 4,
-    parameter MXE_LANES = 4,
+    parameter N_MAX = 64,
+    parameter NUM_MXE = 2,
+    parameter MXE_LANES = 2,
     parameter K_BLOCKS = (K_MAX + 31) / 32,
     parameter N_TILES = (N_MAX + MXE_LANES - 1) / MXE_LANES,
     parameter CACHE_DEPTH = K_BLOCKS * N_TILES,
@@ -54,8 +55,8 @@ module mxfp8_4mxe_top #(
     // Matrix-command-stable output format and tile metadata.  Metadata is
     // delayed alongside the arithmetic pipeline to the ACC65/FP32 outputs.
     input  wire                              result_fmt,
-    input  wire [4:0]                        tile_row_group,
-    input  wire [5:0]                        tile_col_tile,
+    input  wire [5:0]                        tile_row_group,
+    input  wire [6:0]                        tile_col_tile,
     input  wire [3:0]                        tile_row_valid,
     input  wire [3:0]                        tile_col_valid,
     input  wire                              tile_last,
@@ -66,13 +67,13 @@ module mxfp8_4mxe_top #(
     output wire [NUM_MXE*MXE_LANES-1:0]      acc65_is_nan,
     output wire [NUM_MXE*MXE_LANES-1:0]      acc65_is_overflow,
     output wire                              acc65_valid_out,
-    output wire [4:0]                        acc65_row_group,
-    output wire [5:0]                        acc65_col_tile,
+    output wire [5:0]                        acc65_row_group,
+    output wire [6:0]                        acc65_col_tile,
     output wire [3:0]                        acc65_row_valid,
     output wire [3:0]                        acc65_col_valid,
     output wire                              acc65_last,
-    output wire [4:0]                        fp32_row_group,
-    output wire [5:0]                        fp32_col_tile,
+    output wire [5:0]                        fp32_row_group,
+    output wire [6:0]                        fp32_col_tile,
     output wire [3:0]                        fp32_row_valid,
     output wire [3:0]                        fp32_col_valid,
     output wire                              fp32_last
@@ -82,12 +83,12 @@ localparam DATA_W  = 32 * 8;
 localparam SCALE_W = 8;
 
 initial begin
-    if (NUM_MXE != 4 || MXE_LANES != 4) begin
-        $display("ERROR: mxfp8_4mxe_top requires NUM_MXE=4 and MXE_LANES=4");
+    if (NUM_MXE != 2 || MXE_LANES != 2) begin
+        $display("ERROR: 2x2 project requires NUM_MXE=2 and MXE_LANES=2");
         $finish;
     end
     if (CACHE_DEPTH > 128) begin
-        $display("ERROR: each 1056-bit reuse buffer bank supports at most 128 entries");
+        $display("ERROR: each 528-bit reuse buffer bank supports at most 128 entries");
         $finish;
     end
 end
@@ -178,8 +179,8 @@ mxfp8_weight_cache #(
 // stream block_valid_d1 register, and the final accumulator register.
 // Eight metadata stages are therefore required from the external issue beat
 // to ACC65; FP32 adds the finalizer's valid_d1/valid_d2 stages.
-reg [19:0] meta_pipe [0:7];
-reg [19:0] fp32_meta_d1, fp32_meta_d2;
+reg [21:0] meta_pipe [0:7];
+reg [21:0] fp32_meta_d1, fp32_meta_d2;
 integer meta_stage;
 always @(posedge clk) begin
     meta_pipe[0] <= {tile_row_group, tile_col_tile, tile_row_valid,

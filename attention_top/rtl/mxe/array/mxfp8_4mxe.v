@@ -1,12 +1,9 @@
-// Four independent 4-lane MXFP8 matrix-execution arrays.
-//
-// This module contains arithmetic only.  Activation and weight reuse buffers
-// live in the parent module.  Input data, scales, valid_in and last_in must
-// already be aligned when they reach this module.  The same weight entry is
-// broadcast to all four arrays; each array receives its own activation row.
+// Two independent 2-lane MXFP8 matrix-execution arrays.
+// The legacy module name is retained so the surrounding file lists and
+// hierarchy remain stable in this dedicated 2x2 project.
 module mxfp8_4mxe #(
-    parameter NUM_MXE = 4,
-    parameter MXE_LANES = 4
+    parameter NUM_MXE = 2,
+    parameter MXE_LANES = 2
 ) (
     input  wire                              clk,
     input  wire                              rst_n,
@@ -32,8 +29,8 @@ module mxfp8_4mxe #(
     localparam SCALE_W = 8;
 
     initial begin
-        if (NUM_MXE != 4 || MXE_LANES != 4) begin
-            $display("ERROR: mxfp8_4mxe requires NUM_MXE=4 and MXE_LANES=4");
+        if (NUM_MXE != 2 || MXE_LANES != 2) begin
+            $display("ERROR: 2x2 project requires NUM_MXE=2 and MXE_LANES=2");
             $finish;
         end
     end

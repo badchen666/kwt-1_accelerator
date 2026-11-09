@@ -42,8 +42,8 @@ puts $source_log "DEFINES=SYNTHESIS USE_ACC ENCODER_N6 ENCODER_FULL ENCODER_GELU
 puts $source_log "SHARED_SRAM_BEHAVIORAL_SOURCE=EXCLUDED"
 puts $source_log "SHARED_SRAM_INSTANCE=BLACK_BOX_ZERO_AREA"
 puts $source_log "FFN1_SPILL=SHARED_SRAM_Q8.8_LOW_2X2KIB_HIGH_9X2KIB_G_HI_72X512B_NO_PRIVATE_MACRO"
-puts $source_log "REUSE_BUFFER_SRAM=264_RAMSP128X16_INCLUDED"
-puts $source_log "SOFTMAX_SRAM=16_RAMTP128X16_INCLUDED"
+puts $source_log "REUSE_BUFFER_SRAM=132_RAMSP128X16_INCLUDED"
+puts $source_log "SOFTMAX_SRAM=8_RAMTP128X16_INCLUDED"
 foreach source $rtl_files { puts $source_log $source }
 close $source_log
 
@@ -86,16 +86,16 @@ proc emit_report {path script} {
 
 set cfg [open "$RPT_DIR/configuration.rpt" w]
 puts $cfg "TOP=$TOP"
-puts $cfg "ARCHITECTURE=DMA+NICE+quantizer+4x4lane_MXE+full_Softmax+two_LN_sessions+FFN1_Q88_spill+bias+GELU_RTL+shared_MXFP8+FFN2_reuse"
-puts $cfg "LN_CONFIG=default_8lane_single_LUT_rsqrt_II1; no LANE4/II8/X4 defines"
-puts $cfg "GELU_CONFIG=Q8.8 LUT512/Q20 8 lanes II=1"
+puts $cfg "ARCHITECTURE=DMA+NICE+quantizer+2MXE_2lane+full_Softmax+two_LN_sessions+FFN1_Q88_spill+bias+GELU_RTL+shared_MXFP8+FFN2_reuse"
+puts $cfg "LN_CONFIG=4lane_single_LUT_rsqrt_II1"
+puts $cfg "GELU_CONFIG=Q8.8_LUT512_Q20_4lane_II1"
 puts $cfg "FFN1_SPILL=shared SRAM Q8.8 low 2x2KiB + high 9x2KiB + G_hi 72x512B; no private spill SRAM macro"
 puts $cfg "PROCESS=SMIC40"
 puts $cfg "STD_CELL=SCC40NLL_VHSC40_HVT TT 1.10V 25C basic"
 puts $cfg "REUSE_SRAM=RAMSP128X16 TT 1.10V 25C"
 puts $cfg "SOFTMAX_SRAM=RAMTP128X16 TT 1.10V 25C"
-puts $cfg "EXPECTED_RAMSP128X16_COUNT=264"
-puts $cfg "EXPECTED_RAMTP128X16_COUNT=16; shared S Vector 8 + Exp FIFO 8"
+puts $cfg "EXPECTED_RAMSP128X16_COUNT=132"
+puts $cfg "EXPECTED_RAMTP128X16_COUNT=8; shared S Vector 4 + Exp FIFO 4"
 puts $cfg "SHARED_SRAM_512KIB=BLACK_BOX_EXCLUDED_FROM_AREA"
 puts $cfg "E203=NOT_INSTANTIATED_EXCLUDED_FROM_AREA"
 puts $cfg "STD_DB=$STD_DB"
@@ -113,12 +113,13 @@ puts $cfg "LAYOUT_STAGE=prelayout"
 close $cfg
 
 emit_report "$RPT_DIR/check_design_pre.rpt" {check_design}
+emit_report "$RPT_DIR/references_pre.rpt" {report_reference -hierarchy -nosplit}
 create_clock -name clk -period 6.667 [get_ports clk]
 set_clock_uncertainty 0.050 [get_clocks clk]
 set_dont_touch_network [get_ports clk]
 set tp_write_pins [get_pins -hierarchical -quiet * -filter "full_name =~ *CLKB"]
-if {[sizeof_collection $tp_write_pins] != 16} {
-    puts "FATAL: Expected 16 RAMTP CLKB pins, found [sizeof_collection $tp_write_pins]"
+if {[sizeof_collection $tp_write_pins] != 8} {
+    puts "FATAL: Expected 8 RAMTP CLKB pins, found [sizeof_collection $tp_write_pins]"
     exit 7
 }
 create_generated_clock -name softmax_sram_write -source [get_ports clk] -divide_by 1 -invert $tp_write_pins
@@ -138,18 +139,17 @@ set ramtp_count [sizeof_collection $ramtp_cells]
 set shared_after [get_cells -hierarchical -quiet *u_shared_sram*]
 set check [open "$RPT_DIR/memory_accounting.rpt" w]
 puts $check "RAMSP128X16_COUNT=$ramsp_count"
-puts $check "EXPECTED_RAMSP128X16_COUNT=264"
-puts $check "REUSE_BUFFER_LAYOUT=2 buffer types x 2 banks x 66 macros"
+puts $check "EXPECTED_RAMSP128X16_COUNT=132"
+puts $check "REUSE_BUFFER_LAYOUT=2 buffer types x 2 banks x 33 macros"
 puts $check "RAMTP128X16_COUNT=$ramtp_count"
-puts $check "EXPECTED_RAMTP128X16_COUNT=16"
-puts $check "SOFTMAX_LAYOUT=shared S Vector Buffer 8 + Exp FIFO 8; no second LN/GELU S Vector copy"
+puts $check "EXPECTED_RAMTP128X16_COUNT=8"
+puts $check "SOFTMAX_LAYOUT=shared S Vector Buffer 4 + Exp FIFO 4; no second LN/GELU S Vector copy"
 puts $check "FFN1_SPILL_PRIVATE_MACRO_COUNT=0; uses shared_sram_512kbyte address space"
-puts $check "KNOWN_MACRO_AREA_REFERENCE_UM2=784385.736328"
 puts $check "SHARED_SRAM_INSTANCE_COUNT=[sizeof_collection $shared_after]"
 puts $check "SHARED_SRAM_AREA_ACCOUNTING=zero-area black box; excluded"
 puts $check "E203_INSTANCE_COUNT=0"
 close $check
-if {$ramsp_count != 264 || $ramtp_count != 16} {
+if {$ramsp_count != 132 || $ramtp_count != 8} {
     puts "FATAL: Macro count mismatch: RAMSP=$ramsp_count RAMTP=$ramtp_count"
     exit 8
 }
@@ -162,7 +162,7 @@ foreach required_instance {u_mxe u_softmax u_n6_stream u_n6_ln u_ffn1_gelu u_sha
 puts $integration "FULL_ENCODER_PATH=INCLUDED_BY_ENCODER_FULL"
 puts $integration "GELU_RTL_PATH=INCLUDED_BY_ENCODER_GELU_RTL"
 puts $integration "FFN1_Q88_SHARED_SRAM_SPILL=INCLUDED"
-puts $integration "LN_DEFAULT_CONFIG=8_LANES_SINGLE_LUT_II1"
+puts $integration "LN_CONFIG=4_LANES_SINGLE_LUT_II1"
 close $integration
 
 emit_report "$RPT_DIR/qor.rpt" {report_qor -nosplit}

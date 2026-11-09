@@ -20,7 +20,7 @@ module encoder_e203_top (
     output wire         seq_done,
     output wire         seq_error,
     output wire [7:0]   seq_error_code,
-    output wire [3:0]   seq_stage,
+    output wire [7:0]   seq_stage,
     output wire         doorbell_pulse,
     output wire         core_start_pulse,
     output wire [63:0]  doorbell_cycles,
@@ -38,23 +38,23 @@ module encoder_e203_top (
     output wire [31:0]  dbg_sram_wr_addr,
     output wire [31:0]  dbg_sram_wr_strb,
     output wire [255:0] dbg_sram_wr_data,
-    output wire [1023:0] dbg_softmax_fill_data,
-    output wire [31:0]  dbg_softmax_fill_scale,
+    output wire [511:0] dbg_softmax_fill_data,
+    output wire [15:0]  dbg_softmax_fill_scale,
     output wire         dbg_p_fill_valid,
     output wire [6:0]   dbg_p_fill_entry,
 
     output wire         n6_dbg_y_valid,
-    output wire [127:0] n6_dbg_y_data,
-    output wire [4:0]   n6_dbg_y_row_group,
+    output wire [63:0]  n6_dbg_y_data,
+    output wire [5:0]   n6_dbg_y_row_group,
     output wire [4:0]   n6_dbg_y_pair_index,
-    output wire [3:0]   n6_dbg_y_row_valid,
+    output wire [1:0]   n6_dbg_y_row_valid,
     output wire         n6_dbg_y_last,
-    output wire [7:0]   n6_dbg_y_error,
+    output wire [3:0]   n6_dbg_y_error,
     output wire         n6_dbg_fill_valid,
     output wire         n6_dbg_fill_bank,
     output wire [6:0]   n6_dbg_fill_entry,
-    output wire [1023:0] n6_dbg_fill_data,
-    output wire [31:0]  n6_dbg_fill_scale,
+    output wire [511:0] n6_dbg_fill_data,
+    output wire [15:0]  n6_dbg_fill_scale,
     output wire         n6_dbg_fill_last,
     output wire [31:0]  n6_wb_y_writes,
     output wire [31:0]  n6_wb_entry_writes,
@@ -171,8 +171,9 @@ module encoder_e203_top (
     assign dbg_desc_rd_resp_valid = seq_rd_resp_valid;
     assign dbg_desc_rd_addr = seq_rd_addr;
     wire seq_wr_valid, seq_wr_ready;
-    wire [31:0] seq_wr_addr, seq_wr_strb;
-    wire [255:0] seq_wr_data;
+    wire [31:0] seq_wr_addr /* verilator public_flat_rd */;
+    wire [31:0] seq_wr_strb /* verilator public_flat_rd */;
+    wire [255:0] seq_wr_data /* verilator public_flat_rd */;
 
     wire init_wr_valid = seq_busy ? seq_wr_valid : tb_init_valid;
     wire init_wr_ready;
@@ -211,11 +212,11 @@ module encoder_e203_top (
     wire [511:0] mxe_data_out;
     wire [3:0] mxe_valid_out;
     wire mxe_cmd_valid, mxe_cmd_ready, mxe_result_fmt;
-    wire [4:0] mxe_tile_row_group;
+    wire [5:0] mxe_tile_row_group;
     wire [5:0] mxe_tile_col_tile;
     wire [3:0] mxe_tile_row_valid, mxe_tile_col_valid;
     wire mxe_tile_last, softmax_group_cmd_valid, softmax_group_cmd_ready, softmax_dst_bank;
-    wire [4:0] softmax_group_cmd_row_group;
+    wire [5:0] softmax_group_cmd_row_group;
     wire softmax_error, dbg_fx_result_valid, dbg_softmax_fill_valid, dbg_softmax_fill_last;
     wire [15:0] dbg_fx_result_error_mask;
     wire [6:0] dbg_softmax_fill_entry;
@@ -234,10 +235,12 @@ module encoder_e203_top (
     wire [31:0] ffn1_bias_base, ffn1_spill_base, ffn1_g_sram_base;
     wire ffn1_busy, ffn1_done_valid, ffn1_error_valid, ffn1_issue_ready;
     wire [31:0] ffn1_dbg_output_count;
-    wire [4:0] ffn1_row_group_base;
+    wire [5:0] ffn1_row_group_base;
     wire ffn1_dst_bank, ffn1_fill_enable;
     wire [6:0] ffn1_dst_entry;
     wire [7:0] ffn1_entry_count;
+    wire [6:0] ffn1_col_tile_count;
+    wire [8:0] ffn1_sram_entry_base;
     wire [1:0] ffn1_dbg_chain_error;
 
     encoder_task_sequencer u_task_sequencer (.*);
@@ -344,6 +347,7 @@ module encoder_e203_top (
         .ffn1_dbg_tile_drops(ffn1_dbg_tile_drops), .ffn1_dbg_output_count(ffn1_dbg_output_count),
         .ffn1_row_group_base(ffn1_row_group_base), .ffn1_dst_bank(ffn1_dst_bank),
         .ffn1_dst_entry(ffn1_dst_entry), .ffn1_entry_count(ffn1_entry_count),
+        .ffn1_col_tile_count(ffn1_col_tile_count), .ffn1_sram_entry_base(ffn1_sram_entry_base),
         .ffn1_fill_enable(ffn1_fill_enable), .ffn1_issue_ready(ffn1_issue_ready),
         .ffn1_dbg_fill_valid(), .ffn1_dbg_fill_bank(), .ffn1_dbg_fill_entry(),
         .ffn1_dbg_fill_data(), .ffn1_dbg_fill_scale(), .ffn1_dbg_fill_last(),

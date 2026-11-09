@@ -1,8 +1,9 @@
 // Collect the real quantizer's independent data/scale write streams and pack
-// each four consecutive MXFP8 blocks into one reuse-buffer entry.  Requests
-// must be issued in hardware entry order; padding blocks are ordinary zero
-// quantization requests and therefore need no special datapath here.
-module dma_quant_buffer_packer (
+// consecutive MXFP8 blocks into one reuse-buffer entry.  The 2x2 array uses
+// two blocks per 528-bit entry; requests are issued in hardware entry order.
+module dma_quant_buffer_packer #(
+    parameter BLOCKS_PER_ENTRY = 2
+) (
     input  wire         clk,
     input  wire         rst_n,
 
@@ -31,14 +32,16 @@ module dma_quant_buffer_packer (
     output reg          fill_is_weight,
     output reg          fill_bank,
     output reg  [6:0]   fill_entry,
-    output reg  [1023:0] fill_data,
-    output reg  [31:0]  fill_scale,
+    output reg  [BLOCKS_PER_ENTRY*256-1:0] fill_data,
+    output reg  [BLOCKS_PER_ENTRY*8-1:0] fill_scale,
     output reg          fill_last
 );
     localparam S_IDLE = 2'd0;
     localparam S_RUN  = 2'd1;
     localparam S_DONE = 2'd2;
     localparam S_DRAIN = 2'd3;
+    localparam BLOCK_SHIFT = (BLOCKS_PER_ENTRY == 2) ? 1 : 2;
+    localparam LANE_W = (BLOCKS_PER_ENTRY == 2) ? 1 : 2;
     localparam ERR_DESC_FIELD = 8'h02;
     localparam ERR_RANGE = 8'h05;
     localparam ERR_OWNERSHIP = 8'h09;
@@ -48,15 +51,15 @@ module dma_quant_buffer_packer (
     reg dst_is_weight, dst_bank;
     reg [6:0] dst_entry;
     reg [15:0] data_count, scale_count, entry_count;
-    reg [255:0] code [0:3];
-    reg [7:0] scales [0:3];
-    reg [3:0] code_valid, scale_valid_bits;
+    reg [255:0] code [0:BLOCKS_PER_ENTRY-1];
+    reg [7:0] scales [0:BLOCKS_PER_ENTRY-1];
+    reg [BLOCKS_PER_ENTRY-1:0] code_valid, scale_valid_bits;
     integer i;
 
-    wire [16:0] entries_needed = ({1'b0, cfg_block_count} + 17'd3) >> 2;
+    wire [16:0] entries_needed = ({1'b0, cfg_block_count} + BLOCKS_PER_ENTRY - 1) >> BLOCK_SHIFT;
     wire [16:0] dst_end = {10'd0, cfg_dst_entry} + entries_needed;
-    wire [1:0] data_lane = data_count[1:0];
-    wire [1:0] scale_lane = scale_count[1:0];
+    wire [LANE_W-1:0] data_lane = data_count[LANE_W-1:0];
+    wire [LANE_W-1:0] scale_lane = scale_count[LANE_W-1:0];
     wire active_bank = cfg_dst_is_weight ? weight_active_bank : activation_active_bank;
 
     assign start_ready = state == S_IDLE;
@@ -88,7 +91,7 @@ module dma_quant_buffer_packer (
             fill_data <= 0;
             fill_scale <= 0;
             fill_last <= 0;
-            for (i = 0; i < 4; i = i + 1) begin
+            for (i = 0; i < BLOCKS_PER_ENTRY; i = i + 1) begin
                 code[i] <= 0;
                 scales[i] <= 0;
             end
@@ -139,16 +142,17 @@ module dma_quant_buffer_packer (
 
                     // This check uses the registered valid bits.  A pair that
                     // becomes complete on this edge is emitted on the next one.
-                    if (!fill_valid && entry_count * 4 < block_count &&
-                        ((code_valid == 4'hf && scale_valid_bits == 4'hf) ||
+                    if (!fill_valid && entry_count * BLOCKS_PER_ENTRY < block_count &&
+                        ((code_valid == {BLOCKS_PER_ENTRY{1'b1}} &&
+                          scale_valid_bits == {BLOCKS_PER_ENTRY{1'b1}}) ||
                          (data_count == block_count && scale_count == block_count &&
                           (code_valid & scale_valid_bits) == code_valid))) begin
                         fill_valid <= 1;
                         fill_is_weight <= dst_is_weight;
                         fill_bank <= dst_bank;
                         fill_entry <= dst_entry + entry_count[6:0];
-                        fill_last <= (entry_count + 1'b1) * 4 >= block_count;
-                        for (i = 0; i < 4; i = i + 1) begin
+                        fill_last <= (entry_count + 1'b1) * BLOCKS_PER_ENTRY >= block_count;
+                        for (i = 0; i < BLOCKS_PER_ENTRY; i = i + 1) begin
                             if (code_valid[i] && scale_valid_bits[i]) begin
                                 fill_data[i*256 +: 256] <= code[i];
                                 fill_scale[i*8 +: 8] <= scales[i];
@@ -160,7 +164,7 @@ module dma_quant_buffer_packer (
                         code_valid <= 0;
                         scale_valid_bits <= 0;
                         entry_count <= entry_count + 1'b1;
-                        if ((entry_count + 1'b1) * 4 >= block_count)
+                        if ((entry_count + 1'b1) * BLOCKS_PER_ENTRY >= block_count)
                             state <= S_DONE;
                     end
                 end

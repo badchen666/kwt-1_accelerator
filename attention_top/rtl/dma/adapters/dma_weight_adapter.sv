@@ -1,8 +1,10 @@
 // Shared-SRAM MXFP8 blocks to Weight reuse-buffer entries.
 // Each source block contributes code at block_base and scale at block_base+64.
-// Four blocks form one {4 x scale, 4 x 32-byte code} = 1056-bit entry.
+// BLOCKS_PER_ENTRY=2 forms one 528-bit entry for the 2x2 array; the legacy
+// four-block geometry remains available for focused compatibility tests.
 module dma_weight_adapter #(
-    parameter SRAM_SIZE = 32'd524288
+    parameter SRAM_SIZE = 32'd524288,
+    parameter BLOCKS_PER_ENTRY = 2
 ) (
     input  wire         clk,
     input  wire         rst_n,
@@ -36,14 +38,16 @@ module dma_weight_adapter #(
     output reg          fill_valid,
     output reg          fill_bank,
     output reg  [6:0]   fill_entry,
-    output reg  [1023:0] fill_data,
-    output reg  [31:0]  fill_scale,
+    output reg  [BLOCKS_PER_ENTRY*256-1:0] fill_data,
+    output reg  [BLOCKS_PER_ENTRY*8-1:0] fill_scale,
     output reg          fill_last
 );
     localparam S_IDLE  = 2'd0;
     localparam S_RUN   = 2'd1;
     localparam S_DONE  = 2'd2;
     localparam S_DRAIN = 2'd3;
+    localparam BLOCK_SHIFT = (BLOCKS_PER_ENTRY == 2) ? 1 : 2;
+    localparam LANE_W = (BLOCKS_PER_ENTRY == 2) ? 1 : 2;
     localparam ERR_DESC_FIELD = 8'h02;
     localparam ERR_ALIGN      = 8'h04;
     localparam ERR_RANGE      = 8'h05;
@@ -59,20 +63,21 @@ module dma_weight_adapter #(
     reg [15:0] req_block, resp_block;
     reg req_phase, resp_phase;
     reg [3:0] outstanding;
-    reg [255:0] code [0:3];
-    reg [7:0] scale [0:3];
+    reg [255:0] code [0:BLOCKS_PER_ENTRY-1];
+    reg [7:0] scale [0:BLOCKS_PER_ENTRY-1];
     integer i;
 
-    wire [16:0] entries_needed = ({1'b0, cfg_block_count} + 17'd3) >> 2;
+    wire [16:0] entries_needed = ({1'b0, cfg_block_count} + BLOCKS_PER_ENTRY - 1) >> BLOCK_SHIFT;
     wire [16:0] dst_end = {10'd0, cfg_dst_entry} + entries_needed;
     wire [63:0] last_scale_addr = {32'd0, cfg_src_base} +
                                   ({48'd0, cfg_block_count} - 64'd1) *
                                   {32'd0, cfg_src_stride} + 64'd64;
     wire cfg_unaligned = cfg_src_base[4:0] != 0 || cfg_src_stride[4:0] != 0;
-    wire cfg_bad_field = cfg_block_count == 0 || cfg_src_stride < 128;
+    wire cfg_bad_field = cfg_block_count == 0 || cfg_src_stride < 128 ||
+                         (BLOCKS_PER_ENTRY != 2 && BLOCKS_PER_ENTRY != 4);
     wire cfg_bad_range = dst_end > 128 || last_scale_addr + 64'd32 > {32'd0, SRAM_SIZE};
     wire req_fire = mem_rd_req_valid && mem_rd_req_ready;
-    wire [1:0] resp_lane = resp_block[1:0];
+    wire [LANE_W-1:0] resp_lane = resp_block[LANE_W-1:0];
     wire response_last_expected = resp_phase && resp_block == block_count - 1;
 
     assign start_ready = state == S_IDLE;
@@ -107,7 +112,7 @@ module dma_weight_adapter #(
             fill_data <= 0;
             fill_scale <= 0;
             fill_last <= 0;
-            for (i = 0; i < 4; i = i + 1) begin
+            for (i = 0; i < BLOCKS_PER_ENTRY; i = i + 1) begin
                 code[i] <= 0;
                 scale[i] <= 0;
             end
@@ -181,16 +186,16 @@ module dma_weight_adapter #(
                         end else begin
                             resp_phase <= 0;
                             resp_block <= resp_block + 1'b1;
-                            if (resp_lane == 3 || resp_block == block_count - 1) begin
+                            if (resp_lane == BLOCKS_PER_ENTRY-1 || resp_block == block_count - 1) begin
                                 fill_valid <= 1;
                                 fill_bank <= dst_bank;
-                                fill_entry <= dst_entry + resp_block[8:2];
+                                fill_entry <= dst_entry + (resp_block >> BLOCK_SHIFT);
                                 fill_last <= resp_block == block_count - 1;
-                                for (i = 0; i < 4; i = i + 1) begin
+                                for (i = 0; i < BLOCKS_PER_ENTRY; i = i + 1) begin
                                     if (i < resp_lane) begin
                                         fill_data[i*256 +: 256] <= code[i];
                                         fill_scale[i*8 +: 8] <= scale[i];
-                                    end else if (i == {30'd0, resp_lane}) begin
+                                    end else if (i == resp_lane) begin
                                         fill_data[i*256 +: 256] <= code[i];
                                         fill_scale[i*8 +: 8] <= mem_rd_resp_data[7:0];
                                     end else begin

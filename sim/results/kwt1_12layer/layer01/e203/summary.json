@@ -1,13 +1,16 @@
 {
-  "status":"E203_RTL_ENCODER_PASS",
+  "status":"E203_RTL_ENCODER_2X2_PASS",
+  "configuration":"2 MXE x 2 lane, 133 shared-SRAM descriptors",
   "control_path":"real E203 ITCM firmware -> custom-3 NICE -> mem ICB -> shared-SRAM task sequencer",
-  "firmware_words":12,"preload_records":3978,
-  "doorbell_cycle":3998,"core_start_cycle":4668,"done_cycle":22146,"complete_cycle":22166,
-  "doorbell_to_done_cycles":18148,"core_cycles":17478,"boot_to_complete_cycles":18178,
-  "doorbell_to_done_microseconds_150mhz":120.986666667,"core_microseconds_150mhz":116.52,"boot_to_complete_microseconds_150mhz":121.186666667,
-  "ln1_y_values_compared":6336,"ln1_entries_compared":50,
+  "firmware_words":12,"preload_records":4446,
+  "descriptor_count":133,"descriptor_reads":532,
+  "doorbell_cycle":4466,"core_start_cycle":5136,"done_cycle":62471,"complete_cycle":62484,
+  "doorbell_to_done_cycles":58005,"core_cycles":57335,"boot_to_complete_cycles":58028,
+  "doorbell_to_done_microseconds_150mhz":386.7,"core_microseconds_150mhz":382.233333333,"boot_to_complete_microseconds_150mhz":386.853333333,
+  "ln1_y_values_compared":6400,"ln1_entries_compared":100,
   "ln1_y_mismatches":0,"ln1_entry_data_mismatches":0,"ln1_entry_scale_mismatches":0,
-  "ln2_y_values_compared":6336,"ln2_entries_compared":50,
+  "ln2_y_values_compared":6400,"ln2_entries_compared":100,
   "ln2_y_mismatches":0,"ln2_entry_data_mismatches":0,"ln2_entry_scale_mismatches":0,
+  "softmax_entries":200,"a_entries":100,
   "completion_status":2
 }

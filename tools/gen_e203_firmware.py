@@ -44,13 +44,13 @@ def sw(rs2: int, rs1: int, offset: int = 0) -> int:
 
 
 def main() -> None:
-    # x1 = 0x0007F800, the shared-SRAM descriptor base.
+    # x1 = 0x00001000, the shared-SRAM descriptor base.
     # DOORBELL uses custom-3/funct3=7; STATUS uses custom-3/funct3=5.
     # STATUS bit2=error and bit1=done both terminate polling and are reported
     # through the memory-mapped completion store at 0xA007FFF0.
     instructions = [
-        (lui(1, 0x00080),                 "lui   x1, 0x00080"),
-        (addi(1, 1, -2048),               "addi  x1, x1, -2048"),
+        (lui(1, 0x00001),                 "lui   x1, 0x00001"),
+        (addi(1, 1, 0),                   "addi  x1, x1, 0"),
         (custom3(0, 1, 0, 7),             "custom3 DOORBELL, rs1=x1"),
         (custom3(2, 0, 0, 5),             "poll: custom3 STATUS, rd=x2"),
         (andi(3, 2, 4),                   "andi  x3, x2, 4"),

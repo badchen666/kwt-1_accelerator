@@ -35,15 +35,15 @@ all: regression
 build: $(SIM)
 
 $(SIM): $(RTL_SOURCES) $(RTL_INCLUDES) $(RTL_FILELIST) \
-	src/encoder_full_main.cpp src/encoder_n6_main.cpp \
-	$(PROJECT_ROOT)/attention_top/sim/src/attention_main.cpp \
+	src/encoder_full_2x2_main.cpp src/encoder_n6_main.cpp \
+	$(PROJECT_ROOT)/attention_top/sim/src/attention_main_2x2.cpp \
 	$(PROJECT_ROOT)/attention_top/sim/src/attention_reference.hpp Makefile
 	mkdir -p $(BUILD_DIR)
 	$(VERILATOR) --cc --exe --build -j $(JOBS) \
 		--top-module $(TOP) --Mdir $(BUILD_DIR) \
 		-CFLAGS "-std=c++14 -O2 $(CPP_DEFINES)" -Wno-fatal $(RTL_DEFINES) \
 		-I$(PROJECT_ROOT)/attention_top/rtl/softmax -I$(PROJECT_ROOT)/rtl/gelu \
-		-F $(RTL_FILELIST) src/encoder_full_main.cpp
+		-F $(RTL_FILELIST) src/encoder_full_2x2_main.cpp
 
 run: $(SIM)
 	mkdir -p $(RESULT_DIR)
@@ -56,6 +56,12 @@ regression: run
 	FULL_RESULT_DIR=$(RESULT_DIR) $(PYTHON) ../tools/verify_full_encoder_results.py
 	$(PYTHON) ../tools/check_encoder_regression.py --result-dir $(RESULT_DIR)
 
+mxe2x2-test:
+	mkdir -p build/mxe_2x2
+	$(VERILATOR) --binary --timing -j $(JOBS) --top-module tb_mxe_2x2 \
+		--Mdir build/mxe_2x2 -Wno-fatal -F ../filelists/mxe_2x2.f unit/tb_mxe_2x2.sv
+	build/mxe_2x2/Vtb_mxe_2x2
+
 attention:
 	$(MAKE) -C ../attention_top/sim regression
 
@@ -65,15 +71,15 @@ lint:
 		--top-module $(TOP) -F $(RTL_FILELIST)
 
 $(E203_EXPORT_SIM): $(RTL_SOURCES) $(RTL_INCLUDES) $(RTL_FILELIST) \
-	src/encoder_full_main.cpp src/encoder_n6_main.cpp src/e203_descriptor_export.hpp \
-	$(PROJECT_ROOT)/attention_top/sim/src/attention_main.cpp \
+	src/encoder_full_2x2_main.cpp src/encoder_n6_main.cpp src/e203_descriptor_export.hpp \
+	$(PROJECT_ROOT)/attention_top/sim/src/attention_main_2x2.cpp \
 	$(PROJECT_ROOT)/attention_top/sim/src/attention_reference.hpp Makefile
 	mkdir -p $(E203_EXPORT_DIR)
 	$(VERILATOR) --cc --exe --build -j $(JOBS) \
 		--top-module dma_parallel_top --Mdir $(E203_EXPORT_DIR) \
 		-CFLAGS "-std=c++14 -O2 $(CPP_DEFINES) -DE203_PRELOAD_EXPORT" -Wno-fatal $(RTL_DEFINES) \
 		-I$(PROJECT_ROOT)/attention_top/rtl/softmax -I$(PROJECT_ROOT)/rtl/gelu \
-		-F $(RTL_FILELIST) src/encoder_full_main.cpp
+		-F $(RTL_FILELIST) src/encoder_full_2x2_main.cpp
 
 e203-export: $(E203_EXPORT_SIM)
 	mkdir -p $(E203_IMAGE_DIR)

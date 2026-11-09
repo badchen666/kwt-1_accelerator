@@ -1,10 +1,10 @@
 // Parameterized independent lanes, each with two single-port synchronous SRAM banks.
-// LANES must be a positive multiple of four to match the physical SRAM groups.
+// This 2x2 project uses two lanes per physical SRAM group, halving entry width.
 // A write loads one complete {scale, 32 x MXFP8} entry in every lane.  The
 // selected read bank is registered with the read so an active-bank switch on
 // the following cycle cannot corrupt an in-flight block.
 module mxfp8_weight_cache #(
-    parameter LANES         = 16,
+    parameter LANES         = 2,
     parameter BLOCK_FP8_NUM = 32,
     parameter DEPTH         = 128,
     parameter ADDR_W        = $clog2(DEPTH)
@@ -28,8 +28,8 @@ localparam SCALE_W = 8;
 localparam ENTRY_W = DATA_W + SCALE_W;
 
 initial begin
-    if (LANES < 4 || (LANES % 4) != 0) begin
-        $display("ERROR: mxfp8_weight_cache LANES must be a positive multiple of 4");
+    if (LANES < 2 || (LANES % 2) != 0) begin
+        $display("ERROR: mxfp8_weight_cache LANES must be a positive multiple of 2");
         $finish;
     end
 end
@@ -48,7 +48,7 @@ end
 
 assign selected_dout = rd_bank_d1 ? bank1_dout : bank0_dout;
 
-localparam GROUP_LANES = 4;
+localparam GROUP_LANES = 2;
 localparam GROUP_W     = GROUP_LANES * ENTRY_W;
 
 wire bank0_write = wr_en && !wr_bank;

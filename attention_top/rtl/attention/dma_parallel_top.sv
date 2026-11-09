@@ -89,19 +89,19 @@ module dma_parallel_top (
     input  wire [6:0]   activation_reuse_buffer_rd_base,
     input  wire         weight_reuse_buffer_bank,
     input  wire [6:0]   weight_reuse_buffer_rd_base,
-    output wire [511:0] mxe_data_out,
-    output wire [3:0]   mxe_valid_out,
+    output wire [127:0] mxe_data_out,
+    output wire [1:0]   mxe_valid_out,
     input  wire         mxe_cmd_valid,
     output wire         mxe_cmd_ready,
     input  wire         mxe_result_fmt,
-    input  wire [4:0]   mxe_tile_row_group,
-    input  wire [5:0]   mxe_tile_col_tile,
+    input  wire [5:0]   mxe_tile_row_group,
+    input  wire [6:0]   mxe_tile_col_tile,
     input  wire [3:0]   mxe_tile_row_valid,
     input  wire [3:0]   mxe_tile_col_valid,
     input  wire         mxe_tile_last,
     input  wire         softmax_group_cmd_valid,
     output wire         softmax_group_cmd_ready,
-    input  wire [4:0]   softmax_group_cmd_row_group,
+    input  wire [5:0]   softmax_group_cmd_row_group,
     input  wire         softmax_dst_bank,
     output wire         softmax_busy,
     output wire         softmax_error,
@@ -109,22 +109,22 @@ module dma_parallel_top (
     output wire [15:0]  dbg_softmax_pipeline_events,
     output wire [7:0]   softmax_credit_available,
     output wire [8:0]   softmax_exp_fifo_occupancy,
-    output wire [16*65-1:0] dbg_mxe_acc65_sum,
-    output wire [15:0]  dbg_mxe_acc65_is_nan,
-    output wire [15:0]  dbg_mxe_acc65_is_overflow,
+    output wire [4*65-1:0] dbg_mxe_acc65_sum,
+    output wire [3:0]   dbg_mxe_acc65_is_nan,
+    output wire [3:0]   dbg_mxe_acc65_is_overflow,
     output wire         dbg_mxe_acc65_valid,
     output wire         dbg_fx_result_valid,
-    output wire [255:0] dbg_fx_result_data,
-    output wire [4:0]   dbg_fx_result_row_group,
-    output wire [4:0]   dbg_fx_result_col_tile,
+    output wire [63:0]  dbg_fx_result_data,
+    output wire [5:0]   dbg_fx_result_row_group,
+    output wire [5:0]   dbg_fx_result_col_tile,
     output wire [3:0]   dbg_fx_result_row_valid,
     output wire [3:0]   dbg_fx_result_col_valid,
-    output wire [15:0]  dbg_fx_result_error_mask,
+    output wire [3:0]   dbg_fx_result_error_mask,
     output wire         dbg_softmax_fill_valid,
     output wire         dbg_softmax_fill_bank,
     output wire [6:0]   dbg_softmax_fill_entry,
-    output wire [1023:0] dbg_softmax_fill_data,
-    output wire [31:0]  dbg_softmax_fill_scale,
+    output wire [511:0] dbg_softmax_fill_data,
+    output wire [15:0]  dbg_softmax_fill_scale,
     output wire         dbg_softmax_fill_last,
 
     output wire         gen_rd_valid,
@@ -202,26 +202,26 @@ module dma_parallel_top (
     output wire         n6_done_valid,
     output wire         n6_error_valid,
     output wire         n6_dbg_acc_q88_valid,
-    output wire [255:0] n6_dbg_acc_q88_data,
-    output wire [4:0]   n6_dbg_acc_q88_row_group,
-    output wire [4:0]   n6_dbg_acc_q88_col_tile,
-    output wire [31:0]  n6_dbg_acc_q88_error,
+    output wire [63:0]  n6_dbg_acc_q88_data,
+    output wire [5:0]   n6_dbg_acc_q88_row_group,
+    output wire [5:0]   n6_dbg_acc_q88_col_tile,
+    output wire [7:0]   n6_dbg_acc_q88_error,
     output wire         n6_dbg_residual_valid,
-    output wire [127:0] n6_dbg_residual_data,
-    output wire [9:0]   n6_dbg_residual_tag,
-    output wire [7:0]   n6_dbg_residual_error,
+    output wire [63:0]  n6_dbg_residual_data,
+    output wire [10:0]  n6_dbg_residual_tag,
+    output wire [3:0]   n6_dbg_residual_error,
     output wire         n6_dbg_y_valid,
-    output wire [127:0] n6_dbg_y_data,
-    output wire [4:0]   n6_dbg_y_row_group,
+    output wire [63:0]  n6_dbg_y_data,
+    output wire [5:0]   n6_dbg_y_row_group,
     output wire [4:0]   n6_dbg_y_pair_index,
-    output wire [3:0]   n6_dbg_y_row_valid,
+    output wire [1:0]   n6_dbg_y_row_valid,
     output wire         n6_dbg_y_last,
-    output wire [7:0]   n6_dbg_y_error,
+    output wire [3:0]   n6_dbg_y_error,
     output wire         n6_dbg_fill_valid,
     output wire         n6_dbg_fill_bank,
     output wire [6:0]   n6_dbg_fill_entry,
-    output wire [1023:0] n6_dbg_fill_data,
-    output wire [31:0]  n6_dbg_fill_scale,
+    output wire [511:0] n6_dbg_fill_data,
+    output wire [15:0]  n6_dbg_fill_scale,
     output wire         n6_dbg_fill_last,
     output wire [31:0]  n6_dbg_acc_received,
     output wire [31:0]  n6_dbg_x_lines,
@@ -261,10 +261,12 @@ module dma_parallel_top (
     output wire [31:0]  ffn1_dbg_tile_drops,
     output wire [31:0]  ffn1_dbg_output_count,
 `ifdef ENCODER_GELU_RTL
-    input  wire [4:0]   ffn1_row_group_base,
+    input  wire [5:0]   ffn1_row_group_base,
     input  wire         ffn1_dst_bank,
     input  wire [6:0]   ffn1_dst_entry,
     input  wire [7:0]   ffn1_entry_count,
+    input  wire [6:0]   ffn1_col_tile_count,
+    input  wire [8:0]   ffn1_sram_entry_base,
     // Low chunks may stream into the inactive AB bank.  High in-place groups
     // hold Entry writes until all AB0 source reads have retired.
     input  wire         ffn1_fill_enable,
@@ -272,13 +274,13 @@ module dma_parallel_top (
     output wire         ffn1_dbg_fill_valid,
     output wire         ffn1_dbg_fill_bank,
     output wire [6:0]   ffn1_dbg_fill_entry,
-    output wire [1023:0] ffn1_dbg_fill_data,
-    output wire [31:0]  ffn1_dbg_fill_scale,
+    output wire [511:0] ffn1_dbg_fill_data,
+    output wire [15:0]  ffn1_dbg_fill_scale,
     output wire         ffn1_dbg_fill_last,
     output wire         ffn1_dbg_gelu_valid,
     output wire         ffn1_dbg_gelu_accept,
-    output wire [127:0] ffn1_dbg_gelu_data,
-    output wire [4:0]   ffn1_dbg_gelu_row_group,
+    output wire [63:0]  ffn1_dbg_gelu_data,
+    output wire [5:0]   ffn1_dbg_gelu_row_group,
     output wire [6:0]   ffn1_dbg_gelu_pair_index,
     output wire [1:0]   ffn1_dbg_chain_error,
 `endif
@@ -301,16 +303,16 @@ module dma_parallel_top (
     wire [1:0] weight_req_priority;
     wire weight_adapter_fill_valid, weight_adapter_fill_bank, weight_adapter_fill_last;
     wire [6:0] weight_adapter_fill_entry;
-    wire [1023:0] weight_adapter_fill_data;
-    wire [31:0] weight_adapter_fill_scale;
+    wire [511:0] weight_adapter_fill_data;
+    wire [15:0] weight_adapter_fill_scale;
     wire activation_req_valid, activation_req_ready;
     wire activation_req_last, activation_req_credit;
     wire [31:0] activation_req_addr;
     wire [1:0] activation_req_priority;
     wire activation_adapter_fill_valid, activation_adapter_fill_bank, activation_adapter_fill_last;
     wire [6:0] activation_adapter_fill_entry;
-    wire [1023:0] activation_adapter_fill_data;
-    wire [31:0] activation_adapter_fill_scale;
+    wire [511:0] activation_adapter_fill_data;
+    wire [15:0] activation_adapter_fill_scale;
 
     wire q_block_rd_valid, q_block_rd_ready, q_block_rd_buffer;
     wire [31:0] q_block_rd_addr;
@@ -328,23 +330,23 @@ module dma_parallel_top (
 
     wire pack_fill_valid, pack_fill_is_weight, pack_fill_bank, pack_fill_last;
     wire [6:0] pack_fill_entry;
-    wire [1023:0] pack_fill_data;
-    wire [31:0] pack_fill_scale;
+    wire [511:0] pack_fill_data;
+    wire [15:0] pack_fill_scale;
     wire weight_fill_valid = weight_adapter_fill_valid |
                              (pack_fill_valid && pack_fill_is_weight);
     wire weight_fill_bank = pack_fill_valid && pack_fill_is_weight ?
                             pack_fill_bank : weight_adapter_fill_bank;
     wire [6:0] weight_fill_entry = pack_fill_valid && pack_fill_is_weight ?
                                    pack_fill_entry : weight_adapter_fill_entry;
-    wire [1023:0] weight_fill_data = pack_fill_valid && pack_fill_is_weight ?
+    wire [511:0] weight_fill_data = pack_fill_valid && pack_fill_is_weight ?
                                      pack_fill_data : weight_adapter_fill_data;
-    wire [31:0] weight_fill_scale = pack_fill_valid && pack_fill_is_weight ?
+    wire [15:0] weight_fill_scale = pack_fill_valid && pack_fill_is_weight ?
                                     pack_fill_scale : weight_adapter_fill_scale;
 
     wire activation_fill_valid, activation_fill_bank, activation_fill_last;
-    wire [6:0] activation_fill_entry;
-    wire [1023:0] activation_fill_data;
-    wire [31:0] activation_fill_scale;
+    wire [6:0] activation_fill_entry /* verilator public_flat_rd */;
+    wire [511:0] activation_fill_data /* verilator public_flat_rd */;
+    wire [15:0] activation_fill_scale /* verilator public_flat_rd */;
 `ifdef ENCODER_FULL
     assign dbg_ab_wr_valid = activation_fill_valid;
     assign dbg_ab_wr_bank = activation_fill_bank;
@@ -354,8 +356,8 @@ module dma_parallel_top (
     wire activation_dma_ready, activation_pack_ready;
     wire softmax_fill_valid, softmax_fill_ready, softmax_fill_bank, softmax_fill_last;
     wire [6:0] softmax_fill_entry;
-    wire [1023:0] softmax_fill_data;
-    wire [31:0] softmax_fill_scale;
+    wire [511:0] softmax_fill_data;
+    wire [15:0] softmax_fill_scale;
     wire activation_active_bank_error;
     wire ordinary_activation_pack = pack_fill_valid && !pack_fill_is_weight;
     wire base_pack_fill_collision =
@@ -366,13 +368,13 @@ module dma_parallel_top (
     wire n6_ln_mode,n6_ln_wr_valid,n6_ln_wr_ready,n6_ln_rd_valid,n6_ln_rd_ready;
     wire n6_ln_rd_data_valid,n6_ln_protocol_error;
     wire [6:0] n6_ln_wr_addr,n6_ln_rd_addr;
-    wire [127:0] n6_ln_wr_data,n6_ln_rd_data;
+    wire [63:0] n6_ln_wr_data,n6_ln_rd_data;
     wire n6_group_valid,n6_group_ready,n6_ln_x_valid,n6_ln_x_ready;
-    wire [4:0] n6_group_row_group; wire [3:0] n6_group_row_valid;
-    wire [1:0] n6_group_slot; wire [127:0] n6_ln_x_data;
+    wire [5:0] n6_group_row_group; wire [1:0] n6_group_row_valid;
+    wire [1:0] n6_group_slot; wire [63:0] n6_ln_x_data;
     wire [1023:0] n6_gamma_flat,n6_beta_flat;
     wire n6_fill_valid,n6_fill_ready,n6_fill_bank,n6_fill_last;
-    wire [6:0] n6_fill_entry; wire [1023:0] n6_fill_data; wire [31:0] n6_fill_scale;
+    wire [6:0] n6_fill_entry; wire [511:0] n6_fill_data; wire [15:0] n6_fill_scale;
     wire n6_result_done;
     wire n6_ln_protocol_error_core,n6_ln_busy;
     wire n6_rd_valid,n6_rd_ready,n6_rd_last,n6_rd_credit,n6_rd_resp_valid;
@@ -407,8 +409,8 @@ module dma_parallel_top (
     assign n6_wb_wr_ready=aux1_wr_ready&&!ffn1_busy;
     wire ffn1_fill_valid,ffn1_fill_ready,ffn1_fill_bank,ffn1_fill_last;
     wire [6:0] ffn1_fill_entry;
-    wire [1023:0] ffn1_fill_data;
-    wire [31:0] ffn1_fill_scale;
+    wire [511:0] ffn1_fill_data;
+    wire [15:0] ffn1_fill_scale;
     assign ffn1_activation_fill_valid=ffn1_fill_valid&&ffn1_fill_enable;
     assign ffn1_fill_ready=activation_pack_ready&&ffn1_fill_enable;
     assign ffn1_dbg_fill_valid=ffn1_fill_valid&&ffn1_fill_ready;
@@ -440,14 +442,14 @@ module dma_parallel_top (
     assign n6_fill_ready=n6_entry_to_sram?n6_wb_entry_ready:
         (activation_pack_ready&&!ordinary_activation_pack&&!ffn1_activation_fill_valid);
     assign n6_result_done=n6_entry_to_sram?n6_wb_done_valid:
-        (n6_fill_valid&&n6_fill_ready&&n6_fill_last&&(n6_fill_entry==7'd49));
+        (n6_fill_valid&&n6_fill_ready&&n6_fill_last&&(n6_fill_entry==7'd99));
     assign pack_fill_collision=base_pack_fill_collision||(!n6_entry_to_sram&&
         ((n6_fill_valid&&(ordinary_activation_pack||ffn1_activation_fill_valid))||
          (n6_fill_valid&&!n6_fill_ready)))||
         (ffn1_activation_fill_valid&&(ordinary_activation_pack||!ffn1_fill_ready));
 `else
     assign n6_fill_ready = activation_pack_ready && !ordinary_activation_pack;
-    assign n6_result_done = n6_fill_valid && n6_fill_ready && n6_fill_last && (n6_fill_entry == 7'd49);
+    assign n6_result_done = n6_fill_valid && n6_fill_ready && n6_fill_last && (n6_fill_entry == 7'd99);
     assign pack_fill_collision = base_pack_fill_collision ||
         (n6_fill_valid && ordinary_activation_pack) || (n6_fill_valid && !n6_fill_ready);
 `endif
@@ -661,17 +663,17 @@ module dma_parallel_top (
         if (!rst_n) mxe_mode <= 1'b0;
         else if (mxe_cmd_valid && mxe_cmd_ready) mxe_mode <= mxe_result_fmt;
     end
-    wire [4:0] mxe_acc65_row_group;
-    wire [5:0] mxe_acc65_col_tile;
+    wire [5:0] mxe_acc65_row_group;
+    wire [6:0] mxe_acc65_col_tile;
     wire [3:0] mxe_acc65_row_valid, mxe_acc65_col_valid;
     wire mxe_acc65_last;
-    wire [4:0] mxe_fp32_row_group;
-    wire [5:0] mxe_fp32_col_tile;
+    wire [5:0] mxe_fp32_row_group;
+    wire [6:0] mxe_fp32_col_tile;
     wire [3:0] mxe_fp32_row_valid, mxe_fp32_col_valid;
     wire mxe_fp32_last;
     wire softmax_datapath_error;
 
-    mxfp8_4mxe_top #(.K_MAX(128), .N_MAX(128), .NUM_MXE(4), .MXE_LANES(4)) u_mxe (
+    mxfp8_4mxe_top #(.K_MAX(128), .N_MAX(64), .NUM_MXE(2), .MXE_LANES(2)) u_mxe (
         .clk(clk), .rst_n(rst_n), .valid_in(mxe_valid_in), .last_in(mxe_last_in),
         .activation_in(activation_fill_data), .scale_activation_in(activation_fill_scale),
         .activation_reuse_buffer_wr_en(activation_fill_valid),
@@ -703,18 +705,19 @@ module dma_parallel_top (
 
 `ifdef ENCODER_GELU_RTL
     wire ffn_hidden_valid,ffn_hidden_ready,ffn_hidden_last;
-    wire [255:0] ffn_hidden_data; wire [15:0] ffn_hidden_error_mask;
-    wire [4:0] ffn_hidden_row_group; wire [5:0] ffn_hidden_col_tile;
+    wire [63:0] ffn_hidden_data; wire [3:0] ffn_hidden_error_mask;
+    wire [5:0] ffn_hidden_row_group; wire [6:0] ffn_hidden_col_tile;
     wire [3:0] ffn_hidden_row_valid,ffn_hidden_col_valid;
     wire ffn_s_valid,ffn_s_ready,ffn_s_last;
-    wire [127:0] ffn_s_data; wire [7:0] ffn_s_valid_mask;
-    wire [4:0] ffn_s_row_group; wire [6:0] ffn_s_pair_index;
+    wire [63:0] ffn_s_data; wire [3:0] ffn_s_valid_mask;
+    wire [5:0] ffn_s_row_group; wire [6:0] ffn_s_pair_index;
     wire ffn_quant_valid,ffn_quant_ready,ffn_quant_last;
-    wire [127:0] ffn_quant_data; wire [4:0] ffn_quant_row_group;
-    wire [3:0] ffn_quant_row_valid; wire [6:0] ffn_quant_pair_index;
+    wire [63:0] ffn_quant_data; wire [5:0] ffn_quant_row_group;
+    wire [1:0] ffn_quant_row_valid; wire [6:0] ffn_quant_pair_index;
     wire ffn_shared_fill_valid,ffn_shared_fill_ready,ffn_shared_fill_bank,ffn_shared_fill_last;
-    wire [7:0] ffn_shared_fill_entry; wire [1023:0] ffn_shared_fill_data;
-    wire [31:0] ffn_shared_fill_scale;
+    wire [8:0] ffn_shared_fill_entry; wire [511:0] ffn_shared_fill_data;
+    wire [15:0] ffn_shared_fill_scale;
+    wire ffn1_stream_error;
 `endif
 
     attention_softmax_s4_datapath u_softmax (
@@ -726,11 +729,11 @@ module dma_parallel_top (
         .group_cmd_row_group(softmax_group_cmd_row_group),
         .acc_valid(dbg_mxe_acc65_valid), .acc_sum(dbg_mxe_acc65_sum),
         .acc_is_nan(dbg_mxe_acc65_is_nan), .acc_is_overflow(dbg_mxe_acc65_is_overflow),
-        .acc_row_group(mxe_acc65_row_group), .acc_col_tile(mxe_acc65_col_tile[4:0]),
+        .acc_row_group(mxe_acc65_row_group), .acc_col_tile(mxe_acc65_col_tile[5:0]),
         .acc_row_valid(mxe_acc65_row_valid), .acc_col_valid(mxe_acc65_col_valid),
         .acc_last(mxe_acc65_last),
         .fp32_valid((&mxe_valid_out) && !mxe_mode), .fp32_data(mxe_data_out),
-        .fp32_row_group(mxe_fp32_row_group), .fp32_col_tile(mxe_fp32_col_tile[4:0]),
+        .fp32_row_group(mxe_fp32_row_group), .fp32_col_tile(mxe_fp32_col_tile[5:0]),
         .fp32_row_valid(mxe_fp32_row_valid), .fp32_col_valid(mxe_fp32_col_valid),
         .fp32_last(mxe_fp32_last), .dst_bank(softmax_dst_bank),
         .active_bank(activation_reuse_buffer_bank),
@@ -750,9 +753,9 @@ module dma_parallel_top (
         .debug_error_flags(dbg_softmax_error_flags),
         .debug_pipeline_events(dbg_softmax_pipeline_events)
 `ifdef ENCODER_GELU_RTL
-        ,.ffn1_acc_mode(ffn1_busy),
+        ,.ffn1_acc_mode(ffn1_busy),.ffn_last_col_tile(ffn1_col_tile_count-1'b1),
         .ffn_s_valid(ffn_hidden_valid),.ffn_s_ready(ffn_hidden_ready),
-        .ffn_s_data(ffn_hidden_data),.ffn_s_convert_error(ffn_hidden_error_mask),
+        .ffn_s_data(ffn_hidden_data),.ffn_s_convert_error({4'b0,ffn_hidden_error_mask}),
         .ffn_s_row_group(ffn_hidden_row_group),.ffn_s_col_tile(ffn_hidden_col_tile),
         .ffn_s_row_valid(ffn_hidden_row_valid),.ffn_s_col_valid(ffn_hidden_col_valid),
         .ffn_s_last(ffn_hidden_last),.ffn_s_out_valid(ffn_s_valid),.ffn_s_out_ready(ffn_s_ready),
@@ -780,7 +783,7 @@ module dma_parallel_top (
         .mxe_issue_valid(mxe_valid_in),.mxe_issue_last(mxe_last_in),
         .acc_valid(dbg_mxe_acc65_valid),.acc_sum(dbg_mxe_acc65_sum),
         .acc_is_nan(dbg_mxe_acc65_is_nan),.acc_is_overflow(dbg_mxe_acc65_is_overflow),
-        .acc_row_group(mxe_acc65_row_group),.acc_col_tile(mxe_acc65_col_tile[4:0]),
+        .acc_row_group(mxe_acc65_row_group),.acc_col_tile(mxe_acc65_col_tile[5:0]),
         .acc_row_valid(mxe_acc65_row_valid),.acc_col_valid(mxe_acc65_col_valid),.acc_last(mxe_acc65_last),
 `ifdef ENCODER_FULL
         .mem_rd_req_valid(n6_stream_rd_valid),.mem_rd_req_ready(n6_stream_rd_ready),.mem_rd_req_addr(n6_stream_rd_addr),
@@ -841,6 +844,7 @@ module dma_parallel_top (
         .ln_protocol_error(n6_ln_protocol_error)
 `ifdef ENCODER_GELU_RTL
         ,.ffn_owner(ffn1_busy),.ffn_session_reset(ffn1_start_valid),
+        .ffn_last_pair(ffn1_col_tile_count-1'b1),.ffn_last_block(ffn1_col_tile_count[6:4]-3'd1),
         .ffn_quant_valid(ffn_quant_valid),.ffn_quant_ready(ffn_quant_ready),
         .ffn_quant_data(ffn_quant_data),.ffn_quant_row_group(ffn_quant_row_group),
         .ffn_quant_row_valid(ffn_quant_row_valid),.ffn_quant_pair_index(ffn_quant_pair_index),
@@ -859,7 +863,7 @@ module dma_parallel_top (
         .y_data(n6_dbg_y_data),.y_row_group(n6_dbg_y_row_group),.y_pair_index(n6_dbg_y_pair_index),
         .y_last(n6_dbg_y_last),.entry_valid(n6_fill_valid&&n6_entry_to_sram),
         .entry_ready(n6_wb_entry_ready),.entry_data(n6_fill_data),.entry_scale(n6_fill_scale),
-        .entry_entry(n6_fill_entry),.entry_last(n6_fill_last&&(n6_fill_entry==7'd49)),
+        .entry_entry(n6_fill_entry),.entry_last(n6_fill_last&&(n6_fill_entry==7'd99)),
         .mem_wr_valid(n6_wb_wr_valid),.mem_wr_ready(n6_wb_wr_ready),.mem_wr_addr(n6_wb_wr_addr),
         .mem_wr_data(n6_wb_wr_data),.mem_wr_strb(n6_wb_wr_strb),.mem_wr_last(n6_wb_wr_last),
         .mem_wr_priority(n6_wb_wr_priority),.done_valid(n6_wb_done_valid),
@@ -878,8 +882,9 @@ module dma_parallel_top (
         .cfg_g_sram_mode(ffn1_g_sram_mode),.cfg_g_sram_base(ffn1_g_sram_base),
         .cfg_row_group_base(ffn1_row_group_base),
         .cfg_dst_bank(ffn1_dst_bank),.cfg_dst_entry(ffn1_dst_entry),
-        .cfg_entry_count(ffn1_entry_count),.busy(ffn1_busy),.done_valid(ffn1_done_valid),
-        .error_valid(ffn1_error_valid),.mxe_issue_valid(mxe_valid_in),.mxe_issue_last(mxe_last_in),
+        .cfg_entry_count(ffn1_entry_count),.cfg_col_tile_count(ffn1_col_tile_count),
+        .cfg_sram_entry_base(ffn1_sram_entry_base),.busy(ffn1_busy),.done_valid(ffn1_done_valid),
+        .error_valid(ffn1_stream_error),.mxe_issue_valid(mxe_valid_in),.mxe_issue_last(mxe_last_in),
         .mxe_issue_row_group(mxe_tile_row_group),.mxe_issue_ready(ffn1_issue_ready),
         .acc_valid(dbg_mxe_acc65_valid),.acc_sum(dbg_mxe_acc65_sum),
         .acc_is_nan(dbg_mxe_acc65_is_nan),.acc_is_overflow(dbg_mxe_acc65_is_overflow),
@@ -914,6 +919,7 @@ module dma_parallel_top (
         .dbg_gelu_row_group(ffn1_dbg_gelu_row_group),.dbg_gelu_pair_index(ffn1_dbg_gelu_pair_index),
         .dbg_tile_drops(ffn1_dbg_tile_drops),.dbg_output_count(ffn1_dbg_output_count),
         .dbg_stream_status(ffn1_stream_status),.dbg_chain_error(ffn1_dbg_chain_error));
+    assign ffn1_error_valid = ffn1_stream_error || (ffn1_busy && n6_ln_protocol_error_core);
 `else
     encoder_ffn1_bias u_ffn1_bias(
         .clk(clk),.rst_n(rst_n),.start_valid(ffn1_start_valid),.start_ready(ffn1_start_ready),

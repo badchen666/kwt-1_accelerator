@@ -140,7 +140,7 @@ def run_logged(command, log_path, env=None, wsl=False):
         raise RuntimeError(f"command failed ({completed.returncode}); see {log_path}")
     interesting = [line for line in completed.stdout.splitlines() if
                    "FULL_ENCODER RTL cycles" in line or "E203_CYCLES" in line or
-                   "E203_RTL_ENCODER_PASS" in line or "INDEPENDENT_GOLDEN_PASS" in line]
+                   "E203_RTL_ENCODER_2X2_PASS" in line or "INDEPENDENT_GOLDEN_PASS" in line]
     for line in interesting:
         print(line, flush=True)
 
@@ -177,7 +177,7 @@ def run_layer(layer):
     run_logged(["build/e203/Vencoder_e203_top", image_rel, direct_rel, e203_rel],
                layer_dir / "e203.log", env={"E203_MAX_CYCLES": "200000"}, wsl=True)
     e203_summary = json.loads((e203 / "summary.json").read_text(encoding="utf-8"))
-    if e203_summary.get("status") != "E203_RTL_ENCODER_PASS":
+    if e203_summary.get("status") != "E203_RTL_ENCODER_2X2_PASS":
         raise RuntimeError(f"layer {layer} E203 comparison failed")
 
 
@@ -206,7 +206,7 @@ def aggregate(start, stop):
              for key, value in totals.items()}
     complete = start == 0 and stop == 12 and len(records) == 12
     passed = all(record["direct_numeric_status"] == "PASS" and
-                 record["e203_status"] == "E203_RTL_ENCODER_PASS" for record in records)
+                 record["e203_status"] == "E203_RTL_ENCODER_2X2_PASS" for record in records)
     result = {
         "status": "KWT1_12LAYER_RTL_PASS" if complete and passed else
                   ("PARTIAL_PASS" if passed else "FAIL"),

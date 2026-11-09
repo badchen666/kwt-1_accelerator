@@ -47,7 +47,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 from kwt_bitexact import _gemm_f32, _q_w, gemm_bits  # noqa: E402
 from kwt_fx16_softmax import attention_fx16, gemm_acc65  # noqa: E402
 from ln_q88_rsqrt_lut import ERROR_NAMES, ln_rows_lut_numba, make_lut  # noqa: E402
-from gen_ln_q88_n5_vectors import make_entries  # noqa: E402
+from gen_ln_q88_n5_vectors import quantize_signed, signed_scale  # noqa: E402
 from ffn_q88_gelu import CONTRACT as FFN1_RTL_CONTRACT, ffn1_q88  # noqa: E402
 import fp32_add  # noqa: E402
 
@@ -91,17 +91,17 @@ def check_attention(tensors):
         valid_v_mask[:, block, :max(0, min(32, 99 - block * 32))] = True
 
     raw_entries = (RESULT / "p_entries.bin").read_bytes()
-    if len(raw_entries) != 100 * 132:
+    if len(raw_entries) != 200 * 66:
         raise ValueError(f"unexpected P entry byte count: {len(raw_entries)}")
     actual_p_codes = np.empty((99, 4, 32), dtype=np.uint8)
     actual_p_scales = np.empty((99, 4), dtype=np.uint8)
     for row in range(99):
-        row_group, lane = divmod(row, 4)
+        row_group, lane = divmod(row, 2)
         for block in range(4):
-            offset = (row_group * 4 + block) * 132
+            offset = (row_group * 4 + block) * 66
             actual_p_codes[row, block] = np.frombuffer(
                 raw_entries[offset + lane * 32:offset + lane * 32 + 32], dtype=np.uint8)
-            actual_p_scales[row, block] = raw_entries[offset + 128 + lane]
+            actual_p_scales[row, block] = raw_entries[offset + 64 + lane]
 
     return {
         "source": "input X and FP32 Wq/Wk/Wv; independent MXFP8 GEMM and integer FX16 Softmax",
@@ -146,8 +146,29 @@ def load_tensors():
 
 
 def tile_to_matrix(values, dtype):
-    array = np.asarray(values, dtype=object).reshape(25, 16, 4, 4)
+    array = np.asarray(values, dtype=object).reshape(50, 32, 2, 2)
     return array.transpose(0, 2, 1, 3).reshape(100, 64)[:99].astype(dtype)
+
+
+def make_entries_2x2(groups):
+    """Independent two-row signed-MXFP8 Entry encoder for the 528-bit format."""
+    entries = []
+    for group_index, rows in enumerate(groups):
+        for block_index in range(2):
+            data_bytes, scales = [], []
+            for row in range(2):
+                valid = not (group_index == 49 and row == 1)
+                values = rows[row][block_index * 32:(block_index + 1) * 32] if valid else [0] * 32
+                maximum = max(abs(value) for value in values) if valid else 0
+                scale = signed_scale(maximum) if valid else 127
+                codes = [quantize_signed(value, scale) if valid else 0x80 for value in values]
+                data_bytes.extend(codes)
+                scales.append(scale)
+            entries.append({
+                "data": sum(value << (8 * index) for index, value in enumerate(data_bytes)),
+                "scale": sum(value << (8 * index) for index, value in enumerate(scales)),
+            })
+    return entries
 
 
 def signed_q88(name):
@@ -294,9 +315,9 @@ def check_ln(prefix, expected_raw, residual, gamma, beta):
         raise FloatingPointError(f"{prefix} golden LN row {row}: {ERROR_NAMES[int(golden_errors[row])]}")
     actual_y = signed_q88(f"{prefix}_y_q88.hex")
     actual_errors = np.asarray(read_hex(f"{prefix}_y_error.hex"), dtype=np.uint8).reshape(100, 64)[:99]
-    padded_y = np.zeros((25, 4, 64), dtype=np.int16)
+    padded_y = np.zeros((50, 2, 64), dtype=np.int16)
     padded_y.reshape(100, 64)[:99] = golden_y
-    expected_entries = make_entries([group.tolist() for group in padded_y], partial_last=True)
+    expected_entries = make_entries_2x2([group.tolist() for group in padded_y])
     actual_entry_data = read_hex(f"{prefix}_entry_data.hex")
     actual_entry_scale = read_hex(f"{prefix}_entry_scale.hex")
     entry_data_mismatches = sum(actual_entry_data[index] != entry["data"]
@@ -347,36 +368,44 @@ def main():
             raise FloatingPointError("golden FFN1 ACC65 NaN/overflow")
         expected_gelu_q88, expected_g_codes, expected_g_scales, ffn1_stats = ffn1_q88(
             expected_ffn1_raw, ffn1_nan, ffn1_overflow, tensors["b1"].view(np.float32), bias_mode="post")
-        # Check every captured ACC65 tile and GELU vector, including the nine
-        # in-place AB0 high groups, rather than inferring them from G alone.
+        # The 2x2 engine splits FFN1 into two 128-column halves and seven row
+        # windows.  Check every captured ACC65 tile and GELU vector independently
+        # instead of inferring correctness from the final packed G matrix alone.
         expected_raw_padded = np.zeros((100, 256), dtype=np.int64)
         expected_raw_padded[:99] = expected_ffn1_raw
         expected_gelu_padded = np.zeros((100, 256), dtype=np.int16)
         expected_gelu_padded[:99] = expected_gelu_q88
         rtl_raw_mismatches = 0
         rtl_gelu_mismatches = 0
-        trace_specs = [(f"c{chunk}", chunk * 8, 8) for chunk in range(2)]
-        trace_specs += [(f"rg{group}", group, 1) for group in range(16, 25)]
-        for suffix, first_group, groups in trace_specs:
+        row_offsets = (0, 16, 32, 48, 64, 80, 96)
+        row_counts = (16, 16, 16, 16, 16, 16, 3)
+        trace_specs = [(column_half, row_offset, rows)
+                       for column_half in range(2)
+                       for row_offset, rows in zip(row_offsets, row_counts)]
+        for column_half, row_offset, rows in trace_specs:
+            suffix = f"c{column_half}_r{row_offset}"
+            groups = (rows + 1) // 2
             raw_words = [int(text, 16) for text in (
                 RESULT / f"ffn1_rtl_raw_{suffix}.hex").read_text().split()]
             signed = [(word & ((1 << 64) - 1)) - ((word >> 64) << 64)
                       for word in raw_words]
             actual_raw = np.asarray(signed, dtype=np.int64).reshape(
-                groups, 64, 4, 4).transpose(0, 2, 1, 3).reshape(groups * 4, 256)
-            row_start = first_group * 4
-            row_stop = row_start + groups * 4
+                groups, 64, 2, 2).transpose(0, 2, 1, 3).reshape(groups * 2, 128)
+            row_stop = row_offset + groups * 2
+            column_start = column_half * 128
+            column_stop = column_start + 128
             rtl_raw_mismatches += mismatch_count(
-                actual_raw, expected_raw_padded[row_start:row_stop])
+                actual_raw, expected_raw_padded[row_offset:row_stop, column_start:column_stop])
             activated_words = np.asarray([int(text, 16) for text in (
                 RESULT / f"ffn1_rtl_raw_{suffix}_activated.hex").read_text().split()],
                 dtype=np.uint16)
             actual_activated = activated_words.reshape(
-                groups, 128, 4, 2).transpose(0, 2, 1, 3).reshape(groups * 4, 256)
+                groups, 64, 2, 2).transpose(0, 2, 1, 3).reshape(groups * 2, 128)
             actual_activated = actual_activated.astype(np.int32) - (
                 (actual_activated.astype(np.int32) & 0x8000) << 1)
             rtl_gelu_mismatches += mismatch_count(
-                actual_activated, expected_gelu_padded[row_start:row_stop].astype(np.int32))
+                actual_activated,
+                expected_gelu_padded[row_offset:row_stop, column_start:column_stop].astype(np.int32))
         ffn1 = {
             "contract": FFN1_RTL_CONTRACT,
             "ffn1_acc65_rtl_bit_mismatches": rtl_raw_mismatches,
@@ -385,9 +414,9 @@ def main():
             "g_mxfp8_scale_mismatches": mismatch_count(actual_g_scales, expected_g_scales),
             "g_code_first_mismatch": first_mismatch(actual_g_codes, expected_g_codes),
             "g_scale_first_mismatch": first_mismatch(actual_g_scales, expected_g_scales),
-            "rtl_trace_row_groups_checked": 25,
-            "rtl_trace_acc_tiles_checked": 1600,
-            "rtl_trace_gelu_vectors_checked": 3200,
+            "rtl_trace_row_groups_checked": 100,
+            "rtl_trace_acc_tiles_checked": 6400,
+            "rtl_trace_gelu_vectors_checked": 6400,
             "gelu_elements": int(expected_gelu_q88.size),
             "g_real_blocks": int(actual_g_scales.size),
             "conversion_errors": ffn1_stats["conversion_errors"],
@@ -470,8 +499,8 @@ def main():
     if (zero_mismatches(attention) or zero_mismatches(ffn1)
             or zero_mismatches(ln1) or zero_mismatches(ln2)
             or not element_count_ok or ffn1.get("conversion_errors", 0)
-            or ffn1["g_real_blocks"] != 792 or ln1["entry_count"] != 50 or ln2["entry_count"] != 50
-            or system["ln1_entries"] != 50 or system["ln2_entries"] != 50
+            or ffn1["g_real_blocks"] != 792 or ln1["entry_count"] != 100 or ln2["entry_count"] != 100
+            or system["ln1_entries"] != 100 or system["ln2_entries"] != 100
             or system["total_y_sram_writes"] != 800
             or system["max_shared_sram_read_bytes_per_cycle"] > 32
             or system["max_shared_sram_write_bytes_per_cycle"] > 32):

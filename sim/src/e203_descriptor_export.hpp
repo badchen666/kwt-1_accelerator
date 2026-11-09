@@ -1,15 +1,17 @@
 #pragma once
-// Export-only path: reuses the proven offline operand quantization, then writes
-// the exact shared-SRAM descriptor image consumed by encoder_task_sequencer.
+// Export-only path: reuse the proven offline operand quantization, then write
+// the exact 2x2 shared-SRAM descriptor image consumed by the task sequencer.
 #include <array>
 #include <cstdint>
 #include <fstream>
 #include <iomanip>
 #include <stdexcept>
 #include <string>
+#include <vector>
 
 namespace e203_export {
 using Descriptor = std::array<uint32_t, 32>;
+constexpr uint32_t DESCRIPTOR_BASE = 0x00001000u;
 
 constexpr uint32_t GEMM_EN = 1u << 0;
 constexpr uint32_t WRITER_EN = 1u << 1;
@@ -37,6 +39,8 @@ constexpr uint32_t FX16 = 1u << 23;
 constexpr uint32_t V_LAYOUT = 1u << 24;
 constexpr uint32_t GEMM_ACT_BANK = 1u << 25;
 constexpr uint32_t GEMM_WEIGHT_BANK = 1u << 26;
+constexpr uint32_t GEMM_USE_N6 = 1u << 27;
+constexpr uint32_t WAIT_P_LO = 1u << 28;
 
 inline Descriptor make(uint32_t control, uint32_t id) {
     Descriptor d{};
@@ -45,10 +49,12 @@ inline Descriptor make(uint32_t control, uint32_t id) {
     return d;
 }
 inline void gemm(Descriptor& d, uint16_t m, uint16_t n, uint16_t k,
-                 uint16_t act_entry = 0, uint16_t row_group = 0) {
+                 uint16_t act_entry = 0, uint16_t row_group = 0,
+                 uint16_t col_tile = 0) {
     d[1] = m | (static_cast<uint32_t>(n) << 16);
     d[2] = k | (static_cast<uint32_t>(act_entry) << 16);
     d[3] = (d[3] & 0xffff0000u) | row_group;
+    d[22] = col_tile;
 }
 inline void writer(Descriptor& d, uint32_t base, uint32_t bytes) {
     d[4] = base; d[5] = bytes;
@@ -77,87 +83,133 @@ inline void n6(Descriptor& d, uint32_t params, uint32_t x, uint32_t y, uint32_t 
     d[14] = params; d[15] = x; d[16] = y; d[17] = entry;
 }
 inline void ffn1(Descriptor& d, uint32_t bias, uint32_t spill, uint32_t g_sram,
-                 uint8_t row_group, uint8_t entry, uint8_t count) {
+                 uint8_t row_group, uint8_t entry, uint8_t count,
+                 uint8_t col_tiles, uint16_t sram_entry) {
     d[18] = bias; d[19] = spill; d[20] = g_sram;
     d[21] = row_group | (static_cast<uint32_t>(entry) << 8) |
             (static_cast<uint32_t>(count) << 16);
+    d[23] = col_tiles | (static_cast<uint32_t>(sram_entry) << 16);
 }
 
-inline std::array<Descriptor, 16> descriptors() {
-    std::array<Descriptor, 16> d{};
-    d[0] = make(WEIGHT_FILL_EN | ACT_FILL_EN | SET_BANKS |
-                GEMM_ACT_BANK | GEMM_WEIGHT_BANK, 0);
-    weightFill(d[0], 0x10000, 128, 0, 0);
-    activationFill(d[0], 0x09000, 200, 0, 0);
+inline std::vector<Descriptor> descriptors() {
+    constexpr int row_offsets[7] = {0, 16, 32, 48, 64, 80, 96};
+    constexpr int row_counts[7] = {16, 16, 16, 16, 16, 16, 3};
+    std::vector<Descriptor> image;
+    auto add = [&](uint32_t control) {
+        image.push_back(make(control, static_cast<uint32_t>(image.size())));
+        return static_cast<int>(image.size()) - 1;
+    };
 
-    d[1] = make(GEMM_EN | WRITER_EN | WEIGHT_FILL_EN | SET_BANKS, 1);
-    gemm(d[1], 99, 64, 64); writer(d[1], 0x20000, 99 * 64 * 4);
-    weightFill(d[1], 0x14000, 128, 0, 1);
+    // Fill the inactive ping-pong bank.  The GEMM read bank must never equal
+    // the DMA destination bank; both adapters reject that ownership violation.
+    int s = add(WEIGHT_FILL_EN | ACT_FILL_EN | SET_BANKS |
+                GEMM_ACT_BANK | GEMM_WEIGHT_BANK);
+    weightFill(image[s], 0x10000, 128, 0, 0);
+    activationFill(image[s], 0x09000, 200, 0, 0);
 
-    d[2] = make(GEMM_EN | WRITER_EN | QUANT_EN | QUANT_WAIT | WEIGHT_FILL_EN |
-                QUANT_WAIT_WRITER | GEMM_WEIGHT_BANK | QUANT_DST_BANK, 2);
-    gemm(d[2], 99, 64, 64); writer(d[2], 0x28000, 99 * 64 * 4);
-    quant(d[2], 0x20000, 99, 2, 0x10000000);
-    weightFill(d[2], 0x18000, 128, 0, 0);
+    s = add(GEMM_EN | WRITER_EN | WEIGHT_FILL_EN | SET_BANKS);
+    gemm(image[s], 99, 64, 64); writer(image[s], 0x20000, 99 * 64 * 4);
+    weightFill(image[s], 0x14000, 128, 0, 1);
 
-    d[3] = make(GEMM_EN | WRITER_EN | QUANT_EN | QUANT_WAIT | QUANT_WAIT_WRITER |
-                QUANT_DST_WEIGHT | QUANT_DST_BANK | V_LAYOUT, 3);
-    gemm(d[3], 99, 64, 64); writer(d[3], 0x30000, 4 * 64 * 128);
-    quant(d[3], 0x28000, 99, 2, 0x10010000);
+    s = add(GEMM_EN | WRITER_EN | QUANT_EN | QUANT_WAIT | WEIGHT_FILL_EN |
+            QUANT_WAIT_WRITER | SET_BANKS | GEMM_WEIGHT_BANK | QUANT_DST_BANK);
+    gemm(image[s], 99, 64, 64); writer(image[s], 0x28000, 99 * 64 * 4);
+    quant(image[s], 0x20000, 99, 2, 0x10000000);
+    weightFill(image[s], 0x18000, 128, 0, 0);
 
-    d[4] = make(GEMM_EN | QUANT_EN | QUANT_WAIT | SOFTMAX_EN | WAIT_SOFTMAX_DONE |
-                QUANT_WAIT_WRITER | QUANT_WEIGHT | QUANT_DST_WEIGHT |
-                GEMM_ACT_BANK | GEMM_WEIGHT_BANK | FX16, 4);
-    gemm(d[4], 99, 99, 64);
-    quant(d[4], 0x30000, 64, 4, 0x10020000);
+    s = add(GEMM_EN | WRITER_EN | QUANT_EN | QUANT_WAIT | QUANT_WAIT_WRITER |
+            QUANT_DST_WEIGHT | QUANT_DST_BANK | V_LAYOUT | SET_BANKS);
+    gemm(image[s], 99, 64, 64); writer(image[s], 0x30000, 4 * 64 * 128);
+    quant(image[s], 0x28000, 99, 2, 0x10010000);
 
-    d[5] = make(GEMM_EN | WRITER_EN | QUANT_EN | QUANT_WAIT | WAIT_P_HI |
-                QUANT_WAIT_WRITER | QUANT_DST_BANK, 5);
-    gemm(d[5], 64, 64, 99); writer(d[5], 0x46000, 64 * 64 * 4);
-    quant(d[5], 0x46000, 64, 2, 0x10030000);
+    s = add(GEMM_EN | QUANT_EN | QUANT_WAIT | SOFTMAX_EN | WAIT_P_LO |
+            QUANT_WAIT_WRITER | QUANT_WEIGHT | QUANT_DST_WEIGHT |
+            SET_BANKS | GEMM_ACT_BANK | GEMM_WEIGHT_BANK | FX16);
+    gemm(image[s], 64, 99, 64);
+    quant(image[s], 0x30000, 64, 4, 0x10020000);
 
-    d[6] = make(GEMM_EN | WRITER_EN | QUANT_EN | QUANT_WAIT_WRITER | QUANT_DST_BANK, 6);
-    gemm(d[6], 35, 64, 99, 64, 0);
-    writer(d[6], 0x4a000, 35 * 64 * 4);
-    quant(d[6], 0x4a000, 35, 2, 0x10040000, 32);
+    s = add(GEMM_EN | WRITER_EN | SET_BANKS);
+    gemm(image[s], 64, 64, 99); writer(image[s], 0x46000, 64 * 64 * 4);
 
-    d[7] = make(QUANT_WAIT | WEIGHT_FILL_EN | SET_BANKS | GEMM_WEIGHT_BANK, 7);
-    weightFill(d[7], 0x1c000, 128, 0, 0);
+    s = add(GEMM_EN | SOFTMAX_EN | WAIT_SOFTMAX_DONE | SET_BANKS |
+            GEMM_ACT_BANK | GEMM_WEIGHT_BANK | FX16);
+    gemm(image[s], 35, 99, 64, 64, 32);
 
-    d[8] = make(GEMM_EN | N6_START | N6_WAIT | GEMM_ACT_BANK | FX16, 8);
-    gemm(d[8], 99, 64, 64);
-    n6(d[8], 0x60000, 0x61000, 0x64200, 0);
+    // A_lo was fully written by the preceding PV_lo descriptor.  Do not
+    // couple its 64-row quantizer to this descriptor's 35-row PV_hi writer.
+    s = add(GEMM_EN | WRITER_EN | QUANT_EN | QUANT_WAIT | WAIT_P_HI |
+            QUANT_DST_BANK | WEIGHT_FILL_EN | SET_BANKS);
+    gemm(image[s], 35, 64, 99, 0, 32); writer(image[s], 0x4a000, 35 * 64 * 4);
+    quant(image[s], 0x46000, 64, 2, 0x10030000);
+    weightFill(image[s], 0x1c000, 128, 0, 1);
 
-    d[9] = make(WEIGHT_FILL_EN | SET_BANKS | GEMM_WEIGHT_BANK, 9);
-    weightFill(d[9], 0x6c000, 512, 0, 0);
+    s = add(GEMM_EN | QUANT_EN | QUANT_WAIT | QUANT_WAIT_WRITER | N6_START |
+            N6_ENTRY_TO_SRAM | SET_BANKS | GEMM_ACT_BANK | GEMM_WEIGHT_BANK |
+            GEMM_USE_N6 | FX16);
+    gemm(image[s], 64, 64, 64);
+    quant(image[s], 0x4a000, 35, 2, 0x10040000);
+    n6(image[s], 0x7d000, 0x61000, 0x64200, 0x20000);
 
-    d[10] = make(GEMM_EN | WEIGHT_FILL_EN | FFN1_START | FFN_DST_BANK |
-                 FFN_FILL_ENABLE | FX16, 10);
-    gemm(d[10], 32, 256, 64);
-    weightFill(d[10], 0x6c020, 512, 0, 1);
-    ffn1(d[10], 0x7c000, 0x4d000, 0x55000, 0, 0, 64);
+    s = add(GEMM_EN | N6_WAIT | N6_ENTRY_TO_SRAM | SET_BANKS |
+            GEMM_WEIGHT_BANK | GEMM_USE_N6 | FX16);
+    gemm(image[s], 35, 64, 64, 0, 32);
 
-    d[11] = make(GEMM_EN | FFN1_START | FFN_DST_BANK | FFN_FILL_ENABLE | FX16, 11);
-    gemm(d[11], 32, 256, 64, 16, 8);
-    ffn1(d[11], 0x7c000, 0x4d000, 0x55000, 8, 64, 64);
+    s = add(WEIGHT_FILL_EN | ACT_FILL_EN | SET_BANKS |
+            GEMM_ACT_BANK | GEMM_WEIGHT_BANK);
+    activationFill(image[s], 0x20000, 200, 0, 0);
+    weightFill(image[s], 0x6c000, 256, 0, 0);
 
-    d[12] = make(GEMM_EN | FFN1_START | FFN_G_SRAM_MODE | FX16, 12);
-    gemm(d[12], 35, 256, 64, 32, 16);
-    ffn1(d[12], 0x7c000, 0x4d000, 0x55000, 16, 0, 72);
+    for (int column_half = 0; column_half < 2; ++column_half) {
+        for (int block = 0; block < 7; ++block) {
+            const int rows = row_counts[block], row_offset = row_offsets[block];
+            uint32_t control = GEMM_EN | FFN1_START | FFN_G_SRAM_MODE | FX16 | SET_BANKS;
+            if (column_half) control |= GEMM_WEIGHT_BANK;
+            if (column_half == 0 && block == 0) control |= WEIGHT_FILL_EN;
+            s = add(control);
+            gemm(image[s], rows, 128, 64, row_offset, row_offset / 2);
+            if (column_half == 0 && block == 0)
+                weightFill(image[s], 0x6c000 + 256 * 128, 256, 0, 1);
+            ffn1(image[s], 0x7c000 + column_half * 256, 0x20000, 0x38000,
+                 row_offset / 2, 0, ((rows + 1) / 2) * 4, 64, column_half * 4);
+        }
+    }
 
-    d[13] = make(ACT_FILL_EN | SET_BANKS | GEMM_ACT_BANK, 13);
-    activationFill(d[13], 0x55000, 288, 0, 0);
+    s = add(ACT_FILL_EN | WEIGHT_FILL_EN | N6_START | N6_ENTRY_TO_SRAM | SET_BANKS |
+            GEMM_ACT_BANK | GEMM_WEIGHT_BANK);
+    activationFill(image[s], 0x38000, 128, 0, 0);
+    weightFill(image[s], 0x51000, 256, 0, 0);
+    n6(image[s], 0x7d400, 0x64200, 0x67400, 0x20000);
 
-    d[14] = make(GEMM_EN | N6_START | N6_ENTRY_TO_SRAM | GEMM_ACT_BANK |
-                 GEMM_WEIGHT_BANK | FX16, 14);
-    gemm(d[14], 64, 64, 256);
-    n6(d[14], 0x60400, 0x64200, 0x67400, 0x7c400);
+    s = add(WEIGHT_FILL_EN | SET_BANKS);
+    weightFill(image[s], 0x51000 + 256 * 128, 256, 0, 1);
 
-    d[15] = make(GEMM_EN | N6_WAIT | N6_ENTRY_TO_SRAM | DESC_LAST |
-                 GEMM_WEIGHT_BANK | FX16, 15);
-    gemm(d[15], 35, 64, 256, 0, 16);
-    n6(d[15], 0x60400, 0x64200, 0x67400, 0x7c400);
-    return d;
+    for (int block = 0; block < 7; ++block) {
+        const int rows = row_counts[block], row_offset = row_offsets[block];
+        const int groups = (rows + 1) / 2;
+        if (block != 0) {
+            s = add(ACT_FILL_EN | SET_BANKS | GEMM_ACT_BANK);
+            activationFill(image[s], 0x38000 + (row_offset / 2) * 8 * 256,
+                           groups * 16, 0, 0);
+        }
+        for (int group = 0; group < groups; ++group) {
+            const int group_rows = (rows - group * 2) < 2 ? (rows - group * 2) : 2;
+            for (int column_half = 0; column_half < 2; ++column_half) {
+                const bool last = block == 6 && group == groups - 1 && column_half == 1;
+                uint32_t control = GEMM_EN | GEMM_USE_N6 | N6_ENTRY_TO_SRAM |
+                                   FX16 | SET_BANKS;
+                if (column_half) control |= GEMM_WEIGHT_BANK;
+                if (last) control |= N6_WAIT | DESC_LAST;
+                s = add(control);
+                gemm(image[s], group_rows, 32, 256, group * 8,
+                     row_offset / 2 + group, column_half * 16);
+            }
+        }
+    }
+    if (image.size() != 133 || (image.back()[0] & DESC_LAST) == 0)
+        throw std::runtime_error("unexpected 2x2 descriptor schedule length");
+    if (DESCRIPTOR_BASE + image.size() * 128 > 0x8000)
+        throw std::runtime_error("descriptor image overlaps shared-SRAM data");
+    return image;
 }
 
 inline void exportImage(Hardware& hw, const std::string& directory) {
@@ -166,7 +218,7 @@ inline void exportImage(Hardware& hw, const std::string& directory) {
         for (size_t beat = 0; beat < 4; ++beat) {
             std::array<uint32_t, 8> words{};
             for (size_t lane = 0; lane < 8; ++lane) words[lane] = image[stage][beat * 8 + lane];
-            hw.initWrite(0x7f800u + stage * 128 + beat * 32, words);
+            hw.initWrite(DESCRIPTOR_BASE + stage * 128 + beat * 32, words);
         }
     }
 #ifdef E203_PRELOAD_EXPORT

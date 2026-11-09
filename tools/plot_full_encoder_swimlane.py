@@ -9,11 +9,11 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import Patch
 
 ROOT = Path(__file__).resolve().parents[1]
-RESULT = Path(os.environ.get("FULL_RESULT_DIR", str(ROOT / "results" / "encoder_full")))
+RESULT = Path(os.environ.get("FULL_RESULT_DIR", str(ROOT / "sim" / "results" / "encoder_full")))
 TIMELINE = RESULT / "timeline.json"
 TRAFFIC = RESULT / "traffic.csv"
 TRAFFIC_SUMMARY = RESULT / "traffic_summary.json"
-OUTPUT = RESULT / "full_encoder_swimlane.png"
+OUTPUT = ROOT / "docs" / "images" / "encoder_full_swimlane_2x2.png"
 
 plt.rcParams["font.sans-serif"] = ["Microsoft YaHei", "SimHei", "Noto Sans CJK SC", "DejaVu Sans"]
 plt.rcParams["axes.unicode_minus"] = False
@@ -50,73 +50,92 @@ LANES = [
 Y = {name: len(LANES) - 1 - index for index, (name, _) in enumerate(LANES)}
 BUFFER_BANKS = (("ab", 0, "ab0"), ("ab", 1, "ab1"),
                 ("wb", 0, "wb0"), ("wb", 1, "wb1"))
-READ_OPERANDS = {
-    "Q": ("X", "Wq"), "K": ("X", "Wk"), "V": ("X", "Wv"),
-    "QKt": ("Q", "K"), "PV_lo": ("P_lo", "V"), "PV_hi": ("P_hi", "V"),
-    "Wc": ("A", "Wc"),
-    "FFN1_c0": ("X1", "W1"), "FFN1_c1": ("X1", "W1"),
-    "FFN1_c2": ("X1", "W1"), "FFN1_c3": ("X1", "W1"),
-    "FFN1_hi_stream": ("X1", "W1"),
-    "FFN2_lo": ("G_lo", "W2"), "FFN2_hi": ("G_hi", "W2"),
-}
-for group in range(16, 25):
-    READ_OPERANDS[f"FFN1_hi_rg{group}"] = ("X1", "W1")
-    READ_OPERANDS[f"FFN2_hi_rg{group}"] = (f"G_rg{group}", "W2")
 QUANT_READ_LABELS = {
     "Q": "Q", "K": "K", "V": "V", "A_lo": "PV_lo", "A_hi": "PV_hi",
-    "G_c0": "G_c0", "G_c1": "G_c1", "G_c2": "G_c2／c3", "G_c3": "G_c2／c3",
 }
 NO_READ_ADDR = 0xFFFFFFFF
 
 
+def read_operands(base_name):
+    """Return the AB/WB operand labels for one measured 2×2 GEMM event."""
+    fixed = {
+        "Q": ("X", "Wq"), "K": ("X", "Wk"), "V": ("X", "Wv"),
+        "QK_lo": ("Q", "K"), "QK_hi": ("Q", "K"),
+        "PV_lo": ("P_lo", "V"), "PV_hi": ("P_hi", "V"),
+        "Wc_lo": ("A", "Wc"), "Wc_hi": ("A", "Wc"),
+    }
+    if base_name in fixed:
+        return fixed[base_name]
+    if base_name.startswith("FFN1_"):
+        return "X1", "W1"
+    if base_name.startswith("FFN2_r"):
+        row_tag = base_name.split("_")[1]
+        return f"G_{row_tag}", "W2"
+    return None
+
+
+def fill_read_label(event_name, address):
+    """Identify a fill source even when activation and weight DMA overlap."""
+    regions = (
+        ("initial_X", 0x09000, 0x0F400, "X"),
+        ("initial_Wq", 0x10000, 0x14000, "Wq"),
+        ("Wk", 0x14000, 0x18000, "Wk"),
+        ("Wv", 0x18000, 0x1C000, "Wv"),
+        ("Wc", 0x1C000, 0x20000, "Wc"),
+        ("X1_LN_SRAM", 0x20000, 0x2C800, "X1（LN Entry）"),
+        ("G_", 0x38000, 0x51000, "G"),
+        ("W2_", 0x51000, 0x61000, "W2"),
+        ("W1_", 0x6C000, 0x7C000, "W1"),
+    )
+    for prefix, start, end, label in regions:
+        if event_name.startswith(prefix) and start <= address < end:
+            if prefix == "G_":
+                label = event_name.split("_SRAM", 1)[0]
+            elif prefix in ("W1_", "W2_"):
+                label = event_name.split("_to_", 1)[0]
+            return f"fill:{event_name}", label
+    raise ValueError(f"fill source/address mismatch: {event_name}, addr=0x{address:X}")
+
+
 def classify_sram_read(cycle, address, data):
-    """Return a stable annotation key, display label and control flag for one read."""
+    """Attribute every accepted read using the active measured job and its source range."""
     if address == 0x100:
         return "control", "DMA 描述符", True
-    static_regions = (
-        (0x09000, 0x0F400, "X_offline", "X"),
-        (0x10000, 0x14000, "Wq", "Wq"),
-        (0x14000, 0x18000, "Wk", "Wk"),
-        (0x18000, 0x1C000, "Wv", "Wv"),
-        (0x1C000, 0x20000, "Wc", "Wc"),
-        (0x20000, 0x26300, "Q", "Q"),
-        (0x28000, 0x2E300, "K", "K"),
-        (0x30000, 0x38000, "V", "V"),
-        (0x46000, 0x4A000, "PV_lo", "PV_lo"),
-        (0x4A000, 0x4C300, "PV_hi", "PV_hi"),
-        (0x4D000, 0x51800, "FFN1_Q88_spill", "FFN1_hi Q8.8 spill"),
-        (0x55000, 0x5E000, "G_hi", "G_hi（MXFP8）"),
-        (0x60000, 0x60180, "LN1", "γ1β1/bc＋X"),
-        (0x61000, 0x64200, "LN1", "γ1β1/bc＋X"),
-        (0x60400, 0x60580, "LN2", "γ2β2/b2＋X1"),
-        (0x64200, 0x67400, "LN2", "γ2β2/b2＋X1"),
-        (0x7C000, 0x7C400, "b1", "b1（Q8.8）"),
-        (0x7E400, 0x7F400, "FFN1_Q88_spill", "FFN1 Q8.8 spill"),
-    )
-    for start, end, key, label in static_regions:
-        if start <= address < end:
-            return key, label, False
-    if 0x6C000 <= address < 0x7C000:
-        # W1: codes@+0, scale@+64; W2: codes@+32, scale@+96.
-        offset = address & 0x7F
-        if offset not in (0, 32, 64, 96):
-            raise ValueError(f"invalid interleaved W1/W2 read address: 0x{address:X}")
-        label = "W2" if offset in (32, 96) else "W1"
-        return label, label, False
+    active = [event for event in data["intervals"]
+              if event["start"] <= cycle < event["end"]]
+    fills = [event for event in active
+             if event["kind"] in ("weight_fill", "activation_fill")]
+    candidates = []
+    for event in fills:
+        try:
+            candidates.append(fill_read_label(event["name"], address))
+        except ValueError:
+            pass
+    if len(candidates) == 1:
+        key, label = candidates[0]
+        return key, label, False
+    if len(candidates) > 1:
+        raise ValueError(f"ambiguous fill source at cycle={cycle}, addr=0x{address:X}")
 
-    quant_events = [event for event in data["intervals"]
-                    if event["kind"] == "quant" and event["start"] <= cycle < event["end"]]
-    is_zero_padding = 0x08000 <= address < 0x08080
-    if is_zero_padding or 0x4D000 <= address < 0x5D000:
-        candidates = quant_events
-        if not is_zero_padding:
-            candidates = [event for event in candidates if event["name"].startswith("G_c")]
-        if len(candidates) != 1:
-            raise ValueError(f"cannot identify quant source at cycle={cycle}, addr=0x{address:X}")
-        name = candidates[0]["name"]
-        base_name = name.removesuffix("_quant_to_bank")
-        key = "quant:G_hi" if base_name in ("G_c2", "G_c3") else f"quant:{base_name}"
-        return key, QUANT_READ_LABELS[base_name], False
+    quants = [event for event in active if event["kind"] == "quant"]
+    if len(quants) == 1:
+        base_name = quants[0]["name"].removesuffix("_quant_to_bank")
+        return f"quant:{base_name}", QUANT_READ_LABELS[base_name], False
+
+    gelus = [event for event in active if event["kind"] == "gelu_rtl"]
+    if gelus:
+        if 0x7C000 <= address < 0x7D400:
+            return "b1", "b1（Q8.8）", False
+        if 0x20000 <= address < 0x2C800:
+            return "FFN1_Q88_spill", "FFN1 Q8.8 spill", False
+        raise ValueError(f"unknown FFN1 source at cycle={cycle}, addr=0x{address:X}")
+
+    windows = [window for window in data["ln_windows"]
+               if window["start"] <= cycle < window["end"]]
+    if windows:
+        if "LN1" in windows[0]["name"]:
+            return "LN1", "γ1β1/bc＋X", False
+        return "LN2", "γ2β2/b2＋X1", False
     raise ValueError(f"unmapped shared-SRAM read at cycle={cycle}, addr=0x{address:X}")
 
 
@@ -220,7 +239,7 @@ def load_traffic(core_start, core_end):
             for operation in ("read", "write"):
                 bank = row[f"{prefix}_{operation}_bank"]
                 size = row[f"{prefix}_{operation}_bytes"]
-                if bank not in (-1, 0, 1) or size not in (0, 132) or ((bank >= 0) != (size == 132)):
+                if bank not in (-1, 0, 1) or size not in (0, 66) or ((bank >= 0) != (size == 66)):
                     raise ValueError(f"invalid {prefix} {operation} sample: {row}")
     return core
 
@@ -250,7 +269,7 @@ def series(rows, core_start, core_end, field):
 def summarize_traffic(rows, core_start, core_end, output=TRAFFIC_SUMMARY):
     summary = {
         "status": "PASS", "core_start_cycle": core_start, "core_end_cycle": core_end,
-        "core_cycles": core_end - core_start, "buffer_entry_bytes": 132,
+        "core_cycles": core_end - core_start, "buffer_entry_bytes": 66,
         "buffers": {}, "shared_sram": {},
     }
     total_conflicts = 0
@@ -322,9 +341,10 @@ def collect_buffer_annotations(rows, data, core_start):
             continue
         if kind == "mxe":
             base_name = name.removesuffix("_mxe")
-            if base_name not in READ_OPERANDS:
-                continue
-            ab_label, wb_label = READ_OPERANDS[base_name]
+            operands = read_operands(base_name)
+            if operands is None:
+                raise ValueError(f"unknown 2×2 GEMM operands: {base_name}")
+            ab_label, wb_label = operands
             for prefix, bank, base in BUFFER_BANKS:
                 label = ab_label if prefix == "ab" else wb_label
                 activity = operand_activity(rows, core_start, start, end, prefix, "read", bank)
@@ -336,6 +356,7 @@ def collect_buffer_annotations(rows, data, core_start):
                 add_annotation(annotations, f"wb{bank}", activity, label, "write")
         elif kind == "activation_fill":
             label = name.split("_to_", 1)[0].replace("initial_", "")
+            label = label.replace("_LN_SRAM", "").replace("_SRAM", "")
             for bank in (0, 1):
                 activity = operand_activity(rows, core_start, start, end, "ab", "write", bank)
                 add_annotation(annotations, f"ab{bank}", activity, label, "write")
@@ -376,11 +397,14 @@ def draw_buffer_annotations(ax, annotations, total):
         for operation in ("read", "write"):
             operation_items = sorted((item for item in items if item["operation"] == operation),
                                      key=lambda value: (value["start"], value["end"]))
-            # Merge genuinely overlapping producers (V and Softmax P) into one grouped
-            # window, rather than covering one solid rectangle and label with another.
+            # Merge overlapping producers, and also merge adjacent micro-tasks of the
+            # same operand.  Their exact non-continuous traffic remains visible as stripes.
             clusters = []
             for item in operation_items:
-                if clusters and item["start"] < clusters[-1]["end"]:
+                overlaps = clusters and item["start"] < clusters[-1]["end"]
+                same_operand_run = (clusters and item["text"] in clusters[-1]["texts"]
+                                    and item["start"] <= clusters[-1]["end"] + 160)
+                if overlaps or same_operand_run:
                     clusters[-1]["end"] = max(clusters[-1]["end"], item["end"])
                     clusters[-1]["texts"].append(item["text"])
                     clusters[-1]["runs"].extend(item["runs"])
@@ -402,7 +426,8 @@ def draw_buffer_annotations(ax, annotations, total):
                     for stripe_start, stripe_end in sorted(cluster["runs"]):
                         ax.barh(y, stripe_end - stripe_start, left=stripe_start, height=0.28,
                                 color="white", alpha=0.38, edgecolor="none", zorder=5)
-                labels = [text.replace("（Softmax）", "") for text in cluster["texts"]]
+                labels = list(dict.fromkeys(
+                    text.replace("（Softmax）", "") for text in cluster["texts"]))
                 label = "／".join(labels)
                 if len(labels) > 1:
                     label += "（分组）"
@@ -489,16 +514,32 @@ def main():
             continue
         ax.barh(Y[lane], width, left=start, height=0.58, color=color,
                 edgecolor="white", linewidth=0.55, alpha=0.94, zorder=3)
-        if lane != "softmax" and width >= 180:
+        dense_ffn_task = event["name"].startswith(("FFN1_", "FFN2_"))
+        if lane != "softmax" and width >= 180 and not dense_ffn_task:
             label = short_name(event["name"])
-            if width < 400:
-                if event["name"].startswith("FFN1_GELU_"):
-                    label = event["name"].rsplit("_", 1)[-1]
-                elif event["name"].startswith("G_c"):
-                    label = "G" + event["name"].split("_")[1][1:]
             ax.text(start + width / 2, Y[lane], label, ha="center", va="center",
                     fontsize=7.5 if width < 600 else 8.5, color="white",
                     weight="bold" if width >= 700 else "normal", zorder=4, clip_on=True)
+
+    # Preserve every measured micro-task rectangle, but label their scheduling groups
+    # instead of overprinting fourteen FFN1 names or 112 FFN2 names.
+    for half in (0, 1):
+        for prefix, lane, label in (
+                (f"FFN1_c{half}_r", "mxe", f"FFN1 c{half}\n7 个行块"),
+                (f"FFN1_GELU_c{half}_r", "gelu", f"bias＋GELU＋量化 c{half}")):
+            events = [event for event in data["intervals"]
+                      if event["name"].startswith(prefix)]
+            start = min(event["start"] for event in events) - core_start
+            end = max(event["end"] for event in events) - core_start
+            ax.text((start + end) / 2, Y[lane], label, ha="center", va="center",
+                    fontsize=9, color="white", weight="bold", zorder=4)
+    for row_offset in (0, 16, 32, 48, 64, 80, 96):
+        events = [event for event in data["intervals"]
+                  if event["name"].startswith(f"FFN2_r{row_offset}_")]
+        start = min(event["start"] for event in events) - core_start
+        end = max(event["end"] for event in events) - core_start
+        ax.text((start + end) / 2, Y["mxe"], f"r{row_offset}", ha="center", va="center",
+                fontsize=8, color="white", weight="bold", zorder=4)
 
     sram_read_items, sram_track_count = collect_sram_read_annotations(traffic, data, core_start)
     draw_sram_read_annotations(ax, sram_read_items, sram_track_count)
@@ -507,7 +548,8 @@ def main():
     if softmax:
         first = min(event["start"] for event in softmax) - core_start
         last = max(event["end"] for event in softmax) - core_start
-        ax.annotate("25 个四行组交叠执行", xy=((first + last) / 2, Y["softmax"]),
+        ax.annotate("50 个两行组交叠执行（QK_lo 32 组＋QK_hi 18 组）",
+                    xy=((first + last) / 2, Y["softmax"]),
                     xytext=((first + last) / 2, Y["softmax"] + 0.58),
                     ha="center", va="bottom", fontsize=8, color=COLORS["softmax"],
                     arrowprops=dict(arrowstyle="-", color=COLORS["softmax"], linewidth=0.8))
@@ -586,7 +628,7 @@ def main():
                   f"普通写 {sum(normal_write):,} B＋初始化写 {sum(init_write):,} B｜合计峰值 {max(total_write)} B/cycle",
                   transform=ax_write.transAxes, ha="right", va="top", fontsize=9, color=COLORS["sram_write_total"])
     ax_write.legend(loc="upper left", bbox_to_anchor=(0.005, 1.02), ncol=3, frameon=False, fontsize=8)
-    ax_write.set_xticks(list(range(0, total + 1, 1000)))
+    ax_write.set_xticks(list(range(0, total + 1, 5000)))
     ax_write.set_xlabel(f"完整周期 / cycles（从 initial_X／Wq_start={core_start} 起归零）", fontsize=11, labelpad=8)
 
     top = ax.secondary_xaxis("top", functions=(lambda cycles: cycles / 150.0,
@@ -594,14 +636,15 @@ def main():
     top.set_xlabel("时间 / µs @ 150 MHz", fontsize=10, labelpad=8)
     top.tick_params(labelsize=8)
 
-    fig.suptitle("KWT-1 完整单层 Encoder 实测泳道图与存储流量", fontsize=20, weight="bold", y=0.978)
+    fig.suptitle("KWT-1 2 MXE × 2 lane 完整单层 Encoder 实测泳道图与存储流量",
+                 fontsize=20, weight="bold", y=0.978)
     fig.text(0.5, 0.951,
              f"全程 {total:,} cycles＝{total / 150:.6f} µs（含初始装载 {initial_cycles} cycles）｜"
-             f"核心 {core_end - compute_start:,} cycles｜AB／WB 每次读写 132 B/Entry",
+             f"核心 {core_end - compute_start:,} cycles｜AB／WB 每次读写 66 B/Entry",
              ha="center", fontsize=11, color="#334155")
     fig.text(0.5, 0.018,
              "注：SRAM 读绿=数据、灰刻线=DMA 描述符；Buffer 蓝=读、橙=写；白色竖条纹=非连续／分组读写；红=同 Bank 冲突；SRAM 紫=写。"
-             "GELU 链为 Q8.8 LUT512／Q20 RTL（8 lane、II=1）；高半段 AB0 先完成 X1 读取，再写回 G。", 
+             "GELU 链为 Q8.8 LUT512／Q20 RTL（4 lane、II=1）；FFN1 按 2 个列半区×7 个行块，FFN2 按 7 个行块×2 个列半区调度。",
              ha="center", fontsize=9.5, color="#475569")
     fig.legend(handles=[Patch(color=COLORS["mxe"], label="MXE"),
                         Patch(color=COLORS["quant"], label="量化"),
@@ -613,8 +656,10 @@ def main():
                         Patch(color=COLORS["sram_write"], label="SRAM 写（紫）")],
                loc="lower center", bbox_to_anchor=(0.5, 0.038), ncol=8, frameon=False, fontsize=9)
     fig.subplots_adjust(left=0.125, right=0.985, top=0.895, bottom=0.095)
+    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(OUTPUT, dpi=200, facecolor="white")
-    print(f"FULL_ENCODER_SWIMLANE_PASS path={OUTPUT} total_cycles={total}")
+    fig.savefig(OUTPUT.with_suffix(".svg"), facecolor="white")
+    print(f"FULL_ENCODER_SWIMLANE_2X2_PASS path={OUTPUT} total_cycles={total}")
     print(f"TRAFFIC_SUMMARY_{traffic_summary['status']} path={TRAFFIC_SUMMARY} "
           f"conflicts={sum(v['same_bank_read_write_conflicts'] for v in traffic_summary['buffers'].values())}")
 

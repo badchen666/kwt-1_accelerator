@@ -1,9 +1,9 @@
 // Shared-SRAM MXFP8 blocks to Activation reuse-buffer entries.
-// Activation and Weight buffers have the same 4 x {256-bit code, 8-bit scale}
-// geometry, so the verified Weight adapter is reused as the common packing
-// engine.  Activation lanes map to the four MXEs; no arithmetic is performed.
+// Activation and Weight buffers share the same configurable entry geometry;
+// the 2x2 implementation packs two blocks into each 528-bit entry.
 module dma_activation_adapter #(
-    parameter SRAM_SIZE = 32'd524288
+    parameter SRAM_SIZE = 32'd524288,
+    parameter BLOCKS_PER_ENTRY = 2
 ) (
     input  wire         clk,
     input  wire         rst_n,
@@ -37,13 +37,14 @@ module dma_activation_adapter #(
     output wire         fill_valid,
     output wire         fill_bank,
     output wire [6:0]   fill_entry,
-    output wire [1023:0] fill_data,
-    output wire [31:0]  fill_scale,
+    output wire [BLOCKS_PER_ENTRY*256-1:0] fill_data,
+    output wire [BLOCKS_PER_ENTRY*8-1:0] fill_scale,
     output wire         fill_last
 );
 
     dma_weight_adapter #(
-        .SRAM_SIZE(SRAM_SIZE)
+        .SRAM_SIZE(SRAM_SIZE),
+        .BLOCKS_PER_ENTRY(BLOCKS_PER_ENTRY)
     ) u_entry_adapter (
         .clk(clk), .rst_n(rst_n),
         .start_valid(start_valid), .start_ready(start_ready),

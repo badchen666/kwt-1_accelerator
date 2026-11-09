@@ -1,9 +1,9 @@
-// Weight-cache SRAM wrapper.  Four MXE lanes share each physical macro group
-// because all lanes use identical read/write controls and addresses.
+// Weight-cache SRAM wrapper. Two MXE lanes share each physical macro group
+// in the 2x2 configuration because all lanes use identical controls/addresses.
 // The normal RTL simulation model remains parameterizable; DC defines
 // MXFP8_USE_SMIC40_SRAM to bind the storage to the SMIC40 RAMSP128X16 macro.
 module mxfp8_weight_cache_sram #(
-    parameter LANES  = 4,
+    parameter LANES  = 2,
     parameter ENTRY_W = 264,
     parameter ADDR_W = 5,
     parameter DEPTH  = 32
@@ -22,7 +22,7 @@ module mxfp8_weight_cache_sram #(
     localparam MACRO_NUM  = (TOTAL_W + MACRO_W - 1) / MACRO_W;
 
     initial begin
-        if (LANES != 4 || DEPTH > 128 || ADDR_W > 7) begin
+        if ((LANES != 2 && LANES != 4) || DEPTH > 128 || ADDR_W > 7) begin
             $display("ERROR: unsupported SMIC40 weight SRAM configuration");
             $finish;
         end
