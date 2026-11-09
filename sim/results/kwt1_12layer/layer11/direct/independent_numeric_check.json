@@ -1,6 +1,6 @@
 {
   "status": "PASS",
-  "backend": "numba",
+  "backend": "pure_python_same_reference_functions",
   "scope": "RTL Attention/AWc/FFN1 ACC65+Q8.8+bias+LUT GELU+MXFP8/FFN2/residuals/LNs; independent integer Golden",
   "valid_ln_elements_each": 6336,
   "attention": {

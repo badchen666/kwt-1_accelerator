@@ -192,7 +192,7 @@ module encoder_task_sequencer (
     reg writer_active, writer_done_flag, writer_v_layout;
     reg [31:0] writer_base, writer_expected_bytes;
     reg [31:0] writer_completed_tiles;
-    reg [3:0] writer_beat;
+    reg [1:0] writer_beat;
     reg [3:0] writer_credit_count;
     reg [511:0] writer_data_fifo [0:7];
     reg [4:0] writer_rg_fifo [0:7];
@@ -265,8 +265,15 @@ module encoder_task_sequencer (
     wire tag_push = gemm_issue_fire && writer_active && current_last_kb;
     wire tag_pop = gemm_output_valid && writer_active;
     wire writer_push = tag_pop;
-    wire writer_last_beat = writer_v_layout ? writer_beat == 4'd15 : writer_beat == 4'd3;
+    wire writer_last_beat = writer_beat == 2'd3;
     wire writer_pop = seq_wr_valid && seq_wr_ready && writer_last_beat;
+    // Row-major matrices in the current schedule have an even number of
+    // column tiles.  Consume two horizontally adjacent FIFO entries per four
+    // writes; retain the single-tile path as a fallback for odd tile counts.
+    wire writer_pair_mode = !writer_v_layout && !gemm_col_tiles[0];
+    wire [2:0] writer_pair_read_ptr = writer_read_ptr + 3'd1;
+    wire [5:0] writer_last_nt = writer_pair_mode ?
+        writer_nt_fifo[writer_pair_read_ptr] : writer_nt_fifo[writer_read_ptr];
 
     wire [15:0] quant_group_divisor = quant_kblocks * 4;
     wire [15:0] quant_group = quant_group_divisor == 0 ? 16'd0 :
@@ -287,30 +294,47 @@ module encoder_task_sequencer (
 
     reg [31:0] writer_target_addr;
     reg [127:0] writer_row_data;
+    reg [127:0] writer_pair_row_data;
+    reg [127:0] writer_v_column_data;
     reg [31:0] writer_row_index;
+    integer writer_v_row;
     always @* begin
         writer_row_index = writer_rg_fifo[writer_read_ptr] * 4 +
-                           (writer_v_layout ? writer_beat[3:2] : writer_beat[1:0]);
-        writer_row_data = writer_data_fifo[writer_read_ptr][writer_beat[1:0]*128 +: 128];
+                           (writer_v_layout ? 32'd0 : {30'd0, writer_beat});
+        writer_row_data = writer_data_fifo[writer_read_ptr][writer_beat*128 +: 128];
+        writer_pair_row_data = writer_data_fifo[writer_pair_read_ptr][writer_beat*128 +: 128];
+        // Gather the same column from all four rows of the 4x4 tile.  This is
+        // combinational data selection only; no additional tile storage is used.
+        for (writer_v_row = 0; writer_v_row < 4; writer_v_row = writer_v_row + 1)
+            writer_v_column_data[writer_v_row*32 +: 32] =
+                writer_data_fifo[writer_read_ptr][writer_v_row*128 + writer_beat*32 +: 32];
         if (writer_v_layout) begin
-            // V_KB_COL stores one FP32 per (column block, row) address.  The
-            // four columns of a tile are 128 B apart, so emit sixteen 32-bit
-            // writes per tile rather than four contiguous 128-bit writes.
+            // For one V column, four consecutive rows occupy an aligned 16 B
+            // region.  Emit four 16 B writes per tile instead of sixteen 4 B
+            // writes, preserving the other 16 B with byte strobes.
             writer_target_addr = writer_base +
                 ((writer_row_index / 32) * gemm_n +
-                 writer_nt_fifo[writer_read_ptr] * 4 + writer_beat[1:0]) * 128 +
+                 writer_nt_fifo[writer_read_ptr] * 4 + writer_beat) * 128 +
                 (writer_row_index % 32) * 4;
-            seq_wr_data = {224'd0, writer_data_fifo[writer_read_ptr][writer_beat*32 +: 32]} <<
-                          (writer_target_addr[4:2] * 32);
-            seq_wr_strb = 32'h0000000f << (writer_target_addr[4:2] * 4);
+            seq_wr_data = writer_target_addr[4] ? {writer_v_column_data, 128'd0} :
+                                                   {128'd0, writer_v_column_data};
+            seq_wr_strb = writer_target_addr[4] ? 32'hffff0000 : 32'h0000ffff;
         end else begin
             writer_target_addr = writer_base +
                 (writer_row_index * gemm_n + writer_nt_fifo[writer_read_ptr] * 4) * 4;
-            seq_wr_data = writer_target_addr[4] ? {writer_row_data, 128'd0} :
-                                                   {128'd0, writer_row_data};
-            seq_wr_strb = writer_target_addr[4] ? 32'hffff0000 : 32'h0000ffff;
+            if (writer_pair_mode) begin
+                // Two adjacent column tiles form one aligned 32 B row segment.
+                // The first tile supplies the low 16 B and the second the high.
+                seq_wr_data = {writer_pair_row_data, writer_row_data};
+                seq_wr_strb = 32'hffffffff;
+            end else begin
+                seq_wr_data = writer_target_addr[4] ? {writer_row_data, 128'd0} :
+                                                       {128'd0, writer_row_data};
+                seq_wr_strb = writer_target_addr[4] ? 32'hffff0000 : 32'h0000ffff;
+            end
         end
-        seq_wr_valid = writer_active && writer_count != 0;
+        seq_wr_valid = writer_active &&
+                       (writer_pair_mode ? writer_count >= 2 : writer_count != 0);
         seq_wr_addr = {writer_target_addr[31:5], 5'd0};
     end
 
@@ -580,20 +604,30 @@ module encoder_task_sequencer (
             end
             case ({writer_push, writer_pop})
                 2'b10: writer_count <= writer_count + 1'b1;
-                2'b01: writer_count <= writer_count - 1'b1;
+                2'b01: writer_count <= writer_count -
+                    (writer_pair_mode ? 4'd2 : 4'd1);
+                2'b11: begin
+                    if (writer_pair_mode) writer_count <= writer_count - 1'b1;
+                end
                 default: writer_count <= writer_count;
             endcase
             case ({tag_push, writer_pop})
                 2'b10: writer_credit_count <= writer_credit_count + 1'b1;
-                2'b01: writer_credit_count <= writer_credit_count - 1'b1;
+                2'b01: writer_credit_count <= writer_credit_count -
+                    (writer_pair_mode ? 4'd2 : 4'd1);
+                2'b11: begin
+                    if (writer_pair_mode) writer_credit_count <= writer_credit_count - 1'b1;
+                end
                 default: writer_credit_count <= writer_credit_count;
             endcase
             if (seq_wr_valid && seq_wr_ready) begin
                 if (writer_last_beat) begin
                     writer_beat <= 0;
-                    writer_read_ptr <= writer_read_ptr + 1'b1;
-                    writer_completed_tiles <= writer_completed_tiles + 1'b1;
-                    if (writer_nt_fifo[writer_read_ptr] + 1'b1 == gemm_col_tiles) begin
+                    writer_read_ptr <= writer_read_ptr +
+                        (writer_pair_mode ? 3'd2 : 3'd1);
+                    writer_completed_tiles <= writer_completed_tiles +
+                        (writer_pair_mode ? 32'd2 : 32'd1);
+                    if (writer_last_nt + 1'b1 == gemm_col_tiles) begin
                         if (writer_v_layout) begin
                             if (writer_rg_fifo[writer_read_ptr] + 1'b1 == gemm_row_groups)
                                 writer_available_bytes <= ((gemm_m + 31) / 32) * gemm_n * 128;

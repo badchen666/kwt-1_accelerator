@@ -83,9 +83,9 @@ make clean             # 仅清理 Verilator 构建产物
 |---|---:|---:|
 | 直接调度核心 | 202,944 cycles | 1.35296 ms |
 | 直接调度含初始 X／Wq | 210,852 cycles | 1.40568 ms |
-| **E203 doorbell→done，主口径** | **288,072 cycles** | **1.92048 ms** |
-| E203 core | 280,032 cycles | 1.86688 ms |
-| E203 boot→complete，逐层独立启动求和 | 288,456 cycles | 1.92304 ms |
+| **E203 doorbell→done，主口径** | **217,776 cycles** | **1.45184 ms** |
+| E203 core | 209,736 cycles | 1.39824 ms |
+| E203 boot→complete，逐层独立启动求和 | 218,136 cycles | 1.45424 ms |
 
 完成 `sim/` 中的构建后，可从本目录重新运行：
 
@@ -109,11 +109,13 @@ python tools/run_kwt1_12layer_rtl.py --start 0 --stop 12
 
 | 项目 | 直接调度基线 | 真实 E203＋硬件序列器 |
 |---|---:|---:|
-| 单层 Encoder 核心延迟 | 16,912 cycles | 23,336 cycles |
-| 150 MHz 核心耗时 | 112.746667 µs | 155.573333 µs |
-| 含初始 X／Wq 装载 | 17,571 cycles，117.140000 µs | doorbell→done：24,006 cycles，160.040000 µs |
-| CPU 复位释放→完成响应 | 不适用 | 24,038 cycles，160.253333 µs |
+| 单层 Encoder 核心延迟 | 16,912 cycles | 17,478 cycles |
+| 150 MHz 核心耗时 | 112.746667 µs | 116.520000 µs |
+| 含初始 X／Wq 装载 | 17,571 cycles，117.140000 µs | doorbell→done：18,148 cycles，120.986667 µs |
+| CPU 复位释放→完成响应 | 不适用 | 18,178 cycles，121.186667 µs |
 | LN1／LN2 Y、Entry codes／scales | 全项 0 失配 | 全项 0 失配 |
+
+E203 写回已合并优化：V 按每列四行执行 16 B 写，Q／K 普通行布局按水平相邻双 tile 执行 32 B 写；相对仅完成 V 优化的版本，单层核心再减少 1,250 cycles，与直接调度的差距缩小至 566 cycles。
 
 其他已验收特性：
 

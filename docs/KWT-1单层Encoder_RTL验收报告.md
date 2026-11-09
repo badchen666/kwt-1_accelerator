@@ -36,7 +36,7 @@ X
 - 共享 SRAM 峰值读、写带宽均保持 **32 B/cycle**。
 - 当前完整顶层 DC 实测面积为 **2.111763295624 mm²**，较连续化前增加 **0.012431243676 mm²（0.592152%）**；已计价 SRAM 宏面积保持 **0.784385736328 mm²** 不变。
 
-本结果是单层、单样本、行为级逐周期 RTL 验收，不是 12 层端到端回归，也不是物理实现 signoff。
+第 1～10 节是单层、单样本、行为级逐周期 RTL 验收，不是物理实现 signoff；第 11 节另给出同一真实输入的 12 层逐层链接回归结果。
 
 ## 2. FFN1 共享 SRAM 中转与高半段连续化
 
@@ -324,10 +324,10 @@ FFN1_hi 的实测反压统计为：`issue_stall=0`、`issue_group_credit_stall=0
 
 ## 10. 验收边界与后续工作
 
-- 当前仅验证第 0 层、单个真实输入；仍需多样本回归和全网精度复扫。
-- 仍需实现 12 层权重地址、层状态和 Buffer 所有权调度，以及 Patch Projection、位置编码、class token 和分类头。
+- 当前已完成单个真实输入的 12 层逐层链接回归；仍需多样本回归和全网精度复扫。
+- 当前 12 层结果为逐层独立启动求和，仍需实现单门铃连续 12 层调度，以及 Patch Projection、位置编码、class token 和分类头。
 - 16,912／17,571 cycles 是行为级逐周期 RTL 实测结果，不是物理布局布线后的 signoff 延迟。
-- 当前版本已完成 DC，实测 Total cell area 为 **2.111763295624 mm²**，150 MHz pre-layout setup 已收敛；该结果仍不是布局布线后的签核结果。
+- 当前直接调度版本已完成 DC，实测 Total cell area 为 **2.111763295624 mm²**，150 MHz pre-layout setup 已收敛；该结果不包含 E203／序列器，也不是布局布线后的签核结果。
 - 后续若继续优化，应基于实测优先评估下游 response／GELU 阻塞和 579-cycle G_hi 回载，而不是恢复已删除的原始 ACC65 FIFO。
 - 后续仍需布局布线、寄生参数提取和物理时序复核，才能确认最终 PPA 与 signoff 状态。
 
@@ -342,10 +342,20 @@ FFN1_hi 的实测反压统计为：`issue_stall=0`、`issue_group_credit_stall=0
 | LN1 Y Q8.8／Entry codes／scales | 6,336／50／50，失配 **0／0／0** |
 | LN2 Y Q8.8／Entry codes／scales | 6,336／50／50，失配 **0／0／0** |
 | PV 前 P／V Buffer 原始字节 | 失配 **0／0** |
-| doorbell→done | **24,006 cycles，160.040000 µs @150 MHz** |
-| 初始 X／Wq 装载后核心 | **23,336 cycles，155.573333 µs @150 MHz** |
-| CPU 复位释放→完成响应 | **24,038 cycles，160.253333 µs @150 MHz** |
+| doorbell→done | **18,148 cycles，120.986667 µs @150 MHz** |
+| 初始 X／Wq 装载后核心 | **17,478 cycles，116.520000 µs @150 MHz** |
+| CPU 复位释放→完成响应 | **18,178 cycles，121.186667 µs @150 MHz** |
 
-修复项包括：V 的 K-block 列布局 FP32 写回使用每元素 4 B strobe；V 量化描述符显式设置 `QUANT_DST_WEIGHT`，避免 V 错写 AB0 并覆盖 P。E203 核心口径当前比直接调度多 6,424 cycles，其中包含描述符和序列器开销以及正确性优先的 V 布局 16 拍写回，后续仍需单独优化性能。
+V 的 K-block 列布局 FP32 写回已从每元素 4 B／16 拍优化为每列四行 16 B／4 拍，V 所在阶段由 **6,570 降至 1,962 cycles**，单层核心和 doorbell→done 均减少 **4,608 cycles**。随后 Q／K 普通行布局复用 writer FIFO 中两个水平相邻 tile，每四拍完成两个 tile 的 32 B 合并写，奇数列 tile 保留单 tile 路径。Q 阶段由 **1,624 降至 875 cycles**，K 阶段由 **1,674 降至 1,173 cycles**，V 阶段保持 **1,962 cycles**，单层核心再减少 **1,250 cycles**。
+
+| E203 优化版本 | 单层核心 | doorbell→done | 与直接调度核心差距 |
+| --- | ---: | ---: | ---: |
+| 初始版本 | 23,336 cycles | 24,006 cycles | 6,424 cycles |
+| V 16 B 合并写 | 18,728 cycles | 19,398 cycles | 1,816 cycles |
+| **Q／K 32 B＋V 16 B 合并写** | **17,478 cycles** | **18,148 cycles** | **566 cycles** |
+
+普通布局双 tile 写没有增加 writer FIFO 深度、位宽、寄存器阵列、SRAM 宏、描述符或量化器；可能增加第二个 128 bit 行数据选择 MUX、两项并行读取／拼接、双弹出计数和第二项元数据选择逻辑。计数器位宽不变，32 B 拼接主要是布线。包含 E203／序列器的顶层尚未重新运行 DC，因此当前不能给出净面积变化或精确面积数字。
 
 E203 验收结果见 `sim/results/e203_run/summary.json`，控制与描述符设计见 `docs/E203共享SRAM任务序列器设计.md`。新增链路验收后，原 `make regression` 已重新通过：直接调度核心仍为 **16,912 cycles／112.746667 µs**，独立整数 Golden 和冻结周期／流量基线均未退化。
+
+完整 12 层逐层链接回归同步通过，状态为 **KWT1_12LAYER_RTL_PASS**。每层直接调度均为 16,912 cycles，E203 核心均为 17,478 cycles，doorbell→done 均为 18,148 cycles；12 层累计 E203 核心为 **209,736 cycles／1.39824 ms**，doorbell→done 为 **217,776 cycles／1.45184 ms**，boot→complete 为 **218,136 cycles／1.45424 ms**。各层独立整数 Golden 与 E203 数值检查均通过，结果见 `sim/results/kwt1_12layer/summary.json`。
