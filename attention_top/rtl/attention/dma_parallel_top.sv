@@ -672,9 +672,17 @@ module dma_parallel_top (
     wire [3:0] mxe_fp32_row_valid, mxe_fp32_col_valid;
     wire mxe_fp32_last;
     wire softmax_datapath_error;
+    // Gate the complete MXE datapath and its reuse-buffer macros.  The drain
+    // window covers the fixed ACC65/FP32 pipelines after the last issue beat.
+    wire mxe_clk,mxe_clock_enabled;
+    wire mxe_clk_wake = activation_fill_valid || weight_fill_valid || mxe_valid_in ||
+        dbg_mxe_acc65_valid || (|mxe_valid_out);
+    encoder_module_clk_gate #(.HOLD_CYCLES(16)) u_mxe_clk_gate (
+        .clk(clk),.rst_n(rst_n),.test_en(1'b0),.wake(mxe_clk_wake),
+        .gclk(mxe_clk),.clock_enabled(mxe_clock_enabled));
 
     mxfp8_4mxe_top #(.K_MAX(128), .N_MAX(64), .NUM_MXE(2), .MXE_LANES(2)) u_mxe (
-        .clk(clk), .rst_n(rst_n), .valid_in(mxe_valid_in), .last_in(mxe_last_in),
+        .clk(mxe_clk), .rst_n(rst_n), .valid_in(mxe_valid_in), .last_in(mxe_last_in),
         .activation_in(activation_fill_data), .scale_activation_in(activation_fill_scale),
         .activation_reuse_buffer_wr_en(activation_fill_valid),
         .activation_reuse_buffer_wr_bank(activation_fill_bank),
@@ -876,8 +884,13 @@ module dma_parallel_top (
     wire [31:0] ffn1_stream_status;
     assign ffn1_dbg_tag=ffn1_stream_status;
     assign ffn1_dbg_last=1'b0;
+    wire ffn1_clk,ffn1_clock_enabled;
+    wire ffn1_clk_wake = ffn1_start_valid || ffn1_busy || ffn1_done_valid;
+    encoder_module_clk_gate #(.HOLD_CYCLES(16)) u_ffn1_clk_gate (
+        .clk(clk),.rst_n(rst_n),.test_en(1'b0),.wake(ffn1_clk_wake),
+        .gclk(ffn1_clk),.clock_enabled(ffn1_clock_enabled));
     encoder_ffn1_gelu_stream u_ffn1_gelu (
-        .clk(clk),.rst_n(rst_n),.start_valid(ffn1_start_valid),.start_ready(ffn1_start_ready),
+        .clk(ffn1_clk),.rst_n(rst_n),.start_valid(ffn1_start_valid),.start_ready(ffn1_start_ready),
         .cfg_bias_base(ffn1_bias_base),.cfg_spill_base(ffn1_spill_base),
         .cfg_g_sram_mode(ffn1_g_sram_mode),.cfg_g_sram_base(ffn1_g_sram_base),
         .cfg_row_group_base(ffn1_row_group_base),

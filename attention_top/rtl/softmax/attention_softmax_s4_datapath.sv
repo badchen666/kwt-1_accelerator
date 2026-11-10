@@ -162,13 +162,6 @@ module attention_softmax_s4_datapath (
     );
     wire [31:0] group_max_values;
     wire group_max_valid,tile_max_protocol_error;
-    softmax_s_tile_max4 u_tile_max (
-        .clk(clk),.rst_n(rst_n),.group_cmd_valid(group_cmd_valid),.group_cmd_ready(group_cmd_ready),
-        .group_cmd_row_group(group_cmd_row_group),.tile_valid(fx_result_valid),.tile_data(fx_result_data),
-        .tile_row_group(result_row_group),.tile_col_tile(result_col_tile),
-        .tile_row_valid(result_row_valid),.tile_col_valid(result_col_valid),
-        .read_row_group(s_out_row_group),.read_max_values(group_max_values),
-        .read_max_valid(group_max_valid),.protocol_error(tile_max_protocol_error));
     wire s2_s_ready;
 `ifdef ENCODER_GELU_RTL
     wire s2_s_valid = s_out_valid && group_max_valid && !ffn1_acc_mode;
@@ -185,8 +178,23 @@ module attention_softmax_s4_datapath (
     wire s2_busy,exp_error_sticky,normalize_error_sticky,reciprocal_error_sticky;
     wire exp_fifo_overflow,exp_fifo_underflow,exp_fifo_protocol_error,block_protocol_error;
     wire [4:0] s2_debug_events;
+    // Only the Softmax arithmetic is gated.  The MXE output selector and the
+    // shared S Vector Buffer remain on the root clock for Q/K/V, LN and GELU.
+    wire softmax_compute_clk,softmax_compute_clock_enabled;
+    wire softmax_compute_clk_wake = group_cmd_valid || fx_result_valid || s2_s_valid ||
+        s2_busy || block_valid || fill_valid;
+    encoder_module_clk_gate #(.HOLD_CYCLES(16)) u_softmax_compute_clk_gate (
+        .clk(clk),.rst_n(rst_n),.test_en(1'b0),.wake(softmax_compute_clk_wake),
+        .gclk(softmax_compute_clk),.clock_enabled(softmax_compute_clock_enabled));
+    softmax_s_tile_max4 u_tile_max (
+        .clk(softmax_compute_clk),.rst_n(rst_n),.group_cmd_valid(group_cmd_valid),.group_cmd_ready(group_cmd_ready),
+        .group_cmd_row_group(group_cmd_row_group),.tile_valid(fx_result_valid),.tile_data(fx_result_data),
+        .tile_row_group(result_row_group),.tile_col_tile(result_col_tile),
+        .tile_row_valid(result_row_valid),.tile_col_valid(result_col_valid),
+        .read_row_group(s_out_row_group),.read_max_values(group_max_values),
+        .read_max_valid(group_max_valid),.protocol_error(tile_max_protocol_error));
     attention_softmax_s2_core u_s2 (
-        .clk(clk),.rst_n(rst_n),.normalize_allow(1'b1),.s_valid(s2_s_valid),
+        .clk(softmax_compute_clk),.rst_n(rst_n),.normalize_allow(1'b1),.s_valid(s2_s_valid),
         .s_ready(s2_s_ready),.s_data(s_out_data),.s_valid_mask(s_out_valid_mask),
         .s_row_group(s_out_row_group),.s_pair_index(s_out_pair_index[5:0]),
         .s_last(s_out_last),.s_row_max(group_max_values),.block_valid(block_valid),
@@ -201,7 +209,7 @@ module attention_softmax_s4_datapath (
         .debug_stall_events(s2_debug_events));
     wire entry_protocol_error;
     softmax_mxfp8_entry_packer u_entry_packer (
-        .clk(clk),.rst_n(rst_n),.block_valid(block_valid),.block_ready(block_ready),
+        .clk(softmax_compute_clk),.rst_n(rst_n),.block_valid(block_valid),.block_ready(block_ready),
         .block_probabilities(block_packer_probabilities),.block_maxima(block_maxima),
         .block_row_group(block_row_group),.block_index(block_index),.block_row_valid(block_row_valid),
         .block_last(block_last),.dst_bank(dst_bank),.fill_valid(fill_valid),.fill_ready(fill_ready),

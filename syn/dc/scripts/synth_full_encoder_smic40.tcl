@@ -123,6 +123,18 @@ if {[sizeof_collection $tp_write_pins] != 8} {
     exit 7
 }
 create_generated_clock -name softmax_sram_write -source [get_ports clk] -divide_by 1 -invert $tp_write_pins
+# Explicit module-level gated clocks.  Their enables are latched only while
+# the source clock is low; all five domains retain the 6.667 ns source period.
+create_generated_clock -name mxe_gated_clk -source [get_ports clk] -divide_by 1 \
+    [get_pins u_mxe_clk_gate/gclk]
+create_generated_clock -name softmax_compute_gated_clk -source [get_ports clk] -divide_by 1 \
+    [get_pins u_softmax/u_softmax_compute_clk_gate/gclk]
+create_generated_clock -name ln_core_gated_clk -source [get_ports clk] -divide_by 1 \
+    [get_pins u_n6_ln/u_ln_core_clk_gate/gclk]
+create_generated_clock -name shared_quant_gated_clk -source [get_ports clk] -divide_by 1 \
+    [get_pins u_n6_ln/u_shared_quant_clk_gate/gclk]
+create_generated_clock -name ffn1_gelu_gated_clk -source [get_ports clk] -divide_by 1 \
+    [get_pins u_ffn1_clk_gate/gclk]
 set active_inputs [remove_from_collection [all_inputs] [get_ports {clk rst_n}]]
 set_input_delay 0.100 -clock clk $active_inputs
 set_drive 0.050 $active_inputs

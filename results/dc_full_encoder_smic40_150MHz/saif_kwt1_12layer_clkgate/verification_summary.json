@@ -1,0 +1,276 @@
+{
+  "status": "KWT1_12LAYER_CLKGATE_POWER_AUDIT_PASS",
+  "top": "dma_parallel_top",
+  "primary_metric": "DC report_power groups memory+register+combinational+sequential+io_pad+black_box; clock_network excluded for both pre-CTS netlists",
+  "checks": {
+    "twelve_summaries_and_ln2_outputs_bit_exact": true,
+    "all_functional_and_e203_cycles_unchanged": true,
+    "saif_hashes_and_duration_valid": true,
+    "five_real_gate_activity_intervals_valid": true,
+    "five_generated_clocks_constrained": true,
+    "memory_counts_132_ramsp_8_ramtp": true,
+    "setup_and_hold_zero_violations_in_qor": true,
+    "power_and_energy_independently_recalculated": true,
+    "raw_clock_network_result_rejected": true
+  },
+  "activity": {
+    "duration_ps": 4857642864,
+    "recorded_clock_cycles": 728616,
+    "sum_full_done_cycles": 728532,
+    "reset_cycles": 84,
+    "merged_saif_sha256": "ca78bd9b6ba8ce59a23d6483ede368cc331a7121be6b7ccd1ba9f4973319a8b2",
+    "dc_saif_sha256": "c396919f0f36e6c7845cadb980fd415683cece887fbed5751ec9a2fe5f48c457",
+    "new_direct_annotation": {
+      "nets": {
+        "user_annotated": 67490,
+        "total": 296621,
+        "percentage": "22.75"
+      },
+      "ports": {
+        "user_annotated": 5869,
+        "total": 5869,
+        "percentage": "100.00"
+      },
+      "pins": {
+        "user_annotated": 301981,
+        "total": 1067578,
+        "percentage": "28.29"
+      }
+    },
+    "old_direct_annotation": {
+      "nets": {
+        "user_annotated": 67438,
+        "total": 295952,
+        "percentage": "22.79"
+      },
+      "ports": {
+        "user_annotated": 5869,
+        "total": 5869,
+        "percentage": "100.00"
+      },
+      "pins": {
+        "user_annotated": 301699,
+        "total": 1065269,
+        "percentage": "28.32"
+      }
+    },
+    "remaining_activity": "DC propagated/default; not direct full-node measurement",
+    "gates": [
+      {
+        "instance": "u_mxe_clk_gate",
+        "domain": "MXE + AB/WB",
+        "enabled_time_ps": 4461983088,
+        "disabled_time_ps": 395659776,
+        "enabled_percent": 91.85490191277265,
+        "disabled_percent": 8.145098087227353,
+        "gclk_toggle_count": 1338528,
+        "root_clock_toggle_count_expected": 1457220,
+        "gclk_high_time_ps": 2231326176,
+        "enable_gclk_duty_consistent": true
+      },
+      {
+        "instance": "u_softmax_compute_clk_gate",
+        "domain": "Softmax tile-max/S2/entry-packer",
+        "enabled_time_ps": 432421620,
+        "disabled_time_ps": 4425221244,
+        "enabled_percent": 8.901881676083628,
+        "disabled_percent": 91.09811832391637,
+        "gclk_toggle_count": 129720,
+        "root_clock_toggle_count_expected": 1457220,
+        "gclk_high_time_ps": 216243240,
+        "enable_gclk_duty_consistent": true
+      },
+      {
+        "instance": "u_ln_core_clk_gate",
+        "domain": "LN arithmetic core",
+        "enabled_time_ps": 1477593876,
+        "disabled_time_ps": 3380048988,
+        "enabled_percent": 30.41791908891555,
+        "disabled_percent": 69.58208091108445,
+        "gclk_toggle_count": 443256,
+        "root_clock_toggle_count_expected": 1457220,
+        "gclk_high_time_ps": 738907752,
+        "enable_gclk_duty_consistent": true
+      },
+      {
+        "instance": "u_shared_quant_clk_gate",
+        "domain": "LN/GELU shared block-buffer/entry-packer",
+        "enabled_time_ps": 1565318256,
+        "disabled_time_ps": 3292324608,
+        "enabled_percent": 32.223823360926275,
+        "disabled_percent": 67.77617663907373,
+        "gclk_toggle_count": 469572,
+        "root_clock_toggle_count_expected": 1457220,
+        "gclk_high_time_ps": 782756520,
+        "enable_gclk_duty_consistent": true
+      },
+      {
+        "instance": "u_ffn1_clk_gate",
+        "domain": "FFN1 + GELU stream",
+        "enabled_time_ps": 1081174056,
+        "disabled_time_ps": 3776468808,
+        "enabled_percent": 22.257174647658495,
+        "disabled_percent": 77.7428253523415,
+        "gclk_toggle_count": 324336,
+        "root_clock_toggle_count_expected": 1457220,
+        "gclk_high_time_ps": 540668112,
+        "enable_gclk_duty_consistent": true
+      }
+    ]
+  },
+  "power": {
+    "old_non_clock": {
+      "internal_mw": "76.7139",
+      "switching_mw": "4.0091",
+      "leakage_uw": "94.4097",
+      "dynamic_mw": "80.7230",
+      "total_mw": "80.8167"
+    },
+    "new_non_clock": {
+      "internal_mw": "55.5731",
+      "switching_mw": "4.0146",
+      "leakage_uw": "94.3936",
+      "dynamic_mw": "59.5877",
+      "total_mw": "59.6810"
+    },
+    "saving_mw": "21.1357",
+    "saving_percent": "26.15263924411662441054880984",
+    "old_report": "results/dc_full_encoder_smic40_150MHz/saif_kwt1_12layer_ideal_clock/reports/power_non_clock_saif.rpt",
+    "new_report": "results/dc_full_encoder_smic40_150MHz/saif_kwt1_12layer_clkgate_ideal_clock/reports/power_non_clock_saif.rpt",
+    "raw_new_total_including_unreliable_clock_network_mw": "487.136",
+    "raw_result_status": "REJECTED: pre-CTS high-fanout clock nets and negative clock internal power are not a valid total-power comparison"
+  },
+  "area": {
+    "old_um2": "1039156.685091",
+    "new_um2": "1038089.280126",
+    "delta_um2": "-1067.404965",
+    "delta_percent": "-0.1027183850437844481181542081",
+    "ramsp128x16": 132,
+    "ramtp128x16": 8
+  },
+  "timing": {
+    "clock_mhz": 150,
+    "setup_violating_paths": 0,
+    "hold_violating_paths": 0,
+    "signoff": false
+  },
+  "energy": {
+    "core_microseconds": "374.253333",
+    "e203_microseconds": "386.7",
+    "old_core_uj": "30.2459193370611",
+    "new_core_uj": "22.335813166773",
+    "old_e203_uj": "31.25181789",
+    "new_e203_uj": "23.0786427",
+    "scope": "priced non-clock-distribution groups only"
+  },
+  "layers": [
+    {
+      "layer": 0,
+      "summary_exact_match": true,
+      "outputs_bit_exact": {
+        "ln2_y_q88.hex": "aa68c31386f324e1efdea4e50626b8a1229faca76eeca0e6eaff455ada666b67",
+        "ln2_entry_data.hex": "2ffbec6418c8294e75a90599f65467b406797adc7cff2b2a3b1073fd748443f3",
+        "ln2_entry_scale.hex": "4a6a30461ccc7e4faebd006c7f33b6325eeb4b70a220941a6167294c501d8fba"
+      }
+    },
+    {
+      "layer": 1,
+      "summary_exact_match": true,
+      "outputs_bit_exact": {
+        "ln2_y_q88.hex": "83b366f256a8ce5ca5361044272da7f4be9a74b71e316ccf86833745baeff582",
+        "ln2_entry_data.hex": "577f3bc8944b9e0d73014be084766e0f6e18114e5eb73f9d7f9328d36d17a040",
+        "ln2_entry_scale.hex": "a8936da841b02ae4afd36604d39560d65b283a9ec01ce23b20c98b72d9d25ff8"
+      }
+    },
+    {
+      "layer": 2,
+      "summary_exact_match": true,
+      "outputs_bit_exact": {
+        "ln2_y_q88.hex": "4fa7c1f76ce0c2a861043747592efd113e8e1d27a4751024b06994595ea1ba95",
+        "ln2_entry_data.hex": "84d7d7e6bfb48d15304c54ed08d2eb21b68503612b07cc896623819b0a100236",
+        "ln2_entry_scale.hex": "1fb0d8cad75712051bdc737d76d5fda1a589ea83d7878925b5d3cf3a6d053c77"
+      }
+    },
+    {
+      "layer": 3,
+      "summary_exact_match": true,
+      "outputs_bit_exact": {
+        "ln2_y_q88.hex": "ad4cdb2e826bf6851ac5d34ba4d0485d0b05578c21110c01eaf485e524958c65",
+        "ln2_entry_data.hex": "ce64ac22fdf93f8e5f4bc12692c43e5ed7a40dd1d62091c015b386392def4245",
+        "ln2_entry_scale.hex": "1da7452bc8bddaac3f3c60080b43d7eae61ddd1da11a75e61e8eef20d4cdbf94"
+      }
+    },
+    {
+      "layer": 4,
+      "summary_exact_match": true,
+      "outputs_bit_exact": {
+        "ln2_y_q88.hex": "d357bf6cdba2521cf6e6890f8066c8c0b92e5800457835644b5655d83ad26b1f",
+        "ln2_entry_data.hex": "ddd46dbdc2fedc19c19e57c14cd708284ffde66f2ea26c09a65204a3f4dc4730",
+        "ln2_entry_scale.hex": "876336ee882ede09904fecbd1237252125b18c9f62915f67329e802d533c251a"
+      }
+    },
+    {
+      "layer": 5,
+      "summary_exact_match": true,
+      "outputs_bit_exact": {
+        "ln2_y_q88.hex": "e7b3081a9d56d9b69609f3670b85e55fa8c8e182d8c6d4ee155bcf2bfc82b697",
+        "ln2_entry_data.hex": "cff6123519d1be5958b2829ce540d7e09dbb08c97397eecb9592fde4827baa5a",
+        "ln2_entry_scale.hex": "407dc8aa0f75ab3a7187b4c3353480ef630d6b473e9bc9ae795e0dec02cec725"
+      }
+    },
+    {
+      "layer": 6,
+      "summary_exact_match": true,
+      "outputs_bit_exact": {
+        "ln2_y_q88.hex": "3ce8ca15213fe048ca662a5837d0fa95890db0846a04def432f3cd77a9bbe68b",
+        "ln2_entry_data.hex": "eafe0f4ec5303dae51cfb743efa4ad7f38360e399626668e54c59dec5af19cf3",
+        "ln2_entry_scale.hex": "e985d8f8937d5037ff708970161f2bd2a8d7c39dda39b82d86ee9e28b1bda105"
+      }
+    },
+    {
+      "layer": 7,
+      "summary_exact_match": true,
+      "outputs_bit_exact": {
+        "ln2_y_q88.hex": "bcc7da1bad3dbff85bc18fc20d43e589bdb6ca3a5c87fda789203e83a6a89dc8",
+        "ln2_entry_data.hex": "db2572186b670ef45d873a8f62ea6f45aba710b8fe1fa9552b950583d843c1b7",
+        "ln2_entry_scale.hex": "8190ab0878f40711dbe3da834dac70e7f359fc32b5498bcea1a136e5ef90412a"
+      }
+    },
+    {
+      "layer": 8,
+      "summary_exact_match": true,
+      "outputs_bit_exact": {
+        "ln2_y_q88.hex": "0d260175aa226fccc8f40159cb6527661d22891fce3ec54831d02d961d5b9fd6",
+        "ln2_entry_data.hex": "f9a7f0afc211f747ef0cb0d9051b07745708e4c4b0bcaf2ea7f0d1f5d112f785",
+        "ln2_entry_scale.hex": "7f9257bbf3740f8fdd69f90ea693d852d6f3341ccdc4d9e0d97b48bf2781315c"
+      }
+    },
+    {
+      "layer": 9,
+      "summary_exact_match": true,
+      "outputs_bit_exact": {
+        "ln2_y_q88.hex": "5ba2d11d20f49f5978b8b1fc6db6978c5d2a083a2d0f2a5215508bd7a391fb72",
+        "ln2_entry_data.hex": "9159f0e038ae0521933d7dd14d0c8e0ff488207a2bdc4e30da204cb08e03d704",
+        "ln2_entry_scale.hex": "9f424eee43bb18f2fb6a537ae5dcf77148f68bba7a163d4d4fb9855b1db8e8dc"
+      }
+    },
+    {
+      "layer": 10,
+      "summary_exact_match": true,
+      "outputs_bit_exact": {
+        "ln2_y_q88.hex": "66fac8a1117c446ff65f56666ed63fecd4347e85115417c04e2c40061d3ec265",
+        "ln2_entry_data.hex": "25d2467ffd47fc7c4ff1eebaa7f96cf54ef8a1eb5d8c9b3423598a853f7d4a0e",
+        "ln2_entry_scale.hex": "5b6614f53296dc71c7a2d1efa9a89dfd5de4ce7b151ac06abfd8fa8272ab9c05"
+      }
+    },
+    {
+      "layer": 11,
+      "summary_exact_match": true,
+      "outputs_bit_exact": {
+        "ln2_y_q88.hex": "9dd214f89efa3d4bae7de8d932333c21ee3b2ed0da0bc5547033d7ac33f1e6e6",
+        "ln2_entry_data.hex": "92fbef0a4b6d6207e6d90e92525736081ad32bcb9d50ac20f9362f6cf1c92ee3",
+        "ln2_entry_scale.hex": "4a4abf36879874333c90fbe872fdfcec1f3ea10c80f893f3fbcbec9af0d821ff"
+      }
+    }
+  ]
+}

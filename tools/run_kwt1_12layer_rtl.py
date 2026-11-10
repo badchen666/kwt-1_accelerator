@@ -24,7 +24,7 @@ WORKSPACE = ROOT.parent
 ARCHIVE = WORKSPACE / "mxfp8_verification_archive"
 SIM = ROOT / "sim"
 INPUT_DIR = SIM / "data" / "kwt1_12layer"
-RESULT_ROOT = SIM / "results" / "kwt1_12layer"
+RESULT_ROOT = Path(os.environ.get("KWT1_RESULT_ROOT", str(SIM / "results" / "kwt1_12layer")))
 sys.path.insert(0, str(ARCHIVE))
 from kwt_golden import load_kwt1  # noqa: E402
 

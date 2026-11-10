@@ -362,9 +362,9 @@ def collect_buffer_annotations(rows, data, core_start):
                 add_annotation(annotations, f"ab{bank}", activity, label, "write")
         elif kind == "quant":
             label = name.removesuffix("_quant_to_bank")
-            # Q/A/G target AB, while only K/V may be packed directly into WB.
-            # Do not claim concurrent weight-DMA traffic as G/Q/A quantization.
-            prefixes = ("ab", "wb") if label in ("K", "V") else ("ab",)
+            # Q/A/G target AB; K/V target WB.  Concurrent Softmax writes are
+            # annotated separately below and must not be mislabelled as V.
+            prefixes = ("wb",) if label in ("K", "V") else ("ab",)
             for prefix in prefixes:
                 for bank in (0, 1):
                     activity = operand_activity(rows, core_start, start, end, prefix, "write", bank)
@@ -376,12 +376,16 @@ def collect_buffer_annotations(rows, data, core_start):
                 add_annotation(annotations, f"ab{bank}", activity, label, "write")
 
     softmax = [event for event in data["intervals"] if event["kind"] == "softmax_rtl"]
-    if softmax:
-        start = min(event["start"] for event in softmax)
-        end = max(event["end"] for event in softmax)
+    for label, groups in (("P_lo", range(32)), ("P_hi", range(32, 50))):
+        selected = [event for event in softmax
+                    if int(event["name"].rsplit("rg", 1)[1]) in groups]
+        if not selected:
+            continue
+        start = min(event["start"] for event in selected)
+        end = max(event["end"] for event in selected)
         for bank in (0, 1):
             activity = operand_activity(rows, core_start, start, end, "ab", "write", bank)
-            add_annotation(annotations, f"ab{bank}", activity, "P（Softmax）", "write")
+            add_annotation(annotations, f"ab{bank}", activity, label, "write")
 
     for window in data["ln_windows"]:
         if "LN1" not in window["name"]:
@@ -418,8 +422,8 @@ def draw_buffer_annotations(ax, annotations, total):
                 start, end = cluster["start"], cluster["end"]
                 width = end - start
                 y = Y[lane] + offset
-                # Match the upper module lanes: solid colour, white edge and direct
-                # white text.  Only discontinuous traffic gets internal white stripes.
+                # Wide bars carry white labels.  Labels on narrow bars can extend
+                # onto the white canvas, so use a dark colour to preserve contrast.
                 ax.barh(y, width, left=start, height=0.28, color=color, alpha=0.94,
                         edgecolor="white", linewidth=0.55, zorder=4)
                 if len(cluster["runs"]) > 1:
@@ -434,8 +438,9 @@ def draw_buffer_annotations(ax, annotations, total):
                 if width >= 300:
                     label = ("读 " if operation == "read" else "写 ") + label
                 fontsize = 9 if width >= 500 else (8 if width >= 220 else 6)
+                text_color = "white" if width >= 500 else "#111827"
                 ax.text(start + width / 2, y, label, ha="center", va="center",
-                        fontsize=fontsize, weight="bold", color="white", zorder=8, clip_on=True)
+                        fontsize=fontsize, weight="bold", color=text_color, zorder=8, clip_on=True)
 
 
 def draw_sram_read_annotations(ax, items, track_count):
@@ -454,7 +459,8 @@ def draw_sram_read_annotations(ax, items, track_count):
                         color="white", alpha=0.38, edgecolor="none", zorder=5)
         label = ("读 " if width >= 1000 else "") + item["label"]
         fontsize = 8 if width >= 1200 else (7 if width >= 600 else 6)
-        ax.text(start + width / 2, y, label, ha="center", va="center", color="white",
+        text_color = "white" if width >= 600 else "#111827"
+        ax.text(start + width / 2, y, label, ha="center", va="center", color=text_color,
                 fontsize=fontsize, weight="bold", zorder=8, clip_on=True)
 
     # Descriptor fetches are control traffic, not matrix data.  Keep their exact

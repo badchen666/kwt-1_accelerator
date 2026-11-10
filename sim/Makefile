@@ -45,6 +45,17 @@ $(SIM): $(RTL_SOURCES) $(RTL_INCLUDES) $(RTL_FILELIST) \
 		-I$(PROJECT_ROOT)/attention_top/rtl/softmax -I$(PROJECT_ROOT)/rtl/gelu \
 		-F $(RTL_FILELIST) src/encoder_full_2x2_main.cpp
 
+build/verilator_saif/Vdma_parallel_top: $(RTL_SOURCES) $(RTL_INCLUDES) $(RTL_FILELIST) \
+	src/encoder_full_2x2_main.cpp src/encoder_n6_main.cpp \
+	$(PROJECT_ROOT)/attention_top/sim/src/attention_main_2x2.cpp \
+	$(PROJECT_ROOT)/attention_top/sim/src/attention_reference.hpp Makefile
+	mkdir -p build/verilator_saif
+	$(VERILATOR) --cc --exe --build -j $(JOBS) --trace-saif \
+		--top-module $(TOP) --Mdir build/verilator_saif \
+		-CFLAGS "-std=c++14 -O2 $(CPP_DEFINES)" -Wno-fatal $(RTL_DEFINES) \
+		-I$(PROJECT_ROOT)/attention_top/rtl/softmax -I$(PROJECT_ROOT)/rtl/gelu \
+		-F $(RTL_FILELIST) src/encoder_full_2x2_main.cpp
+
 run: $(SIM)
 	mkdir -p $(RESULT_DIR)
 	FULL_OUT_DIR=$(RESULT_DIR) $(SIM) $(INPUT) $(RESULT)

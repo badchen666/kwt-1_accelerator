@@ -65,6 +65,7 @@
 ../rtl/residual/encoder_e1_dma_r1_top.sv
 ../rtl/residual/encoder_e1_dma_r2_top.sv
 ../rtl/common/acc65_to_q88.sv
+../rtl/common/encoder_module_clk_gate.sv
 ../rtl/layernorm/ln_q88_rsqrt_lut_rom.sv
 ../rtl/layernorm/ln_q88_rsqrt_lut.sv
 ../rtl/layernorm/ln_q88_online_stats.sv

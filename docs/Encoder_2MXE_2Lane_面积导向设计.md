@@ -233,3 +233,44 @@ DC 批次 `run_20261109_212431` 已通过，顶层为 `dma_parallel_top`，条�
 - 四个 AB／WB Bank 的同 Bank 读写冲突均为 **0**；共享 SRAM 读、写峰值均为 **32 B／cycle**。
 
 绘图脚本：`tools/plot_full_encoder_swimlane.py`。高清 PNG 与 SVG 位于 `docs/images/encoder_full_swimlane_2x2.*`，流量核查汇总位于 `sim/results/encoder_full/traffic_summary_with_init.json`。
+
+### 9.5 十二层真实 SAIF 功耗
+
+在 `run_20261109_212431` 的同一 mapped DDC 上，读入十二层真实 KWT-1 RTL 仿真累计 SAIF 后，`dma_parallel_top` 的活动率功耗主结果更新为 **171.730 mW@150 MHz**。原 **155.564 mW** 无向量结果继续保留为历史基线；新结果增加 **16.166 mW／10.39%**。
+
+| 功耗分项 | 无向量基线 | 十二层 SAIF＋DC 传播 |
+| --- | ---: | ---: |
+| Switching | 92.102 mW | 94.894 mW |
+| Internal | 63.367 mW | 76.741 mW |
+| Leakage | 94.807 µW | 94.741 µW |
+| **Total** | **155.564 mW** | **171.730 mW** |
+
+高精度分项为动态功耗 **171.6353 mW**、泄漏功耗 **94.7405 µW**。SAIF 直接用户注解覆盖率为 **Nets 22.79%（67,438／295,952）**、**Ports 100%（5,869／5,869）**、**Pins 28.32%（301,699／1,065,269）**；其余节点主要由 DC 传播活动率处理，且报告仍有未注解时序单元输出警告。因此该结果是“真实十二层 SAIF 注解＋DC 传播”的功耗分析，不是全节点直接实测或 signoff 功耗。
+
+功耗条件保持 SMIC40 HVT、TT／1.10 V／25 ℃、6.667 ns、150 MHz、pre-layout。结果不包含 E203／任务序列器和零功耗黑盒的 512 KiB 共享 SRAM；132 个 `RAMSP128X16` 与 8 个 `RAMTP128X16` 继续计入，与面积章节边界一致。
+
+十二层活动率合并窗口为 728,616 个时钟 tick，十二层 `full_done_cycle` 求和为 728,532，84 tick 差额来自复位；该窗口用于功耗活动率，不替代第 9.1 节的 E203 性能计时。十二层输入哈希、逐层摘要、SAIF 哈希及每层三项 LN2 输出逐位一致性均已独立复核，审计状态为 `KWT1_12LAYER_SAIF_POWER_AUDIT_PASS`。
+
+完整报告：`results/dc_full_encoder_smic40_150MHz/saif_kwt1_12layer/KWT1十二层SAIF功耗报告.md`；机器可读审计：`results/dc_full_encoder_smic40_150MHz/saif_kwt1_12layer/verification_summary.json`。原无向量报告 `results/dc_full_encoder_smic40_150MHz/run_20261109_212431/reports/power_hier.rpt` 未覆盖或删除。
+
+### 9.6 五域模块级时钟门控（2026-11-10）
+
+对 MXE、Softmax、LN 算术核心、LN／GELU 共享量化域和 FFN1＋GELU 实施五组低电平透明锁存式无毛刺门控，并保留 16 拍流水线排空窗口。十二层 direct＋E203 回归、逐层摘要和三项 LN2 输出逐位比较全部通过，所有功能周期不变。
+
+| 项目 | 未门控 | 五域门控 | 变化 |
+| --- | ---: | ---: | ---: |
+| **非时钟分布功耗** | **80.8167 mW** | **59.6810 mW** | **−21.1357 mW／−26.152639%** |
+| Internal | 76.7139 mW | 55.5731 mW | −21.1408 mW |
+| Switching | 4.0091 mW | 4.0146 mW | +0.0055 mW |
+| Leakage | 94.4097 µW | 94.3936 µW | −0.0161 µW |
+| Total cell area | 1.039156685091 mm² | 1.038089280126 mm² | −0.102718% |
+| 单层核心能耗（非时钟分布） | 30.245919 µJ | 22.335813 µJ | −7.910106 µJ |
+| 单层核心周期 | 56,138 cycles | 56,138 cycles | 0 |
+
+非时钟分布功耗统一采用 DC `memory＋register＋combinational＋sequential＋io_pad＋black_box` 组 Total。门控版直接读取层次顶层会得到 487.136 mW，但其时钟网络组为 427.4492 mW 且含负内部功耗项；这是 pre-CTS 多个高扇出生成时钟网分别计价造成的失真，故原始异常值仅保留作证据，不用于收益结论。第 9.5 节 171.730 mW 包含原口径时钟网络，不能与本节 59.6810 mW 直接相减。完整时钟树收益需 CTS 后评估。
+
+真实 SAIF 中 MXE、Softmax、LN、共享量化、FFN1＋GELU 域分别关断 8.145098%、91.098118%、69.582081%、67.776177%、77.742825% 的时间。门控版 SAIF 直接注解率为 Nets 22.75%、Ports 100%、Pins 28.29%，其余由 DC 传播／默认活动率处理，仍有 `PWR-415`，不是全节点实测。
+
+门控后五个生成时钟均受 6.667 ns 约束，QoR setup／hold 违例路径均为 0；132 个 `RAMSP128X16` 与 8 个 `RAMTP128X16` 数量不变。工艺、黑盒和 E203 边界与第 9.5 节一致，仍有 6 条 max-transition 报告项，不视为 signoff。
+
+完整报告：`results/dc_full_encoder_smic40_150MHz/saif_kwt1_12layer_clkgate/KWT1十二层模块级门控功耗报告.md`；审计状态为 `KWT1_12LAYER_CLKGATE_POWER_AUDIT_PASS`，机器可读结果位于同目录 `verification_summary.json`。

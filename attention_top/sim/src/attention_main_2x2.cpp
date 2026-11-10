@@ -1,5 +1,8 @@
 #include "Vdma_parallel_top.h"
 #include "verilated.h"
+#if VM_TRACE && VM_TRACE_SAIF
+#include "verilated_saif_c.h"
+#endif
 #include "attention_reference.hpp"
 
 #include <deque>
@@ -125,8 +128,23 @@ public:
     };
     std::vector<E203InitRecord> e203_init_records;
 #endif
+#if VM_TRACE && VM_TRACE_SAIF
+    VerilatedSaifC* saif_ = nullptr;
+    void dumpSaif() { saif_->dump(Verilated::time()); }
+#else
+    void dumpSaif() {}
+#endif
 
     Hardware() : dut(new Vdma_parallel_top) {
+#if VM_TRACE && VM_TRACE_SAIF
+        const char* saif_path = std::getenv("ENCODER_SAIF_FILE");
+        if (!saif_path) throw std::runtime_error("SAIF build requires ENCODER_SAIF_FILE");
+        saif_ = new VerilatedSaifC;
+        Verilated::traceEverOn(true);
+        dut->trace(saif_, 99);
+        saif_->open(saif_path);
+        if (!saif_->isOpen()) throw std::runtime_error("cannot open SAIF output");
+#endif
         clearInputs();
         dut->clk = 0;
         dut->rst_n = 0;
@@ -134,7 +152,14 @@ public:
         dut->rst_n = 1;
         for (int i = 0; i < 2; ++i) tick(false);
     }
-    ~Hardware() { dut->final(); delete dut; }
+    ~Hardware() {
+        dut->final();
+#if VM_TRACE && VM_TRACE_SAIF
+        saif_->close();
+        delete saif_;
+#endif
+        delete dut;
+    }
 
     bool offlineScaleAddress(uint32_t addr) const {
         bool in_range = (addr >= X_BASE && addr < Q_FP32);
@@ -153,6 +178,9 @@ public:
     void tick(bool count = true) {
         dut->clk = 0;
         dut->eval();
+        dumpSaif();
+        // 3333 + 3334 ps = one exact 6.667 ns, 150 MHz clock period.
+        Verilated::timeInc(3333);
 #ifdef ENCODER_FULL
         TrafficSample traffic_sample;
         traffic_sample.cycle = cycles;
@@ -240,6 +268,8 @@ public:
         }
         dut->clk = 1;
         dut->eval();
+        dumpSaif();
+        Verilated::timeInc(3334);
         quant_done_seen = dut->quant_done_valid;
         quant_done_id = dut->quant_done_block_id;
         pack_done_seen = dut->pack_done_valid;

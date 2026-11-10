@@ -34,8 +34,24 @@ module ln_q88_n5_shared_top (
 `else
     wire quant_ffn_mode=1'b0;wire quant_rst_n=rst_n;
 `endif
+    // LN arithmetic and the shared LN/GELU quantizer have independent idle
+    // boundaries.  The externally owned S Vector Buffer is not in this module.
+    wire ln_core_clk,ln_core_clock_enabled,shared_quant_clk,shared_quant_clock_enabled;
+    wire ln_core_clk_wake = group_valid || x_valid || core_busy || core_y_valid || ln_rd_data_valid;
+    encoder_module_clk_gate #(.HOLD_CYCLES(16)) u_ln_core_clk_gate (
+        .clk(clk),.rst_n(rst_n),.test_en(1'b0),.wake(ln_core_clk_wake),
+        .gclk(ln_core_clk),.clock_enabled(ln_core_clock_enabled));
+    wire shared_quant_clk_wake = quant_in_valid || block_buffer_busy || packer_busy ||
+        block_valid || shared_fill_valid
+`ifdef ENCODER_GELU_RTL
+        || ffn_quant_valid || ffn_session_reset
+`endif
+        ;
+    encoder_module_clk_gate #(.HOLD_CYCLES(16)) u_shared_quant_clk_gate (
+        .clk(clk),.rst_n(quant_rst_n),.test_en(1'b0),.wake(shared_quant_clk_wake),
+        .gclk(shared_quant_clk),.clock_enabled(shared_quant_clock_enabled));
     ln_q88_n4_external_top core(
-        .clk(clk),.rst_n(rst_n),.ln_mode(ln_mode),.dual_slot_mode(dual_slot_mode),.group_valid(group_valid),.group_ready(group_ready),
+        .clk(ln_core_clk),.rst_n(rst_n),.ln_mode(ln_mode),.dual_slot_mode(dual_slot_mode),.group_valid(group_valid),.group_ready(group_ready),
         .group_row_group(group_row_group),.group_row_valid(group_row_valid),.group_slot(group_slot),.x_valid(x_valid),.x_ready(x_ready),
         .x_data(x_data),.gamma_flat(gamma_flat),.beta_flat(beta_flat),.y_valid(core_y_valid),.y_ready(core_y_ready),.y_data(core_y_data),
         .y_n_data(core_y_n_data),.y_row_group(core_y_row_group),.y_row_valid(core_y_row_valid),.y_pair_index(core_y_pair_index),
@@ -52,7 +68,7 @@ module ln_q88_n5_shared_top (
     assign ffn_quant_ready=quant_ffn_mode&&quant_in_ready;
 `endif
     ln_gelu_q88_signed_block_buffer block_buffer(
-        .clk(clk),.rst_n(quant_rst_n),.ffn_mode(quant_ffn_mode),
+        .clk(shared_quant_clk),.rst_n(quant_rst_n),.ffn_mode(quant_ffn_mode),
 `ifdef ENCODER_GELU_RTL
         .cfg_ffn_last_pair(ffn_last_pair),
 `else
@@ -71,7 +87,7 @@ module ln_q88_n5_shared_top (
         .out_packer_values(block_packer_values),.out_maxima(block_maxima),.out_row_group(block_row_group),
         .out_block_index(block_index),.out_row_valid(block_row_valid),.out_last(block_last),.busy(block_buffer_busy),.protocol_error(block_protocol_error));
     ln_gelu_q88_mxfp8_entry_packer entry_packer(
-        .clk(clk),.rst_n(quant_rst_n),.ffn_mode(quant_ffn_mode),
+        .clk(shared_quant_clk),.rst_n(quant_rst_n),.ffn_mode(quant_ffn_mode),
 `ifdef ENCODER_GELU_RTL
         .cfg_ffn_last_block(ffn_last_block),
 `else
