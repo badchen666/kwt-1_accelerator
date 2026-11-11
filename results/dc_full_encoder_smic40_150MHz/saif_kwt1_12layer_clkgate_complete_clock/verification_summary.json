@@ -1,0 +1,162 @@
+{
+  "status": "KWT1_12LAYER_COMPLETE_CLOCK_POWER_AUDIT_PASS",
+  "top": "dma_parallel_top",
+  "primary_metric": "Complete AI Engine report_power including clock_network; full-accuracy pre-CTS net loads with high_fanout_net_threshold=0",
+  "scope": "E203, task sequencer and 512 KiB shared SRAM excluded; 132 RAMSP128X16 and 8 RAMTP128X16 included",
+  "checks": {
+    "functional_and_saif_audit_carried_from_bit_exact_regression": true,
+    "both_reports_include_clock_network": true,
+    "full_accuracy_net_loads_enabled_for_both_netlists": true,
+    "no_synthetic_1000pf_clock_loads": true,
+    "no_negative_clock_network_group_power": true,
+    "complete_equals_non_clock_plus_clock_network": true,
+    "power_energy_and_throughput_recalculated": true
+  },
+  "clock_net_loads_pf": {
+    "old": {
+      "clk": "33.654"
+    },
+    "new": {
+      "clk": "12.064",
+      "mxe_clk": "5.842",
+      "ffn1_clk": "5.457",
+      "u_softmax/softmax_compute_clk": "6.690",
+      "u_n6_ln/shared_quant_clk": "1.773",
+      "u_n6_ln/ln_core_clk": "1.849"
+    }
+  },
+  "power": {
+    "old_complete": {
+      "internal_mw": "76.7245",
+      "switching_mw": "7.2022",
+      "leakage_uw": "94.7405",
+      "dynamic_mw": "83.9268",
+      "total_mw": "84.0208",
+      "groups": {
+        "memory": {
+          "internal_mw": "21.0763",
+          "switching_mw": "0.028780",
+          "leakage_uw": "86.5048",
+          "total_mw": "21.1916"
+        },
+        "black_box": {
+          "internal_mw": "0.0000",
+          "switching_mw": "0.0000",
+          "leakage_uw": "0.0000",
+          "total_mw": "0.0000"
+        },
+        "clock_network": {
+          "internal_mw": "0.010667",
+          "switching_mw": "3.1931",
+          "leakage_uw": "0.3309",
+          "total_mw": "3.2041"
+        },
+        "register": {
+          "internal_mw": "51.1382",
+          "switching_mw": "0.8267",
+          "leakage_uw": "3.9930",
+          "total_mw": "51.9683"
+        },
+        "sequential": {
+          "internal_mw": "0.0000",
+          "switching_mw": "0.0000",
+          "leakage_uw": "0.0000",
+          "total_mw": "0.0000"
+        },
+        "combinational": {
+          "internal_mw": "4.4993",
+          "switching_mw": "3.1537",
+          "leakage_uw": "3.9118",
+          "total_mw": "7.6568"
+        },
+        "io_pad": {
+          "internal_mw": "0.0000",
+          "switching_mw": "0.0000",
+          "leakage_uw": "0.0000",
+          "total_mw": "0.0000"
+        }
+      }
+    },
+    "new_complete": {
+      "internal_mw": "55.5833",
+      "switching_mw": "6.7566",
+      "leakage_uw": "94.7232",
+      "dynamic_mw": "62.3399",
+      "total_mw": "62.4336",
+      "groups": {
+        "memory": {
+          "internal_mw": "19.3560",
+          "switching_mw": "0.028520",
+          "leakage_uw": "86.5048",
+          "total_mw": "19.4711"
+        },
+        "black_box": {
+          "internal_mw": "0.0000",
+          "switching_mw": "0.0000",
+          "leakage_uw": "0.0000",
+          "total_mw": "0.0000"
+        },
+        "clock_network": {
+          "internal_mw": "0.010241",
+          "switching_mw": "2.7420",
+          "leakage_uw": "0.3296",
+          "total_mw": "2.7526"
+        },
+        "register": {
+          "internal_mw": "31.7392",
+          "switching_mw": "0.8272",
+          "leakage_uw": "4.0209",
+          "total_mw": "32.5695"
+        },
+        "sequential": {
+          "internal_mw": "0.0000",
+          "switching_mw": "0.0000",
+          "leakage_uw": "0.0000",
+          "total_mw": "0.0000"
+        },
+        "combinational": {
+          "internal_mw": "4.4778",
+          "switching_mw": "3.1589",
+          "leakage_uw": "3.8679",
+          "total_mw": "7.6404"
+        },
+        "io_pad": {
+          "internal_mw": "0.0000",
+          "switching_mw": "0.0000",
+          "leakage_uw": "0.0000",
+          "total_mw": "0.0000"
+        }
+      }
+    },
+    "saving_mw": "21.5872",
+    "saving_percent": "25.69268562070344486127244682",
+    "clock_network_saving_mw": "0.4515",
+    "clock_network_saving_percent": "14.09132049561499328984738304",
+    "old_report": "results/dc_full_encoder_smic40_150MHz/saif_kwt1_12layer_complete_clock/reports/power_complete_groups_saif.rpt",
+    "new_report": "results/dc_full_encoder_smic40_150MHz/saif_kwt1_12layer_clkgate_complete_clock/reports/power_complete_groups_saif.rpt"
+  },
+  "energy": {
+    "core_microseconds": "374.253333",
+    "e203_microseconds": "386.7",
+    "twelve_layer_microseconds": "4640.4",
+    "old_core_uj": "31.4450644413264",
+    "new_core_uj": "23.3659828911888",
+    "old_e203_uj": "32.49084336",
+    "new_e203_uj": "24.14307312",
+    "old_twelve_layer_uj": "389.89012032",
+    "new_twelve_layer_uj": "289.71687744",
+    "twelve_layer_saving_uj": "100.17324288"
+  },
+  "performance": {
+    "clock_mhz": 150,
+    "single_layer_e203_cycles": 58005,
+    "twelve_layer_e203_cycles": 696060,
+    "task_per_second": "215.4986639082837686406344281",
+    "area_mm2": "1.038089280126"
+  },
+  "limitations": [
+    "Pre-CTS full-accuracy wire-load/pin-capacitance estimate, not a post-CTS clock-tree signoff result",
+    "Twelve-layer real SAIF direct annotation plus DC propagation/default activity; not full-node measurement",
+    "E203, task sequencer and 512 KiB shared SRAM deliberately excluded by owner requirement"
+  ]
+}

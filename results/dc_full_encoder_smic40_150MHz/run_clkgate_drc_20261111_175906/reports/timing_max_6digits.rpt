@@ -1,0 +1,571 @@
+Information: Updating design information... (UID-85)
+Warning: Design 'dma_parallel_top' contains 7 high-fanout nets. A fanout number of 1000 will be used for delay calculations involving these nets. (TIM-134)
+ 
+****************************************
+Report : timing
+        -path full
+        -delay max
+        -max_paths 1
+Design : dma_parallel_top
+Version: O-2018.06-SP1
+Date   : Wed Nov 11 18:08:02 2026
+****************************************
+
+ # A fanout number of 1000 was used for high fanout net computations.
+
+Operating Conditions: tt_v1p1_25c   Library: scc40nll_vhsc40_hvt_tt_v1p1_25c_basic
+Wire Load Model Mode: top
+
+  Startpoint: u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/sum_out_reg[2]
+              (rising edge-triggered flip-flop clocked by mxe_gated_clk)
+  Endpoint: dbg_mem_wr_data[115]
+            (output port clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock mxe_gated_clk (rise edge)                     0.000000   0.000000
+  clock network delay (ideal)                         0.000000   0.000000
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/sum_out_reg[2]/CK (DRNQV0_12TH40) 0.000000 # 0.000000 r
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/sum_out_reg[2]/Q (DRNQV0_12TH40) 0.419617 0.419617 r
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/sum_out[2] (csa5_3_stream_acc_WIDTH64_OVF_GUARD2_0) 0.000000 0.419617 r
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/acc_sum_out[2] (mxfp8_stream_accum_0) 0.000000 0.419617 r
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/acc_sum_out[66] (mxfp8_array_accum_LANES2_0) 0.000000 0.419617 r
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/acc65_sum_out[67] (mxfp8_array_fp32_LANES2_0) 0.000000 0.419617 r
+  u_mxe/u_mxfp8_4mxe/acc65_sum_out[197] (mxfp8_4mxe_NUM_MXE2_MXE_LANES2) 0.000000 0.419617 r
+  u_mxe/acc65_sum_out[197] (mxfp8_4mxe_top_K_MAX128_N_MAX64_NUM_MXE2_MXE_LANES2) 0.000000 0.419617 r
+  u_ffn1_gelu/acc_sum[197] (encoder_ffn1_gelu_stream) 0.000000   0.419617 r
+  u_ffn1_gelu/g_spill_q88[3].converter/acc_sum[2] (acc65_to_q88_4) 0.000000 0.419617 r
+  u_ffn1_gelu/g_spill_q88[3].converter/U40/ZN (CLKINV0_12TH40) 0.125076 0.544693 f
+  u_ffn1_gelu/g_spill_q88[3].converter/U139/Z (CLKAND2V0_12TH40) 0.124261 0.668954 f
+  u_ffn1_gelu/g_spill_q88[3].converter/U23/Z (CLKAND2V0_12TH40) 0.085861 0.754815 f
+  u_ffn1_gelu/g_spill_q88[3].converter/U143/Z (CLKAND2V0_12TH40) 0.085858 0.840673 f
+  u_ffn1_gelu/g_spill_q88[3].converter/U142/Z (CLKAND2V0_12TH40) 0.085824 0.926497 f
+  u_ffn1_gelu/g_spill_q88[3].converter/U145/Z (CLKAND2V0_12TH40) 0.085842 1.012339 f
+  u_ffn1_gelu/g_spill_q88[3].converter/U144/Z (CLKAND2V0_12TH40) 0.085859 1.098198 f
+  u_ffn1_gelu/g_spill_q88[3].converter/U140/Z (CLKAND2V0_12TH40) 0.086401 1.184599 f
+  u_ffn1_gelu/g_spill_q88[3].converter/U87/Z (CLKAND2V1_12TH40) 0.075318 1.259918 f
+  u_ffn1_gelu/g_spill_q88[3].converter/U22/Z (CLKAND2V1_12TH40) 0.072604 1.332522 f
+  u_ffn1_gelu/g_spill_q88[3].converter/U21/Z (CLKAND2V1_12TH40) 0.074574 1.407096 f
+  u_ffn1_gelu/g_spill_q88[3].converter/U20/Z (AND2V1RD_12TH40) 0.063211 1.470307 f
+  u_ffn1_gelu/g_spill_q88[3].converter/U19/Z (AND2V1RD_12TH40) 0.058365 1.528672 f
+  u_ffn1_gelu/g_spill_q88[3].converter/U18/Z (CLKAND2V2_12TH40) 0.073660 1.602332 f
+  u_ffn1_gelu/g_spill_q88[3].converter/U193/CO (ADH1V2C_12TH40) 0.076020 1.678352 f
+  u_ffn1_gelu/g_spill_q88[3].converter/U17/Z (AND2V2RD_12TH40) 0.057202 1.735553 f
+  u_ffn1_gelu/g_spill_q88[3].converter/U191/CO (ADH1V2C_12TH40) 0.069592 1.805145 f
+  u_ffn1_gelu/g_spill_q88[3].converter/U16/Z (AND2V1RD_12TH40) 0.060755 1.865900 f
+  u_ffn1_gelu/g_spill_q88[3].converter/U15/Z (AND2V2RD_12TH40) 0.054268 1.920168 f
+  u_ffn1_gelu/g_spill_q88[3].converter/U14/Z (AND2V2RD_12TH40) 0.053041 1.973209 f
+  u_ffn1_gelu/g_spill_q88[3].converter/U86/Z (AND2V2RD_12TH40) 0.051954 2.025163 f
+  u_ffn1_gelu/g_spill_q88[3].converter/U13/Z (AND2V1RD_12TH40) 0.061861 2.087025 f
+  u_ffn1_gelu/g_spill_q88[3].converter/U235/CO (ADH1V2C_12TH40) 0.075457 2.162482 f
+  u_ffn1_gelu/g_spill_q88[3].converter/U196/CO (ADH1V2C_12TH40) 0.075640 2.238122 f
+  u_ffn1_gelu/g_spill_q88[3].converter/U187/CO (ADH1V2C_12TH40) 0.075351 2.313473 f
+  u_ffn1_gelu/g_spill_q88[3].converter/U221/CO (ADH1V2C_12TH40) 0.075499 2.388972 f
+  u_ffn1_gelu/g_spill_q88[3].converter/U218/CO (ADH1V2C_12TH40) 0.075362 2.464334 f
+  u_ffn1_gelu/g_spill_q88[3].converter/U215/CO (ADH1V2C_12TH40) 0.075366 2.539700 f
+  u_ffn1_gelu/g_spill_q88[3].converter/U181/CO (ADH1V2C_12TH40) 0.075384 2.615084 f
+  u_ffn1_gelu/g_spill_q88[3].converter/U184/CO (ADH1V2C_12TH40) 0.075399 2.690482 f
+  u_ffn1_gelu/g_spill_q88[3].converter/U224/CO (ADH1V2C_12TH40) 0.075794 2.766277 f
+  u_ffn1_gelu/g_spill_q88[3].converter/U229/CO (ADH1V2C_12TH40) 0.075513 2.841790 f
+  u_ffn1_gelu/g_spill_q88[3].converter/U178/CO (ADH1V2C_12TH40) 0.075804 2.917593 f
+  u_ffn1_gelu/g_spill_q88[3].converter/U208/CO (ADH1V2C_12TH40) 0.075581 2.993175 f
+  u_ffn1_gelu/g_spill_q88[3].converter/U205/CO (ADH1V2C_12TH40) 0.075581 3.068755 f
+  u_ffn1_gelu/g_spill_q88[3].converter/U211/CO (ADH1V2C_12TH40) 0.075860 3.144615 f
+  u_ffn1_gelu/g_spill_q88[3].converter/U202/CO (ADH1V2C_12TH40) 0.075729 3.220344 f
+  u_ffn1_gelu/g_spill_q88[3].converter/U232/CO (ADH1V2C_12TH40) 0.075786 3.296130 f
+  u_ffn1_gelu/g_spill_q88[3].converter/U147/CO (ADH1V2C_12TH40) 0.075695 3.371825 f
+  u_ffn1_gelu/g_spill_q88[3].converter/U165/CO (ADH1V2C_12TH40) 0.075574 3.447399 f
+  u_ffn1_gelu/g_spill_q88[3].converter/U166/CO (ADH1V2C_12TH40) 0.075667 3.523067 f
+  u_ffn1_gelu/g_spill_q88[3].converter/U170/CO (ADH1V2C_12TH40) 0.075434 3.598500 f
+  u_ffn1_gelu/g_spill_q88[3].converter/U169/CO (ADH1V2C_12TH40) 0.075528 3.674029 f
+  u_ffn1_gelu/g_spill_q88[3].converter/U243/CO (ADH1V2C_12TH40) 0.075593 3.749622 f
+  u_ffn1_gelu/g_spill_q88[3].converter/U244/CO (ADH1V2C_12TH40) 0.075821 3.825444 f
+  u_ffn1_gelu/g_spill_q88[3].converter/U240/CO (ADH1V2C_12TH40) 0.075829 3.901273 f
+  u_ffn1_gelu/g_spill_q88[3].converter/U241/CO (ADH1V2C_12TH40) 0.075787 3.977060 f
+  u_ffn1_gelu/g_spill_q88[3].converter/U157/CO (ADH1V2C_12TH40) 0.075867 4.052927 f
+  u_ffn1_gelu/g_spill_q88[3].converter/U84/CO (ADH1V2C_12TH40) 0.075684 4.128610 f
+  u_ffn1_gelu/g_spill_q88[3].converter/U154/CO (ADH1V2C_12TH40) 0.075621 4.204231 f
+  u_ffn1_gelu/g_spill_q88[3].converter/U163/CO (ADH1V2C_12TH40) 0.075521 4.279752 f
+  u_ffn1_gelu/g_spill_q88[3].converter/U159/CO (ADH1V2C_12TH40) 0.075839 4.355591 f
+  u_ffn1_gelu/g_spill_q88[3].converter/U160/CO (ADH1V2C_12TH40) 0.075799 4.431390 f
+  u_ffn1_gelu/g_spill_q88[3].converter/U158/CO (ADH1V2C_12TH40) 0.075720 4.507110 f
+  u_ffn1_gelu/g_spill_q88[3].converter/U148/CO (ADH1V2C_12TH40) 0.075884 4.582994 f
+  u_ffn1_gelu/g_spill_q88[3].converter/U155/CO (ADH1V2C_12TH40) 0.075615 4.658609 f
+  u_ffn1_gelu/g_spill_q88[3].converter/U156/CO (ADH1V2C_12TH40) 0.075611 4.734220 f
+  u_ffn1_gelu/g_spill_q88[3].converter/U152/CO (ADH1V2C_12TH40) 0.075807 4.810027 f
+  u_ffn1_gelu/g_spill_q88[3].converter/U153/CO (ADH1V2C_12TH40) 0.075779 4.885806 f
+  u_ffn1_gelu/g_spill_q88[3].converter/U146/CO (ADH1V2C_12TH40) 0.075929 4.961735 f
+  u_ffn1_gelu/g_spill_q88[3].converter/U149/S (ADH1V2C_12TH40) 0.103149 5.064884 f
+  u_ffn1_gelu/g_spill_q88[3].converter/U6/ZN (NOR2CV2_12TH40) 0.048079 5.112963 r
+  u_ffn1_gelu/g_spill_q88[3].converter/U130/ZN (AOI32V1_12TH40) 0.042712 5.155675 f
+  u_ffn1_gelu/g_spill_q88[3].converter/U129/ZN (NOR4CV2_12TH40) 0.145043 5.300718 r
+  u_ffn1_gelu/g_spill_q88[3].converter/U162/ZN (AOAI211V1_12TH40) 0.062180 5.362898 f
+  u_ffn1_gelu/g_spill_q88[3].converter/U128/ZN (NOR4CV2_12TH40) 0.130138 5.493036 r
+  u_ffn1_gelu/g_spill_q88[3].converter/U246/ZN (NAND2CV0_12TH40) 0.076427 5.569462 f
+  u_ffn1_gelu/g_spill_q88[3].converter/U45/ZN (NOR2CV2_12TH40) 0.209650 5.779112 r
+  u_ffn1_gelu/g_spill_q88[3].converter/U77/ZN (CLKNAND2V2_12TH40) 0.198448 5.977561 f
+  u_ffn1_gelu/g_spill_q88[3].converter/U60/ZN (NAND2CV0_12TH40) 0.087447 6.065008 r
+  u_ffn1_gelu/g_spill_q88[3].converter/q88[3] (acc65_to_q88_4) 0.000000 6.065008 r
+  u_ffn1_gelu/U501/ZN (CLKNAND2V0_12TH40)             0.075382   6.140389 f
+  u_ffn1_gelu/U934/ZN (CLKNAND2V0_12TH40)             0.074843   6.215232 r
+  u_ffn1_gelu/mem_wr_req_data[115] (encoder_ffn1_gelu_stream) 0.000000 6.215232 r
+  U2292/ZN (NAND2CV0_12TH40)                          0.053640   6.268872 f
+  U2711/Z (AO1B2V0_12TH40)                            0.043869   6.312741 r
+  u_r2/aux_wr_data[371] (encoder_e1_dma_r2_top)       0.000000   6.312741 r
+  u_r2/u_dma/aux_wr_data[371] (encoder_e1_dma_r1_top) 0.000000   6.312741 r
+  u_r2/u_dma/u_write_arbiter/req_data[627] (encoder_e1_write_arbiter) 0.000000 6.312741 r
+  u_r2/u_dma/u_write_arbiter/U179/Z (AO222V1_12TH40)  0.204243   6.516984 r
+  u_r2/u_dma/u_write_arbiter/mem_req_data[115] (encoder_e1_write_arbiter) 0.000000 6.516984 r
+  u_r2/u_dma/mem_wr_req_data[115] (encoder_e1_dma_r1_top) 0.000000 6.516984 r
+  u_r2/mem_wr_req_data[115] (encoder_e1_dma_r2_top)   0.000000   6.516984 r
+  dbg_mem_wr_data[115] (out)                          0.000000   6.516984 r
+  data arrival time                                              6.516984
+
+  clock clk (rise edge)                               6.667000   6.667000
+  clock network delay (ideal)                         0.000000   6.667000
+  clock uncertainty                                   -0.050000  6.617000
+  output external delay                               -0.100000  6.517000
+  data required time                                             6.517000
+  --------------------------------------------------------------------------
+  data required time                                             6.517000
+  data arrival time                                              -6.516984
+  --------------------------------------------------------------------------
+  slack (MET)                                                    0.000016
+
+
+  Startpoint: u_ffn1_gelu/u_chain/gelu/g_gelu[1].scalar/product1_reg[29]
+              (rising edge-triggered flip-flop clocked by ffn1_gelu_gated_clk)
+  Endpoint: u_ffn1_gelu/u_chain/gelu/g_gelu[1].scalar/y20_2_reg[26]
+            (rising edge-triggered flip-flop clocked by ffn1_gelu_gated_clk)
+  Path Group: ffn1_gelu_gated_clk
+  Path Type: max
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock ffn1_gelu_gated_clk (rise edge)               0.000000   0.000000
+  clock network delay (ideal)                         0.000000   0.000000
+  u_ffn1_gelu/u_chain/gelu/g_gelu[1].scalar/product1_reg[29]/CK (DRNQV2_12TH40) 0.000000 # 0.000000 r
+  u_ffn1_gelu/u_chain/gelu/g_gelu[1].scalar/product1_reg[29]/Q (DRNQV2_12TH40) 0.423815 0.423815 r
+  u_ffn1_gelu/u_chain/gelu/g_gelu[1].scalar/U4/ZN (CLKINV2_12TH40) 0.452731 0.876547 f
+  u_ffn1_gelu/u_chain/gelu/g_gelu[1].scalar/U64/ZN (OAI21V2_12TH40) 0.475850 1.352397 r
+  u_ffn1_gelu/u_chain/gelu/g_gelu[1].scalar/U597/ZN (CLKINV0_12TH40) 0.434268 1.786665 f
+  u_ffn1_gelu/u_chain/gelu/g_gelu[1].scalar/U56/Z (XOR2V0_12TH40) 0.269297 2.055962 r
+  u_ffn1_gelu/u_chain/gelu/g_gelu[1].scalar/U79/ZN (CLKINV0_12TH40) 0.118465 2.174428 f
+  u_ffn1_gelu/u_chain/gelu/g_gelu[1].scalar/U298/S (ADH1V2C_12TH40) 0.133836 2.308263 f
+  u_ffn1_gelu/u_chain/gelu/g_gelu[1].scalar/U19/ZN (AOI22BBV0_12TH40) 0.138686 2.446949 f
+  u_ffn1_gelu/u_chain/gelu/g_gelu[1].scalar/U300/CO (AD1V2C_12TH40) 0.191174 2.638123 f
+  u_ffn1_gelu/u_chain/gelu/g_gelu[1].scalar/U314/CO (AD1V2C_12TH40) 0.151871 2.789994 f
+  u_ffn1_gelu/u_chain/gelu/g_gelu[1].scalar/U308/CO (AD1V2C_12TH40) 0.151576 2.941570 f
+  u_ffn1_gelu/u_chain/gelu/g_gelu[1].scalar/U312/CO (AD1V2C_12TH40) 0.151576 3.093146 f
+  u_ffn1_gelu/u_chain/gelu/g_gelu[1].scalar/U335/CO (AD1V2C_12TH40) 0.151576 3.244722 f
+  u_ffn1_gelu/u_chain/gelu/g_gelu[1].scalar/U437/CO (AD1V2C_12TH40) 0.151576 3.396299 f
+  u_ffn1_gelu/u_chain/gelu/g_gelu[1].scalar/U565/CO (AD1V2C_12TH40) 0.151576 3.547875 f
+  u_ffn1_gelu/u_chain/gelu/g_gelu[1].scalar/U579/CO (AD1V2C_12TH40) 0.151576 3.699451 f
+  u_ffn1_gelu/u_chain/gelu/g_gelu[1].scalar/U1266/CO (AD1V2C_12TH40) 0.151576 3.851027 f
+  u_ffn1_gelu/u_chain/gelu/g_gelu[1].scalar/U2516/CO (AD1V2C_12TH40) 0.151576 4.002604 f
+  u_ffn1_gelu/u_chain/gelu/g_gelu[1].scalar/U2552/CO (AD1V2C_12TH40) 0.151576 4.154180 f
+  u_ffn1_gelu/u_chain/gelu/g_gelu[1].scalar/U2586/CO (AD1V2C_12TH40) 0.151576 4.305756 f
+  u_ffn1_gelu/u_chain/gelu/g_gelu[1].scalar/U2599/CO (AD1V2C_12TH40) 0.151576 4.457332 f
+  u_ffn1_gelu/u_chain/gelu/g_gelu[1].scalar/U2607/CO (AD1V2C_12TH40) 0.151576 4.608908 f
+  u_ffn1_gelu/u_chain/gelu/g_gelu[1].scalar/U2615/CO (AD1V2C_12TH40) 0.151576 4.760484 f
+  u_ffn1_gelu/u_chain/gelu/g_gelu[1].scalar/U2622/CO (AD1V2C_12TH40) 0.151576 4.912060 f
+  u_ffn1_gelu/u_chain/gelu/g_gelu[1].scalar/U2631/CO (AD1V2C_12TH40) 0.151576 5.063636 f
+  u_ffn1_gelu/u_chain/gelu/g_gelu[1].scalar/U2640/CO (AD1V2C_12TH40) 0.151576 5.215212 f
+  u_ffn1_gelu/u_chain/gelu/g_gelu[1].scalar/U2650/CO (AD1V2C_12TH40) 0.151576 5.366788 f
+  u_ffn1_gelu/u_chain/gelu/g_gelu[1].scalar/U2659/CO (AD1V2C_12TH40) 0.151576 5.518364 f
+  u_ffn1_gelu/u_chain/gelu/g_gelu[1].scalar/U2669/CO (AD1V2C_12TH40) 0.151576 5.669940 f
+  u_ffn1_gelu/u_chain/gelu/g_gelu[1].scalar/U2678/CO (AD1V2C_12TH40) 0.151576 5.821516 f
+  u_ffn1_gelu/u_chain/gelu/g_gelu[1].scalar/U2687/CO (AD1V2C_12TH40) 0.151576 5.973092 f
+  u_ffn1_gelu/u_chain/gelu/g_gelu[1].scalar/U2695/CO (AD1V2C_12TH40) 0.151576 6.124668 f
+  u_ffn1_gelu/u_chain/gelu/g_gelu[1].scalar/U2703/CO (AD1V2C_12TH40) 0.145026 6.269694 f
+  u_ffn1_gelu/u_chain/gelu/g_gelu[1].scalar/U8/ZN (XNOR3V0_12TH40) 0.130148 6.399843 r
+  u_ffn1_gelu/u_chain/gelu/g_gelu[1].scalar/U870/ZN (CLKNAND2V0_12TH40) 0.045656 6.445499 f
+  u_ffn1_gelu/u_chain/gelu/g_gelu[1].scalar/U6/ZN (OAI21V0_12TH40) 0.107587 6.553086 r
+  u_ffn1_gelu/u_chain/gelu/g_gelu[1].scalar/y20_2_reg[26]/D (DRNQV0_12TH40) 0.000000 6.553086 r
+  data arrival time                                              6.553086
+
+  clock ffn1_gelu_gated_clk (rise edge)               6.667000   6.667000
+  clock network delay (ideal)                         0.000000   6.667000
+  u_ffn1_gelu/u_chain/gelu/g_gelu[1].scalar/y20_2_reg[26]/CK (DRNQV0_12TH40) 0.000000 6.667000 r
+  library setup time                                  -0.104653  6.562347
+  data required time                                             6.562347
+  --------------------------------------------------------------------------
+  data required time                                             6.562347
+  data arrival time                                              -6.553086
+  --------------------------------------------------------------------------
+  slack (MET)                                                    0.009261
+
+
+  Startpoint: u_n6_ln/core/normalize/reciprocal0_reg[0][6]
+              (rising edge-triggered flip-flop clocked by ln_core_gated_clk)
+  Endpoint: u_n6_ln/core/normalize/product1_reg[0][41]
+            (rising edge-triggered flip-flop clocked by ln_core_gated_clk)
+  Path Group: ln_core_gated_clk
+  Path Type: max
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock ln_core_gated_clk (rise edge)                 0.000000   0.000000
+  clock network delay (ideal)                         0.000000   0.000000
+  u_n6_ln/core/normalize/reciprocal0_reg[0][6]/CK (DRNQV0_12TH40) 0.000000 # 0.000000 r
+  u_n6_ln/core/normalize/reciprocal0_reg[0][6]/Q (DRNQV0_12TH40) 0.230933 0.230933 r
+  u_n6_ln/core/normalize/U2852/ZN (OAI22BBV0_12TH40)  0.143969   0.374902 r
+  u_n6_ln/core/normalize/U2853/ZN (CLKINV0_12TH40)    0.141706   0.516608 f
+  u_n6_ln/core/normalize/U2995/ZN (CLKNAND2V0_12TH40) 0.095937   0.612545 r
+  u_n6_ln/core/normalize/U1454/ZN (CLKINV0_12TH40)    0.387296   0.999841 f
+  u_n6_ln/core/normalize/U7477/ZN (AOI222V0_12TH40)   0.394726   1.394566 r
+  u_n6_ln/core/normalize/U7478/Z (XOR2V0_12TH40)      0.133193   1.527760 r
+  u_n6_ln/core/normalize/U7537/S (ADH1V2C_12TH40)     0.177119   1.704878 f
+  u_n6_ln/core/normalize/U7600/CO (AD1V2C_12TH40)     0.163230   1.868108 f
+  u_n6_ln/core/normalize/U7595/CO (AD1V2C_12TH40)     0.151576   2.019684 f
+  u_n6_ln/core/normalize/U7590/CO (AD1V2C_12TH40)     0.151576   2.171261 f
+  u_n6_ln/core/normalize/U7585/CO (AD1V2C_12TH40)     0.151576   2.322837 f
+  u_n6_ln/core/normalize/U7580/CO (AD1V2C_12TH40)     0.151576   2.474413 f
+  u_n6_ln/core/normalize/U7575/CO (AD1V2C_12TH40)     0.151576   2.625989 f
+  u_n6_ln/core/normalize/U7570/CO (AD1V2C_12TH40)     0.151576   2.777566 f
+  u_n6_ln/core/normalize/U1360/CO (AD1V2C_12TH40)     0.151576   2.929142 f
+  u_n6_ln/core/normalize/U1065/CO (AD1V2C_12TH40)     0.151576   3.080718 f
+  u_n6_ln/core/normalize/U1151/CO (AD1V2C_12TH40)     0.151576   3.232295 f
+  u_n6_ln/core/normalize/U1361/CO (AD1V2C_12TH40)     0.151576   3.383871 f
+  u_n6_ln/core/normalize/U214/CO (AD1V2C_12TH40)      0.151576   3.535447 f
+  u_n6_ln/core/normalize/U7856/CO (AD1V2C_12TH40)     0.151576   3.687023 f
+  u_n6_ln/core/normalize/U7851/CO (AD1V2C_12TH40)     0.151576   3.838600 f
+  u_n6_ln/core/normalize/U195/CO (AD1V2C_12TH40)      0.151576   3.990176 f
+  u_n6_ln/core/normalize/U7842/S (AD1V2C_12TH40)      0.161349   4.151525 f
+  u_n6_ln/core/normalize/U8202/CO (AD1V2T_12TH40)     0.243297   4.394821 f
+  u_n6_ln/core/normalize/U418/CO (AD1V3C_12TH40)      0.133388   4.528209 f
+  u_n6_ln/core/normalize/U7866/CO (AD1V2T_12TH40)     0.118813   4.647021 f
+  u_n6_ln/core/normalize/U8208/CO (AD1V2T_12TH40)     0.117774   4.764795 f
+  u_n6_ln/core/normalize/U7906/CO (AD1V2T_12TH40)     0.122622   4.887416 f
+  u_n6_ln/core/normalize/U8205/CO (AD1V2R_12TH40)     0.097503   4.984920 f
+  u_n6_ln/core/normalize/U7927/CO (AD1V2T_12TH40)     0.116268   5.101187 f
+  u_n6_ln/core/normalize/U8677/CO (AD1V2T_12TH40)     0.117774   5.218961 f
+  u_n6_ln/core/normalize/U8957/CO (AD1V2T_12TH40)     0.117767   5.336728 f
+  u_n6_ln/core/normalize/U9372/CO (AD1V2T_12TH40)     0.117794   5.454522 f
+  u_n6_ln/core/normalize/U9418/CO (AD1V2T_12TH40)     0.117774   5.572296 f
+  u_n6_ln/core/normalize/U9466/CO (AD1V2T_12TH40)     0.122620   5.694915 f
+  u_n6_ln/core/normalize/U9511/CO (AD1V2R_12TH40)     0.097520   5.792435 f
+  u_n6_ln/core/normalize/U9546/CO (AD1V2T_12TH40)     0.116266   5.908701 f
+  u_n6_ln/core/normalize/U7506/CO (AD1V2T_12TH40)     0.117773   6.026474 f
+  u_n6_ln/core/normalize/U9858/CO (AD1V2T_12TH40)     0.117793   6.144267 f
+  u_n6_ln/core/normalize/U9880/CO (AD1V2T_12TH40)     0.117774   6.262041 f
+  u_n6_ln/core/normalize/U9897/CO (AD1V2T_12TH40)     0.117764   6.379804 f
+  u_n6_ln/core/normalize/U9886/CO (AD1V2T_12TH40)     0.111380   6.491184 f
+  u_n6_ln/core/normalize/U7454/ZN (CLKINV1_12TH40)    0.033347   6.524531 r
+  u_n6_ln/core/normalize/U7501/ZN (NAND2CV1_12TH40)   0.029982   6.554513 f
+  u_n6_ln/core/normalize/U9731/ZN (OAI21V0_12TH40)    0.045044   6.599557 r
+  u_n6_ln/core/normalize/product1_reg[0][41]/D (DRNQV0_12TH40) 0.000000 6.599557 r
+  data arrival time                                              6.599557
+
+  clock ln_core_gated_clk (rise edge)                 6.667000   6.667000
+  clock network delay (ideal)                         0.000000   6.667000
+  u_n6_ln/core/normalize/product1_reg[0][41]/CK (DRNQV0_12TH40) 0.000000 6.667000 r
+  library setup time                                  -0.067119  6.599881
+  data required time                                             6.599881
+  --------------------------------------------------------------------------
+  data required time                                             6.599881
+  data arrival time                                              -6.599557
+  --------------------------------------------------------------------------
+  slack (MET)                                                    0.000324
+
+
+  Startpoint: u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/acc_sum_reg[2]
+              (rising edge-triggered flip-flop clocked by mxe_gated_clk)
+  Endpoint: u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/overflow_sticky_reg
+            (rising edge-triggered flip-flop clocked by mxe_gated_clk)
+  Path Group: mxe_gated_clk
+  Path Type: max
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock mxe_gated_clk (rise edge)                     0.000000   0.000000
+  clock network delay (ideal)                         0.000000   0.000000
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/acc_sum_reg[2]/CK (EDRNQV2_12TH40) 0.000000 # 0.000000 r
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/acc_sum_reg[2]/Q (EDRNQV2_12TH40) 0.232494 0.232494 r
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/U197/ZN (NAND2CV0_12TH40) 0.057132 0.289626 f
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/U198/ZN (CLKINV0_12TH40) 0.044488 0.334114 r
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/U75/ZN (AOI21V3_12TH40) 0.033786 0.367901 f
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/U108/ZN (OAI21V1_12TH40) 0.096051 0.463952 r
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/U103/ZN (AOI21V2_12TH40) 0.073423 0.537375 f
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/U102/ZN (OAI21V2_12TH40) 0.087280 0.624655 r
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/U204/ZN (AOI21V2_12TH40) 0.066064 0.690719 f
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/U205/ZN (OAI21V2_12TH40) 0.085991 0.776709 r
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/U206/ZN (AOI21V2_12TH40) 0.066020 0.842729 f
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/U207/ZN (OAI21V2_12TH40) 0.085983 0.928712 r
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/U106/ZN (AOI21V2_12TH40) 0.066020 0.994732 f
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/U93/ZN (OAI21V2_12TH40) 0.085983 1.080715 r
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/U208/ZN (AOI21V2_12TH40) 0.066020 1.146735 f
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/U209/ZN (OAI21V2_12TH40) 0.085983 1.232718 r
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/U113/ZN (AOI21V2_12TH40) 0.066020 1.298737 f
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/U115/ZN (OAI21V2_12TH40) 0.085983 1.384720 r
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/U210/ZN (AOI21V2_12TH40) 0.066020 1.450740 f
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/U211/ZN (OAI21V2_12TH40) 0.085983 1.536723 r
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/U111/ZN (AOI21V2_12TH40) 0.066020 1.602743 f
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/U94/ZN (OAI21V2_12TH40) 0.085983 1.688726 r
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/U58/ZN (XNOR2V0_12TH40) 0.061871 1.750597 f
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/U162/ZN (NOR2CV0_12TH40) 0.060235 1.810832 r
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/U366/ZN (CLKINV0_12TH40) 0.054726 1.865559 f
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/U96/ZN (AOI21V2_12TH40) 0.080573 1.946132 r
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/U374/ZN (OAI21V0_12TH40) 0.069108 2.015240 f
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/U380/ZN (AOI21V1_12TH40) 0.082637 2.097877 r
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/U386/ZN (OAI21V0_12TH40) 0.075448 2.173325 f
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/U389/ZN (AOI21V2_12TH40) 0.081136 2.254460 r
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/U97/ZN (OAI21V2_12TH40) 0.064253 2.318714 f
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/U175/ZN (AOI21V2_12TH40) 0.074884 2.393598 r
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/U405/ZN (OAI21V1_12TH40) 0.070459 2.464057 f
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/U88/ZN (AOI21V3_12TH40) 0.066792 2.530849 r
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/U87/ZN (OAI21V2_12TH40) 0.050277 2.581126 f
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/U418/ZN (AOI21V1_12TH40) 0.075761 2.656887 r
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/U424/ZN (OAI21V0_12TH40) 0.072912 2.729800 f
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/U430/ZN (AOI21V0_12TH40) 0.097654 2.827453 r
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/U436/ZN (OAI21V0_12TH40) 0.081796 2.909250 f
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/U443/ZN (AOI21V0_12TH40) 0.097654 3.006904 r
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/U449/ZN (OAI21V0_12TH40) 0.081797 3.088700 f
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/U455/ZN (AOI21V0_12TH40) 0.097654 3.186354 r
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/U461/ZN (OAI21V0_12TH40) 0.081797 3.268151 f
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/U468/ZN (AOI21V0_12TH40) 0.097654 3.365805 r
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/U474/ZN (OAI21V0_12TH40) 0.081797 3.447601 f
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/U481/ZN (AOI21V0_12TH40) 0.097654 3.545255 r
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/U487/ZN (OAI21V0_12TH40) 0.082634 3.627890 f
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/U85/ZN (AOI21V1_12TH40) 0.087467 3.715357 r
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/U84/ZN (OAI21V2_12TH40) 0.068690 3.784047 f
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/U70/ZN (AOI21V3_12TH40) 0.061948 3.845995 r
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/U86/ZN (OAI21V1_12TH40) 0.056221 3.902216 f
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/U69/ZN (AOI21V1_12TH40) 0.083655 3.985871 r
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/U6/ZN (OAI21V2_12TH40) 0.069709 4.055580 f
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/U5/Z (AO21V2_12TH40) 0.099667 4.155246 f
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/U868/CO (AD1V2C_12TH40) 0.143132 4.298378 f
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/U871/CO (AD1V2C_12TH40) 0.151577 4.449955 f
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/U874/CO (AD1V2C_12TH40) 0.151576 4.601531 f
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/U877/CO (AD1V2C_12TH40) 0.151576 4.753107 f
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/U880/CO (AD1V2C_12TH40) 0.151576 4.904683 f
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/U883/CO (AD1V2C_12TH40) 0.151576 5.056259 f
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/U885/CO (AD1V2C_12TH40) 0.151576 5.207835 f
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/U887/CO (AD1V2C_12TH40) 0.151576 5.359411 f
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/U889/CO (AD1V2C_12TH40) 0.151576 5.510987 f
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/U891/CO (AD1V2C_12TH40) 0.151576 5.662563 f
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/U893/CO (AD1V2C_12TH40) 0.151576 5.814139 f
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/U895/CO (AD1V2C_12TH40) 0.151576 5.965715 f
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/U897/CO (AD1V2C_12TH40) 0.151576 6.117291 f
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/U898/CO (AD1V2C_12TH40) 0.148457 6.265748 f
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/U98/CO (AD1V2T_12TH40) 0.117548 6.383296 f
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/U176/ZN (XNOR2V2_12TH40) 0.085294 6.468591 f
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/U90/ZN (NOR2CV3_12TH40) 0.043688 6.512279 r
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/U61/ZN (NOR2CV2_12TH40) 0.030541 6.542820 f
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/overflow_sticky_reg/D (EDRNQV2_12TH40) 0.000000 6.542820 f
+  data arrival time                                              6.542820
+
+  clock mxe_gated_clk (rise edge)                     6.667000   6.667000
+  clock network delay (ideal)                         0.000000   6.667000
+  u_mxe/u_mxfp8_4mxe/g_mxe[1].u_array_fp32/u_array_accum/lanes[1].u_stream_accum/stream_acc/overflow_sticky_reg/CK (EDRNQV2_12TH40) 0.000000 6.667000 r
+  library setup time                                  -0.123467  6.543533
+  data required time                                             6.543533
+  --------------------------------------------------------------------------
+  data required time                                             6.543533
+  data arrival time                                              -6.542820
+  --------------------------------------------------------------------------
+  slack (MET)                                                    0.000713
+
+
+  Startpoint: u_n6_ln/block_buffer/read_select_reg
+              (rising edge-triggered flip-flop clocked by shared_quant_gated_clk)
+  Endpoint: u_n6_ln/entry_packer/entry_data_reg[263]
+            (rising edge-triggered flip-flop clocked by shared_quant_gated_clk)
+  Path Group: shared_quant_gated_clk
+  Path Type: max
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock shared_quant_gated_clk (rise edge)            0.000000   0.000000
+  clock network delay (ideal)                         0.000000   0.000000
+  u_n6_ln/block_buffer/read_select_reg/CK (DRNQV2_12TH40) 0.000000 # 0.000000 r
+  u_n6_ln/block_buffer/read_select_reg/Q (DRNQV2_12TH40) 0.586919 0.586919 r
+  u_n6_ln/block_buffer/U5/ZN (INV7_12TH40)            0.207672   0.794590 f
+  u_n6_ln/block_buffer/U17/ZN (CLKINV2_12TH40)        0.526513   1.321103 r
+  u_n6_ln/block_buffer/U9489/ZN (OAI21V0_12TH40)      0.222700   1.543803 f
+  u_n6_ln/block_buffer/out_values[615] (ln_gelu_q88_signed_block_buffer) 0.000000 1.543803 f
+  u_n6_ln/U1857/Z (AO1B2V0_12TH40)                    0.122725   1.666528 f
+  u_n6_ln/entry_packer/block_values[615] (ln_gelu_q88_mxfp8_entry_packer) 0.000000 1.666528 f
+  u_n6_ln/entry_packer/U1033/ZN (AOI22V0_12TH40)      0.086050   1.752578 r
+  u_n6_ln/entry_packer/U40/ZN (NAND4V0_12TH40)        0.140658   1.893236 f
+  u_n6_ln/entry_packer/U209/Z (OR2V0_12TH40)          0.128414   2.021650 f
+  u_n6_ln/entry_packer/g_e4m3[2].u_encoder/value[7] (ln_q88_signed_e4m3_1) 0.000000 2.021650 f
+  u_n6_ln/entry_packer/g_e4m3[2].u_encoder/U374/ZN (CLKINV0_12TH40) 0.050954 2.072604 r
+  u_n6_ln/entry_packer/g_e4m3[2].u_encoder/U364/ZN (NAND2CV0_12TH40) 0.041902 2.114506 f
+  u_n6_ln/entry_packer/g_e4m3[2].u_encoder/U360/ZN (NOR2CV1_12TH40) 0.054556 2.169062 r
+  u_n6_ln/entry_packer/g_e4m3[2].u_encoder/U349/ZN (NAND2V2_12TH40) 0.061722 2.230784 f
+  u_n6_ln/entry_packer/g_e4m3[2].u_encoder/U196/ZN (NOR2CV0_12TH40) 0.101226 2.332010 r
+  u_n6_ln/entry_packer/g_e4m3[2].u_encoder/U344/ZN (NAND2CV0_12TH40) 0.070669 2.402678 f
+  u_n6_ln/entry_packer/g_e4m3[2].u_encoder/U614/Z (XOR2V0_12TH40) 0.073054 2.475732 r
+  u_n6_ln/entry_packer/g_e4m3[2].u_encoder/U282/ZN (CLKNAND2V0_12TH40) 0.070243 2.545975 f
+  u_n6_ln/entry_packer/g_e4m3[2].u_encoder/U320/ZN (NAND2CV0_12TH40) 0.052259 2.598235 r
+  u_n6_ln/entry_packer/g_e4m3[2].u_encoder/U584/ZN (CLKINV0_12TH40) 0.049545 2.647779 f
+  u_n6_ln/entry_packer/g_e4m3[2].u_encoder/U301/ZN (NAND2CV0_12TH40) 0.050238 2.698017 r
+  u_n6_ln/entry_packer/g_e4m3[2].u_encoder/U67/ZN (CLKINV0_12TH40) 0.044106 2.742123 f
+  u_n6_ln/entry_packer/g_e4m3[2].u_encoder/U555/ZN (OAI21V2_12TH40) 0.078643 2.820766 r
+  u_n6_ln/entry_packer/g_e4m3[2].u_encoder/U278/ZN (CLKINV0_12TH40) 0.066486 2.887252 f
+  u_n6_ln/entry_packer/g_e4m3[2].u_encoder/U540/ZN (OAI22V0_12TH40) 0.092984 2.980236 r
+  u_n6_ln/entry_packer/g_e4m3[2].u_encoder/U736/ZN (CLKINV0_12TH40) 0.109386 3.089622 f
+  u_n6_ln/entry_packer/g_e4m3[2].u_encoder/U773/ZN (AOAI211V1_12TH40) 0.073498 3.163121 r
+  u_n6_ln/entry_packer/g_e4m3[2].u_encoder/U533/ZN (AOAI211V1_12TH40) 0.071093 3.234213 f
+  u_n6_ln/entry_packer/g_e4m3[2].u_encoder/U243/ZN (AOAI211V1_12TH40) 0.086473 3.320686 r
+  u_n6_ln/entry_packer/g_e4m3[2].u_encoder/U242/ZN (AOAI211V1_12TH40) 0.072249 3.392936 f
+  u_n6_ln/entry_packer/g_e4m3[2].u_encoder/U526/ZN (AOAI211V1_12TH40) 0.087892 3.480828 r
+  u_n6_ln/entry_packer/g_e4m3[2].u_encoder/U239/ZN (AOAI211V1_12TH40) 0.070774 3.551602 f
+  u_n6_ln/entry_packer/g_e4m3[2].u_encoder/U237/ZN (AOAI211V1_12TH40) 0.086803 3.638406 r
+  u_n6_ln/entry_packer/g_e4m3[2].u_encoder/U236/ZN (NAND2CV1_12TH40) 0.046435 3.684840 f
+  u_n6_ln/entry_packer/g_e4m3[2].u_encoder/U521/ZN (AOAI211V2_12TH40) 0.086261 3.771101 r
+  u_n6_ln/entry_packer/g_e4m3[2].u_encoder/U233/ZN (NAND2V2_12TH40) 0.097954 3.869055 f
+  u_n6_ln/entry_packer/g_e4m3[2].u_encoder/U3/ZN (NAND2V2_12TH40) 0.121360 3.990414 r
+  u_n6_ln/entry_packer/g_e4m3[2].u_encoder/U806/ZN (NAND2V2_12TH40) 0.076055 4.066469 f
+  u_n6_ln/entry_packer/g_e4m3[2].u_encoder/U220/ZN (NOR2V2_12TH40) 0.103613 4.170083 r
+  u_n6_ln/entry_packer/g_e4m3[2].u_encoder/U212/ZN (XNOR2V2_12TH40) 0.132545 4.302628 r
+  u_n6_ln/entry_packer/g_e4m3[2].u_encoder/U41/ZN (NOR2CV0_12TH40) 0.100329 4.402957 f
+  u_n6_ln/entry_packer/g_e4m3[2].u_encoder/U203/ZN (NAND2CV0_12TH40) 0.107157 4.510114 r
+  u_n6_ln/entry_packer/g_e4m3[2].u_encoder/U504/ZN (NOR2CV0_12TH40) 0.076925 4.587039 f
+  u_n6_ln/entry_packer/g_e4m3[2].u_encoder/U497/ZN (NOR2CV0_12TH40) 0.061306 4.648345 r
+  u_n6_ln/entry_packer/g_e4m3[2].u_encoder/U31/Z (CLKAND2V1_12TH40) 0.107801 4.756146 r
+  u_n6_ln/entry_packer/g_e4m3[2].u_encoder/U10/ZN (CLKNAND2V0_12TH40) 0.062130 4.818276 f
+  u_n6_ln/entry_packer/g_e4m3[2].u_encoder/U863/ZN (XNOR2V0_12TH40) 0.059164 4.877440 r
+  u_n6_ln/entry_packer/g_e4m3[2].u_encoder/U145/ZN (NOR2BV0_12TH40) 0.140773 5.018213 r
+  u_n6_ln/entry_packer/g_e4m3[2].u_encoder/U864/Z (XOR2V0_12TH40) 0.078665 5.096878 f
+  u_n6_ln/entry_packer/g_e4m3[2].u_encoder/U429/ZN (NOR4BV1_12TH40) 0.110141 5.207018 r
+  u_n6_ln/entry_packer/g_e4m3[2].u_encoder/U129/ZN (NAND4BBV0_12TH40) 0.073691 5.280710 f
+  u_n6_ln/entry_packer/g_e4m3[2].u_encoder/U119/ZN (NOR4CV1_12TH40) 0.079860 5.360569 r
+  u_n6_ln/entry_packer/g_e4m3[2].u_encoder/U116/ZN (NAND4BBV0_12TH40) 0.071890 5.432459 f
+  u_n6_ln/entry_packer/g_e4m3[2].u_encoder/U113/ZN (NOR4CV2_12TH40) 0.073470 5.505929 r
+  u_n6_ln/entry_packer/g_e4m3[2].u_encoder/U398/ZN (NAND4BBV0_12TH40) 0.067873 5.573803 f
+  u_n6_ln/entry_packer/g_e4m3[2].u_encoder/U416/ZN (NOR3CV2_12TH40) 0.066048 5.639851 r
+  u_n6_ln/entry_packer/g_e4m3[2].u_encoder/U107/ZN (NAND4BBV2_12TH40) 0.055408 5.695259 f
+  u_n6_ln/entry_packer/g_e4m3[2].u_encoder/U106/ZN (NOR2CV2_12TH40) 0.049183 5.744442 r
+  u_n6_ln/entry_packer/g_e4m3[2].u_encoder/U11/ZN (NOR2V2_12TH40) 0.036412 5.780854 f
+  u_n6_ln/entry_packer/g_e4m3[2].u_encoder/U959/ZN (CLKINV1_12TH40) 0.054217 5.835071 r
+  u_n6_ln/entry_packer/g_e4m3[2].u_encoder/U9/Z (AND2V2RD_12TH40) 0.070723 5.905794 r
+  u_n6_ln/entry_packer/g_e4m3[2].u_encoder/U1012/ZN (NAND2V2_12TH40) 0.042453 5.948246 f
+  u_n6_ln/entry_packer/g_e4m3[2].u_encoder/U408/ZN (OAI21V0_12TH40) 0.070859 6.019105 r
+  u_n6_ln/entry_packer/g_e4m3[2].u_encoder/U403/ZN (AOI21V1_12TH40) 0.050177 6.069282 f
+  u_n6_ln/entry_packer/g_e4m3[2].u_encoder/U402/Z (XOR2V0_12TH40) 0.069977 6.139259 f
+  u_n6_ln/entry_packer/g_e4m3[2].u_encoder/U5/Z (AO211V1_12TH40) 0.133160 6.272418 f
+  u_n6_ln/entry_packer/g_e4m3[2].u_encoder/code[7] (ln_q88_signed_e4m3_1) 0.000000 6.272418 f
+  u_n6_ln/entry_packer/U1536/ZN (NOR2CV2_12TH40)      0.194443   6.466862 r
+  u_n6_ln/entry_packer/U422/ZN (OAI21V0_12TH40)       0.124849   6.591711 f
+  u_n6_ln/entry_packer/entry_data_reg[263]/D (DRNQV0_12TH40) 0.000000 6.591711 f
+  data arrival time                                              6.591711
+
+  clock shared_quant_gated_clk (rise edge)            6.667000   6.667000
+  clock network delay (ideal)                         0.000000   6.667000
+  u_n6_ln/entry_packer/entry_data_reg[263]/CK (DRNQV0_12TH40) 0.000000 6.667000 r
+  library setup time                                  -0.074358  6.592642
+  data required time                                             6.592642
+  --------------------------------------------------------------------------
+  data required time                                             6.592642
+  data arrival time                                              -6.591711
+  --------------------------------------------------------------------------
+  slack (MET)                                                    0.000931
+
+
+  Startpoint: u_ffn1_gelu/active_reg
+              (rising edge-triggered flip-flop clocked by ffn1_gelu_gated_clk)
+  Endpoint: u_softmax/u_s2/u_recip/denominators_reg[0][7]
+            (rising edge-triggered flip-flop clocked by softmax_compute_gated_clk)
+  Path Group: softmax_compute_gated_clk
+  Path Type: max
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock ffn1_gelu_gated_clk (rise edge)               0.000000   0.000000
+  clock network delay (ideal)                         0.000000   0.000000
+  u_ffn1_gelu/active_reg/CK (DRNQV4_12TH40)           0.000000 # 0.000000 r
+  u_ffn1_gelu/active_reg/Q (DRNQV4_12TH40)            0.161627   0.161627 f
+  u_ffn1_gelu/U4727/ZN (CLKINV4_12TH40)               0.040048   0.201674 r
+  u_ffn1_gelu/U36/ZN (CLKINV2_12TH40)                 0.265632   0.467307 f
+  u_ffn1_gelu/start_ready_BAR (encoder_ffn1_gelu_stream) 0.000000 0.467307 f
+  u_n6_ln/ffn_owner (ln_q88_n5_shared_top)            0.000000   0.467307 f
+  u_n6_ln/U9/Z (CLKAND2V0_12TH40)                     0.253347   0.720654 f
+  u_n6_ln/ffn_fill_valid (ln_q88_n5_shared_top)       0.000000   0.720654 f
+  u_ffn1_gelu/shared_fill_valid (encoder_ffn1_gelu_stream) 0.000000 0.720654 f
+  u_ffn1_gelu/U4600/ZN (NAND2V2_12TH40)               0.047968   0.768621 r
+  u_ffn1_gelu/U1980/ZN (INV2SR_12TH40)                0.024093   0.792714 f
+  u_ffn1_gelu/fill_valid (encoder_ffn1_gelu_stream)   0.000000   0.792714 f
+  U2056/ZN (NOR2BV8_12TH40)                           0.077855   0.870568 f
+  U2019/ZN (NOR2V4_12TH40)                            0.181293   1.051861 r
+  U2052/ZN (NAND2V2_12TH40)                           0.108003   1.159863 f
+  u_activation_fill_arbiter/pack_valid (activation_fill_arbiter) 0.000000 1.159863 f
+  u_activation_fill_arbiter/U13/ZN (AOI21V1_12TH40)   0.080189   1.240053 r
+  u_activation_fill_arbiter/U16/ZN (OAI21V2_12TH40)   0.061543   1.301596 f
+  u_activation_fill_arbiter/U12/ZN (CLKNAND2V0_12TH40) 0.054617  1.356213 r
+  u_activation_fill_arbiter/U29/ZN (CLKINV0_12TH40)   0.344229   1.700442 f
+  u_activation_fill_arbiter/U10/Z (AO222V2_12TH40)    0.416166   2.116608 f
+  u_activation_fill_arbiter/U4/ZN (AOI22BBV1_12TH40)  0.116654   2.233262 r
+  u_activation_fill_arbiter/U15/Z (AND2V2RD_12TH40)   0.080472   2.313734 r
+  u_activation_fill_arbiter/softmax_ready (activation_fill_arbiter) 0.000000 2.313734 r
+  u_softmax/fill_ready (attention_softmax_s4_datapath) 0.000000  2.313734 r
+  u_softmax/u_entry_packer/fill_ready (softmax_mxfp8_entry_packer) 0.000000 2.313734 r
+  u_softmax/u_entry_packer/U316/ZN (NAND2BV2_12TH40)  0.081546   2.395280 r
+  u_softmax/u_entry_packer/U3/ZN (AOI21BV2_12TH40)    0.155904   2.551184 r
+  u_softmax/u_entry_packer/block_ready (softmax_mxfp8_entry_packer) 0.000000 2.551184 r
+  u_softmax/u_s2/block_ready (attention_softmax_s2_core) 0.000000 2.551184 r
+  u_softmax/u_s2/u_block_buffer/out_ready (softmax_probability_block_buffer) 0.000000 2.551184 r
+  u_softmax/u_s2/u_block_buffer/U16/ZN (NAND3CV2_12TH40) 0.100722 2.651906 f
+  u_softmax/u_s2/u_block_buffer/U35/ZN (AOI32V2_12TH40) 0.157552 2.809459 r
+  u_softmax/u_s2/u_block_buffer/in_ready (softmax_probability_block_buffer) 0.000000 2.809459 r
+  u_softmax/u_s2/u_normalize4/out_ready (softmax_normalize8_pipe) 0.000000 2.809459 r
+  u_softmax/u_s2/u_normalize4/U4/ZN (NAND2BV2_12TH40) 0.135408   2.944867 r
+  u_softmax/u_s2/u_normalize4/in_ready (softmax_normalize8_pipe) 0.000000 2.944867 r
+  u_softmax/u_s2/U67/Z (CLKAND2V2_12TH40)             0.767207   3.712074 r
+  u_softmax/u_s2/U6058/ZN (CLKNAND2V0_12TH40)         0.895689   4.607763 f
+  u_softmax/u_s2/U440/ZN (CLKNAND2V0_12TH40)          0.237819   4.845582 r
+  u_softmax/u_s2/U350/ZN (CLKNAND2V1_12TH40)          0.134272   4.979853 f
+  u_softmax/u_s2/U31/ZN (CLKINV2_12TH40)              0.135394   5.115247 r
+  u_softmax/u_s2/u_recip/start_valid (softmax_reciprocal_u53_x4) 0.000000 5.115247 r
+  u_softmax/u_s2/u_recip/U3862/ZN (NOR2XBV4_12TH40)   0.473270   5.588517 r
+  u_softmax/u_s2/u_recip/U14/ZN (CLKINV2_12TH40)      0.362329   5.950846 f
+  u_softmax/u_s2/u_recip/U254/ZN (CLKINV4_12TH40)     0.413024   6.363870 r
+  u_softmax/u_s2/u_recip/U3391/ZN (CLKNAND2V0_12TH40) 0.129616   6.493486 f
+  u_softmax/u_s2/u_recip/U3392/ZN (OAI21V0_12TH40)    0.088831   6.582318 r
+  u_softmax/u_s2/u_recip/denominators_reg[0][7]/D (DRNQV0_12TH40) 0.000000 6.582318 r
+  data arrival time                                              6.582318
+
+  clock softmax_compute_gated_clk (rise edge)         6.667000   6.667000
+  clock network delay (ideal)                         0.000000   6.667000
+  u_softmax/u_s2/u_recip/denominators_reg[0][7]/CK (DRNQV0_12TH40) 0.000000 6.667000 r
+  library setup time                                  -0.084628  6.582372
+  data required time                                             6.582372
+  --------------------------------------------------------------------------
+  data required time                                             6.582372
+  data arrival time                                              -6.582318
+  --------------------------------------------------------------------------
+  slack (MET)                                                    0.000054
+
+
+  Startpoint: u_softmax/u_s2/u_exp_fifo/u_even_ram/write_address_q_reg[0]
+              (rising edge-triggered flip-flop clocked by softmax_compute_gated_clk)
+  Endpoint: u_softmax/u_s2/u_exp_fifo/u_even_ram/g_bank[0].g_lane[0].u_ram
+            (rising edge-triggered flip-flop clocked by softmax_sram_write)
+  Path Group: softmax_sram_write
+  Path Type: max
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock softmax_compute_gated_clk (rise edge)         0.000000   0.000000
+  clock network delay (ideal)                         0.000000   0.000000
+  u_softmax/u_s2/u_exp_fifo/u_even_ram/write_address_q_reg[0]/CK (EDQV2_12TH40) 0.000000 # 0.000000 r
+  u_softmax/u_s2/u_exp_fifo/u_even_ram/write_address_q_reg[0]/Q (EDQV2_12TH40) 0.211232 0.211232 r
+  u_softmax/u_s2/u_exp_fifo/u_even_ram/g_bank[0].g_lane[0].u_ram/AB[0] (RAMTP128X16) 0.000000 0.211232 r
+  data arrival time                                              0.211232
+
+  clock softmax_sram_write (rise edge)                3.333500   3.333500
+  clock network delay (ideal)                         0.000000   3.333500
+  u_softmax/u_s2/u_exp_fifo/u_even_ram/g_bank[0].g_lane[0].u_ram/CLKB (RAMTP128X16) 0.000000 3.333500 r
+  library setup time                                  -0.298755  3.034745
+  data required time                                             3.034745
+  --------------------------------------------------------------------------
+  data required time                                             3.034745
+  data arrival time                                              -0.211232
+  --------------------------------------------------------------------------
+  slack (MET)                                                    2.823514
+
+
+1

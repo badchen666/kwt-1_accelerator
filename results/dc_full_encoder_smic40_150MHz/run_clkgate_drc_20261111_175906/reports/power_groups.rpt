@@ -1,0 +1,54 @@
+ 
+****************************************
+Report : power
+        -analysis_effort low
+Design : dma_parallel_top
+Version: O-2018.06-SP1
+Date   : Wed Nov 11 18:04:31 2026
+****************************************
+
+
+Library(s) Used:
+
+    scc40nll_vhsc40_hvt_tt_v1p1_25c_basic (File: /home/user005/asic_lib/SMIC40/S40/smic/SCC40NLL_VHSC40_HVT_V0.1/SCC40NLL_VHSC40_HVT_V0p1/liberty/1.1v/scc40nll_vhsc40_hvt_tt_v1p1_25c_basic.db)
+    shared_sram_512kbyte_boundary_tt_1p10v_25c (File: /home/user005/work/encoder_top_2mxe_2lane/encoder_top_2mxe_2lane/syn/dc/lib/shared_sram_512kbyte_boundary_tt_1p10v_25c.db)
+    RAMTP128X16_tt_1p10v_1p10v_25c (File: /home/user005/work/softmax_desgin/syn/smic40_macro/RAMTP128X16_tt_1p10v_1p10v_25c.db)
+    RAMSP128X16_tt_1p10v_1p10v_25c (File: /home/user005/work/mxfp8_mxe/parameterized_kn/syn/smic40_macro/RAMSP128X16_tt_1p10v_1p10v_25c.db)
+
+
+Operating Conditions: tt_v1p1_25c   Library: scc40nll_vhsc40_hvt_tt_v1p1_25c_basic
+Wire Load Model Mode: top
+
+
+Global Operating Voltage = 1.1  
+Power-specific unit information :
+    Voltage Units = 1V
+    Capacitance Units = 1.000000pf
+    Time Units = 1ns
+    Dynamic Power Units = 1mW    (derived from V,C,T units)
+    Leakage Power Units = 1uW
+
+
+                 Internal         Switching           Leakage            Total
+Power Group      Power            Power               Power              Power   (   %    )  Attrs
+--------------------------------------------------------------------------------------------------
+io_pad             0.0000            0.0000            0.0000            0.0000  (   0.00%)
+memory            12.0994        1.8311e-02           86.5048           12.2042  (   1.26%)
+black_box          0.0000        8.3420e-02            0.0000        8.3420e-02  (   0.01%)
+clock_network  -1.0516e+00          907.4672        1.3874e-04          906.4155 (  93.31%)
+register          50.0408            0.1674            4.0924           50.2121  (   5.17%)
+sequential         0.0000            0.0000            0.0000            0.0000  (   0.00%)
+combinational      1.3661            1.0719            4.1724            2.4422  (   0.25%)
+--------------------------------------------------------------------------------------------------
+Total             62.4547 mW       908.8082 mW        94.7697 uW       971.3574 mW
+
+
+
+
+  Net Switching Power  =  908.8082 mW (93.57%)
+  Cell Internal Power  =   62.4547 mW ( 6.43%)
+                         ---------
+  Total Dynamic Power  =  971.2629 mW (  100%)
+
+   Cell Leakage Power  =   94.7697 uW
+1

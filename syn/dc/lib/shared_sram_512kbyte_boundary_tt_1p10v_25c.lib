@@ -1,0 +1,77 @@
+library (shared_sram_512kbyte_boundary_tt_1p10v_25c) {
+    delay_model : table_lookup;
+    time_unit : "1ns";
+    voltage_unit : "1V";
+    current_unit : "1mA";
+    leakage_power_unit : "1nW";
+    capacitive_load_unit (1,pf);
+    default_input_pin_cap : 0.0;
+    default_inout_pin_cap : 0.0;
+    default_output_pin_cap : 0.0;
+    default_fanout_load : 0.0;
+
+    type (bus15) {
+        base_type : array;
+        data_type : bit;
+        bit_width : 15;
+        bit_from : 14;
+        bit_to : 0;
+    }
+    type (bus16) {
+        base_type : array;
+        data_type : bit;
+        bit_width : 16;
+        bit_from : 15;
+        bit_to : 0;
+    }
+    type (bus128) {
+        base_type : array;
+        data_type : bit;
+        bit_width : 128;
+        bit_from : 127;
+        bit_to : 0;
+    }
+
+    /* Interface-only model: no shared-SRAM area or internal timing is claimed.
+     * Address capacitance is RAMSP4096X16 bus(A), enable capacitance is pin(CEN),
+     * at TT / 1.10 V / 25 C.  Only the three boundary groups that triggered
+     * minimum-pin-capacitance checks are annotated. */
+    cell (shared_sram_512kbyte) {
+        area : 0;
+        is_macro_cell : true;
+
+        pin (clk)       { direction : input; }
+        pin (r0_en)     { direction : input; }
+        pin (r0_ready)  { direction : output; }
+        bus (r0_addr)   { bus_type : bus15; direction : input; }
+        bus (r0_rdata)  { bus_type : bus128; direction : output; }
+
+        pin (r1_en)     { direction : input; }
+        pin (r1_ready)  { direction : output; }
+        bus (r1_addr) {
+            bus_type : bus15;
+            direction : input;
+            capacitance : 0.001818;
+        }
+        bus (r1_rdata)  { bus_type : bus128; direction : output; }
+
+        pin (w0_en) {
+            direction : input;
+            capacitance : 0.002070;
+        }
+        pin (w0_ready)  { direction : output; }
+        bus (w0_addr)   { bus_type : bus15; direction : input; }
+        bus (w0_wdata)  { bus_type : bus128; direction : input; }
+        bus (w0_wstrb)  { bus_type : bus16; direction : input; }
+
+        pin (w1_en)     { direction : input; }
+        pin (w1_ready)  { direction : output; }
+        bus (w1_addr) {
+            bus_type : bus15;
+            direction : input;
+            capacitance : 0.001818;
+        }
+        bus (w1_wdata)  { bus_type : bus128; direction : input; }
+        bus (w1_wstrb)  { bus_type : bus16; direction : input; }
+    }
+}

@@ -274,3 +274,27 @@ DC 批次 `run_20261109_212431` 已通过，顶层为 `dma_parallel_top`，条�
 门控后五个生成时钟均受 6.667 ns 约束，QoR setup／hold 违例路径均为 0；132 个 `RAMSP128X16` 与 8 个 `RAMTP128X16` 数量不变。工艺、黑盒和 E203 边界与第 9.5 节一致，仍有 6 条 max-transition 报告项，不视为 signoff。
 
 完整报告：`results/dc_full_encoder_smic40_150MHz/saif_kwt1_12layer_clkgate/KWT1十二层模块级门控功耗报告.md`；审计状态为 `KWT1_12LAYER_CLKGATE_POWER_AUDIT_PASS`，机器可读结果位于同目录 `verification_summary.json`。
+
+### 9.7 完整时钟网络功耗修正（2026-11-10）
+
+第 9.5 节 171.730 mW 与第 9.6 节原始 487.136 mW 都受 DC 高扇出简化负载影响，不再作为总功耗结果。诊断发现门控版根时钟和五个门控时钟均被赋予 1000 pF 合成负载。现已在两版 DDC 读取前统一设置 `high_fanout_net_threshold=0`，保留全部 `clock_network`，按完整引脚电容和 wire-load 重新计算。该结果仍是 pre-CTS 估算，不是布局后时钟树 signoff。
+
+| 完整 AI Engine 指标 | 未门控 | 五域门控 | 变化 |
+| --- | ---: | ---: | ---: |
+| **总功耗（含时钟网络）** | **84.0208 mW** | **62.4336 mW** | **−21.5872 mW／−25.692686%** |
+| 其中 clock_network | 3.2041 mW | 2.7526 mW | −0.4515 mW／−14.091320% |
+| 非时钟分布部分 | 80.8167 mW | 59.6810 mW | −21.1357 mW／−26.152639% |
+| 单层 E203 窗口完整能耗 | 32.490843 µJ | 24.143073 µJ | −8.347770 µJ |
+| **十二层完整能耗** | **389.890120 µJ** | **289.716877 µJ** | **−100.173243 µJ** |
+
+修正后未门控根时钟负载为 33.654 pF；门控后根时钟与五个门控时钟合计 33.675 pF，两者基本一致，验证负载仅被拆分而没有重复复制。两版最终日志均无 Error。功能周期、面积、SRAM 数量和 SAIF 覆盖率与第 9.6 节一致，十二层完整推理吞吐率保持 215.498664 task/s。
+
+功耗边界按确定要求仅包含 AI Engine 及其 132 个 RAMSP128X16、8 个 RAMTP128X16，不包含 E203、任务序列器和 512 KiB 共享 SRAM。正式结果以 `results/dc_full_encoder_smic40_150MHz/saif_kwt1_12layer_clkgate_complete_clock/verification_summary.json` 为准，独立审计状态为 `KWT1_12LAYER_COMPLETE_CLOCK_POWER_AUDIT_PASS`。
+
+### 9.8 增量 DRC 修复与功耗复核（2026-11-11）
+
+在不修改算子 RTL 数据通路、不放宽设计规则或时钟约束的前提下，对门控版映射网表执行两轮增量 DRC 修复。共享 SRAM 黑盒改用接口 Liberty 模型，以 RAMSP4096X16 的真实输入引脚电容描述 30 条地址网络和 1 条写使能网络，替代不能计入 `min_capacitance` 检查的普通网络 `set_load`。
+
+最终 `max_transition`、`max_capacitance`、`min_capacitance` 均为 0 条；setup／hold 违例路径和 TNS 均为 0，最差 setup WNS 为 +0.000016 ns，最差 hold WNS 为 +0.049184 ns。总面积由 1.038089280126 mm² 变为 **1.038408799330 mm²**，增加 0.030780%。
+
+使用十二层真实 SAIF 和同一边界模型复算完整时钟网络功耗，结果为 **61.3499 mW**，十二层 696060 cycles／4.6404 ms 对应 **284.688076 µJ**。功能 RTL 未变，但新映射网表尚未重新执行门级功能仿真；结果仍属于 pre-layout 估算。完整证据见 `results/dc_full_encoder_smic40_150MHz/DRC修复与十二层SAIF功耗复核报告.md`。

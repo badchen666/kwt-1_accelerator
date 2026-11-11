@@ -1,0 +1,233 @@
+ 
+****************************************
+Report : timing
+        -path full
+        -delay min
+        -max_paths 1
+Design : dma_parallel_top
+Version: O-2018.06-SP1
+Date   : Wed Nov 11 18:08:02 2026
+****************************************
+
+ # A fanout number of 1000 was used for high fanout net computations.
+
+Operating Conditions: tt_v1p1_25c   Library: scc40nll_vhsc40_hvt_tt_v1p1_25c_basic
+Wire Load Model Mode: top
+
+  Startpoint: mxe_result_fmt
+              (input port clocked by clk)
+  Endpoint: u_softmax/u_output_select/result_mode_reg
+            (rising edge-triggered flip-flop clocked by clk)
+  Path Group: clk
+  Path Type: min
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock clk (rise edge)                               0.000000   0.000000
+  clock network delay (ideal)                         0.000000   0.000000
+  input external delay                                0.100000   0.100000 f
+  mxe_result_fmt (in)                                 0.000062   0.100062 f
+  u_softmax/cfg_result_fmt (attention_softmax_s4_datapath) 0.000000 0.100062 f
+  u_softmax/u_output_select/cfg_result_fmt (mxe_result_output_select) 0.000000 0.100062 f
+  u_softmax/u_output_select/result_mode_reg/D (EDRNQNV2_12TH40) 0.000000 0.100062 f
+  data arrival time                                              0.100062
+
+  clock clk (rise edge)                               0.000000   0.000000
+  clock network delay (ideal)                         0.000000   0.000000
+  clock uncertainty                                   0.050000   0.050000
+  u_softmax/u_output_select/result_mode_reg/CK (EDRNQNV2_12TH40) 0.000000 0.050000 r
+  library hold time                                   -0.001407  0.048593
+  data required time                                             0.048593
+  --------------------------------------------------------------------------
+  data required time                                             0.048593
+  data arrival time                                              -0.100062
+  --------------------------------------------------------------------------
+  slack (MET)                                                    0.051469
+
+
+  Startpoint: ffn1_dst_entry[1]
+              (input port clocked by clk)
+  Endpoint: u_ffn1_gelu/dst_entry_reg[1]
+            (rising edge-triggered flip-flop clocked by ffn1_gelu_gated_clk)
+  Path Group: ffn1_gelu_gated_clk
+  Path Type: min
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock clk (rise edge)                               0.000000   0.000000
+  clock network delay (ideal)                         0.000000   0.000000
+  input external delay                                0.100000   0.100000 f
+  ffn1_dst_entry[1] (in)                              0.000031   0.100031 f
+  u_ffn1_gelu/cfg_dst_entry[1] (encoder_ffn1_gelu_stream) 0.000000 0.100031 f
+  u_ffn1_gelu/dst_entry_reg[1]/D (EDRNQV2_12TH40)     0.000000   0.100031 f
+  data arrival time                                              0.100031
+
+  clock ffn1_gelu_gated_clk (rise edge)               0.000000   0.000000
+  clock network delay (ideal)                         0.000000   0.000000
+  u_ffn1_gelu/dst_entry_reg[1]/CK (EDRNQV2_12TH40)    0.000000   0.000000 r
+  library hold time                                   -0.003813  -0.003813
+  data required time                                             -0.003813
+  --------------------------------------------------------------------------
+  data required time                                             -0.003813
+  data arrival time                                              -0.100031
+  --------------------------------------------------------------------------
+  slack (MET)                                                    0.103844
+
+
+  Startpoint: u_n6_ln/core/rsqrt_scheduler/lut/constant_s0_reg
+              (rising edge-triggered flip-flop clocked by ln_core_gated_clk)
+  Endpoint: u_n6_ln/core/rsqrt_scheduler/lut/constant_s1_reg
+            (rising edge-triggered flip-flop clocked by ln_core_gated_clk)
+  Path Group: ln_core_gated_clk
+  Path Type: min
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock ln_core_gated_clk (rise edge)                 0.000000   0.000000
+  clock network delay (ideal)                         0.000000   0.000000
+  u_n6_ln/core/rsqrt_scheduler/lut/constant_s0_reg/CK (DRNQV0_12TH40) 0.000000 # 0.000000 r
+  u_n6_ln/core/rsqrt_scheduler/lut/constant_s0_reg/Q (DRNQV0_12TH40) 0.201617 0.201617 f
+  u_n6_ln/core/rsqrt_scheduler/lut/constant_s1_reg/D (DRNQV0_12TH40) 0.000000 0.201617 f
+  data arrival time                                              0.201617
+
+  clock ln_core_gated_clk (rise edge)                 0.000000   0.000000
+  clock network delay (ideal)                         0.000000   0.000000
+  u_n6_ln/core/rsqrt_scheduler/lut/constant_s1_reg/CK (DRNQV0_12TH40) 0.000000 0.000000 r
+  library hold time                                   -0.006770  -0.006770
+  data required time                                             -0.006770
+  --------------------------------------------------------------------------
+  data required time                                             -0.006770
+  data arrival time                                              -0.201617
+  --------------------------------------------------------------------------
+  slack (MET)                                                    0.208386
+
+
+  Startpoint: u_activation_adapter/u_entry_adapter/fill_scale_reg[15]
+              (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: u_mxe/u_activation_reuse_buffer/g_lane_group[0].u_bank0/g_macro[32].u_ram
+            (rising edge-triggered flip-flop clocked by mxe_gated_clk)
+  Path Group: mxe_gated_clk
+  Path Type: min
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock clk (rise edge)                               0.000000   0.000000
+  clock network delay (ideal)                         0.000000   0.000000
+  u_activation_adapter/u_entry_adapter/fill_scale_reg[15]/CK (DRNQV0_12TH40) 0.000000 # 0.000000 r
+  u_activation_adapter/u_entry_adapter/fill_scale_reg[15]/Q (DRNQV0_12TH40) 0.207481 0.207481 f
+  u_activation_adapter/u_entry_adapter/fill_scale[15] (dma_weight_adapter_00080000_2) 0.000000 0.207481 f
+  u_activation_adapter/fill_scale[15] (dma_activation_adapter) 0.000000 0.207481 f
+  u_activation_fill_arbiter/dma_scale[15] (activation_fill_arbiter) 0.000000 0.207481 f
+  u_activation_fill_arbiter/U21/Z (AO22V0_12TH40)     0.094122   0.301603 f
+  u_activation_fill_arbiter/fill_scale[15] (activation_fill_arbiter) 0.000000 0.301603 f
+  u_mxe/scale_activation_in[15] (mxfp8_4mxe_top_K_MAX128_N_MAX64_NUM_MXE2_MXE_LANES2) 0.000000 0.301603 f
+  u_mxe/u_activation_reuse_buffer/wr_scale_weight[15] (mxfp8_weight_cache_LANES2_BLOCK_FP8_NUM32_DEPTH128_ADDR_W7_1) 0.000000 0.301603 f
+  u_mxe/u_activation_reuse_buffer/g_lane_group[0].u_bank0/din[527] (mxfp8_weight_cache_sram_LANES2_ENTRY_W264_ADDR_W7_DEPTH128_3) 0.000000 0.301603 f
+  u_mxe/u_activation_reuse_buffer/g_lane_group[0].u_bank0/g_macro[32].u_ram/D[15] (RAMSP128X16) 0.000000 0.301603 f
+  data arrival time                                              0.301603
+
+  clock mxe_gated_clk (rise edge)                     0.000000   0.000000
+  clock network delay (ideal)                         0.000000   0.000000
+  u_mxe/u_activation_reuse_buffer/g_lane_group[0].u_bank0/g_macro[32].u_ram/CLK (RAMSP128X16) 0.000000 0.000000 r
+  library hold time                                   0.252419   0.252419
+  data required time                                             0.252419
+  --------------------------------------------------------------------------
+  data required time                                             0.252419
+  data arrival time                                              -0.301603
+  --------------------------------------------------------------------------
+  slack (MET)                                                    0.049184
+
+
+  Startpoint: n6_dst_bank
+              (input port clocked by clk)
+  Endpoint: u_n6_ln/entry_packer/work_bank_reg
+            (rising edge-triggered flip-flop clocked by shared_quant_gated_clk)
+  Path Group: shared_quant_gated_clk
+  Path Type: min
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock clk (rise edge)                               0.000000   0.000000
+  clock network delay (ideal)                         0.000000   0.000000
+  input external delay                                0.100000   0.100000 f
+  n6_dst_bank (in)                                    0.000033   0.100033 f
+  u_n6_ln/dst_bank (ln_q88_n5_shared_top)             0.000000   0.100033 f
+  u_n6_ln/U1315/ZN (CLKNAND2V0_12TH40)                0.022048   0.122081 r
+  u_n6_ln/U1316/Z (AO1B2V0_12TH40)                    0.037032   0.159113 f
+  u_n6_ln/entry_packer/dst_bank (ln_gelu_q88_mxfp8_entry_packer) 0.000000 0.159113 f
+  u_n6_ln/entry_packer/U1413/Z (AO22V0_12TH40)        0.095063   0.254176 f
+  u_n6_ln/entry_packer/work_bank_reg/D (DRNQV0_12TH40) 0.000000  0.254176 f
+  data arrival time                                              0.254176
+
+  clock shared_quant_gated_clk (rise edge)            0.000000   0.000000
+  clock network delay (ideal)                         0.000000   0.000000
+  u_n6_ln/entry_packer/work_bank_reg/CK (DRNQV0_12TH40) 0.000000 0.000000 r
+  library hold time                                   -0.005070  -0.005070
+  data required time                                             -0.005070
+  --------------------------------------------------------------------------
+  data required time                                             -0.005070
+  data arrival time                                              -0.254176
+  --------------------------------------------------------------------------
+  slack (MET)                                                    0.259246
+
+
+  Startpoint: softmax_dst_bank
+              (input port clocked by clk)
+  Endpoint: u_softmax/u_entry_packer/work_bank_reg
+            (rising edge-triggered flip-flop clocked by softmax_compute_gated_clk)
+  Path Group: softmax_compute_gated_clk
+  Path Type: min
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock clk (rise edge)                               0.000000   0.000000
+  clock network delay (ideal)                         0.000000   0.000000
+  input external delay                                0.100000   0.100000 r
+  softmax_dst_bank (in)                               0.000038   0.100038 r
+  u_softmax/dst_bank (attention_softmax_s4_datapath)  0.000000   0.100038 r
+  u_softmax/u_entry_packer/dst_bank (softmax_mxfp8_entry_packer) 0.000000 0.100038 r
+  u_softmax/u_entry_packer/U1356/Z (AO22V0_12TH40)    0.064286   0.164324 r
+  u_softmax/u_entry_packer/work_bank_reg/D (DRNQV0_12TH40) 0.000000 0.164324 r
+  data arrival time                                              0.164324
+
+  clock softmax_compute_gated_clk (rise edge)         0.000000   0.000000
+  clock network delay (ideal)                         0.000000   0.000000
+  u_softmax/u_entry_packer/work_bank_reg/CK (DRNQV0_12TH40) 0.000000 0.000000 r
+  library hold time                                   -0.021566  -0.021566
+  data required time                                             -0.021566
+  --------------------------------------------------------------------------
+  data required time                                             -0.021566
+  data arrival time                                              -0.164324
+  --------------------------------------------------------------------------
+  slack (MET)                                                    0.185889
+
+
+  Startpoint: u_softmax/u_s2/u_exp_fifo/u_even_ram/write_data_q_reg[0]
+              (rising edge-triggered flip-flop clocked by softmax_compute_gated_clk)
+  Endpoint: u_softmax/u_s2/u_exp_fifo/u_even_ram/g_bank[0].g_lane[0].u_ram
+            (rising edge-triggered flip-flop clocked by softmax_sram_write)
+  Path Group: softmax_sram_write
+  Path Type: min
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock softmax_compute_gated_clk (rise edge)         6.667000   6.667000
+  clock network delay (ideal)                         0.000000   6.667000
+  u_softmax/u_s2/u_exp_fifo/u_even_ram/write_data_q_reg[0]/CK (EDQV2_12TH40) 0.000000 # 6.667000 r
+  u_softmax/u_s2/u_exp_fifo/u_even_ram/write_data_q_reg[0]/Q (EDQV2_12TH40) 0.197532 6.864532 f
+  u_softmax/u_s2/u_exp_fifo/u_even_ram/g_bank[0].g_lane[0].u_ram/DB[0] (RAMTP128X16) 0.000000 6.864532 f
+  data arrival time                                              6.864532
+
+  clock softmax_sram_write (rise edge)                3.333500   3.333500
+  clock network delay (ideal)                         0.000000   3.333500
+  u_softmax/u_s2/u_exp_fifo/u_even_ram/g_bank[0].g_lane[0].u_ram/CLKB (RAMTP128X16) 0.000000 3.333500 r
+  library hold time                                   0.253583   3.587083
+  data required time                                             3.587083
+  --------------------------------------------------------------------------
+  data required time                                             3.587083
+  data arrival time                                              -6.864532
+  --------------------------------------------------------------------------
+  slack (MET)                                                    3.277449
+
+
+1

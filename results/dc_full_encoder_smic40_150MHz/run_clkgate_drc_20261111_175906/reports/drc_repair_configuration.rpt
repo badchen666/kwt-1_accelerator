@@ -1,0 +1,11 @@
+BASE_DDC=/home/user005/work/encoder_top_2mxe_2lane/encoder_top_2mxe_2lane/results/dc_full_encoder_smic40_150MHz/run_clkgate_drc_20261111_174505/netlist/dma_parallel_top.ddc
+BASE_SDC=/home/user005/work/encoder_top_2mxe_2lane/encoder_top_2mxe_2lane/results/dc_full_encoder_smic40_150MHz/run_clkgate_drc_20261111_174505/netlist/dma_parallel_top.sdc
+METHOD=compile_ultra -incremental -no_autoungroup
+SHARED_SRAM_ADDRESS_LOAD_PF=0.001818
+SHARED_SRAM_ENABLE_LOAD_PF=0.002070
+LOAD_MODEL=RAMSP4096X16 TT 1.10V 25C bus(A) and pin(CEN) as Liberty input pins
+SHARED_SRAM_AREA=black_box_excluded_zero_area_interface_model
+STD_DB=/home/user005/asic_lib/SMIC40/S40/smic/SCC40NLL_VHSC40_HVT_V0.1/SCC40NLL_VHSC40_HVT_V0p1/liberty/1.1v/scc40nll_vhsc40_hvt_tt_v1p1_25c_basic.db
+RAMSP_DB=/home/user005/work/mxfp8_mxe/parameterized_kn/syn/smic40_macro/RAMSP128X16_tt_1p10v_1p10v_25c.db
+RAMTP_DB=/home/user005/work/softmax_desgin/syn/smic40_macro/RAMTP128X16_tt_1p10v_1p10v_25c.db
+SHARED_SRAM_DB=/home/user005/work/encoder_top_2mxe_2lane/encoder_top_2mxe_2lane/syn/dc/lib/shared_sram_512kbyte_boundary_tt_1p10v_25c.db

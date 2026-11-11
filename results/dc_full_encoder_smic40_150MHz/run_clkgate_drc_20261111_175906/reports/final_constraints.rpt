@@ -1,0 +1,22 @@
+Information: Updating design information... (UID-85)
+Warning: Design 'dma_parallel_top' contains 7 high-fanout nets. A fanout number of 1000 will be used for delay calculations involving these nets. (TIM-134)
+ 
+****************************************
+Report : constraint
+        -all_violators
+Design : dma_parallel_top
+Version: O-2018.06-SP1
+Date   : Wed Nov 11 18:04:23 2026
+****************************************
+
+
+   max_leakage_power
+
+                             Required        Actual
+   Design                   Leakage Power  Leakage Power     Slack
+   -----------------------------------------------------------------
+   dma_parallel_top         0.000000       96.765106      -96.765106
+                                                                    (VIOLATED)
+
+
+1

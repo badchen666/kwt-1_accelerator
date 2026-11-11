@@ -1,0 +1,33 @@
+ 
+****************************************
+Report : area
+Design : dma_parallel_top
+Version: O-2018.06-SP1
+Date   : Wed Nov 11 18:04:29 2026
+****************************************
+
+Library(s) Used:
+
+    scc40nll_vhsc40_hvt_tt_v1p1_25c_basic (File: /home/user005/asic_lib/SMIC40/S40/smic/SCC40NLL_VHSC40_HVT_V0.1/SCC40NLL_VHSC40_HVT_V0p1/liberty/1.1v/scc40nll_vhsc40_hvt_tt_v1p1_25c_basic.db)
+    shared_sram_512kbyte_boundary_tt_1p10v_25c (File: /home/user005/work/encoder_top_2mxe_2lane/encoder_top_2mxe_2lane/syn/dc/lib/shared_sram_512kbyte_boundary_tt_1p10v_25c.db)
+    RAMTP128X16_tt_1p10v_1p10v_25c (File: /home/user005/work/softmax_desgin/syn/smic40_macro/RAMTP128X16_tt_1p10v_1p10v_25c.db)
+    RAMSP128X16_tt_1p10v_1p10v_25c (File: /home/user005/work/mxfp8_mxe/parameterized_kn/syn/smic40_macro/RAMSP128X16_tt_1p10v_1p10v_25c.db)
+
+Number of ports:                       139680
+Number of nets:                        422741
+Number of cells:                       285513
+Number of combinational cells:         228198
+Number of sequential cells:             53259
+Number of macros/black boxes:             141
+Number of buf/inv:                      32667
+Number of references:                      68
+
+Combinational area:             364056.220478
+Buf/Inv area:                    21540.574167
+Noncombinational area:          282159.710688
+Macro/Black Box area:           392192.868164
+Net Interconnect area:      undefined  (No wire load specified)
+
+Total cell area:               1038408.799330
+Total area:                 undefined
+1

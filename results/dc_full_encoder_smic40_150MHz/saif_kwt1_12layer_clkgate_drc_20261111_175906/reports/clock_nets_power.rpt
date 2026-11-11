@@ -1,0 +1,87 @@
+Information: Propagating switching activity (low effort zero delay simulation). (PWR-6)
+Warning: Invalid switching activity annotation on constant net(s) is being ignored. (PWR-421)
+Warning: The derived static probability value (0.500000) for the clock net 'u_n6_ln/shared_quant_clk' conflicts with the annotated value (0.161139). Using the annotated value. (PWR-12)
+Warning: The derived toggle rate value (0.299985) for the clock net 'u_n6_ln/shared_quant_clk' conflicts with the annotated value (0.096667). Using the annotated value. (PWR-12)
+Warning: The derived static probability value (0.500000) for the clock net 'u_n6_ln/ln_core_clk' conflicts with the annotated value (0.152112). Using the annotated value. (PWR-12)
+Warning: The derived toggle rate value (0.299985) for the clock net 'u_n6_ln/ln_core_clk' conflicts with the annotated value (0.091249). Using the annotated value. (PWR-12)
+Warning: The derived static probability value (0.500000) for the clock net 'u_softmax/softmax_compute_clk' conflicts with the annotated value (0.044516). Using the annotated value. (PWR-12)
+Warning: The derived toggle rate value (0.299985) for the clock net 'u_softmax/softmax_compute_clk' conflicts with the annotated value (0.026704). Using the annotated value. (PWR-12)
+Warning: The derived static probability value (0.500000) for the clock net 'mxe_clk' conflicts with the annotated value (0.459343). Using the annotated value. (PWR-12)
+Warning: The derived toggle rate value (0.299985) for the clock net 'mxe_clk' conflicts with the annotated value (0.275551). Using the annotated value. (PWR-12)
+Warning: The derived static probability value (0.500000) for the clock net 'ffn1_clk' conflicts with the annotated value (0.111303). Using the annotated value. (PWR-12)
+Warning: The derived toggle rate value (0.299985) for the clock net 'ffn1_clk' conflicts with the annotated value (0.066768). Using the annotated value. (PWR-12)
+Warning: Design has unannotated sequential cell outputs. (PWR-415)
+ 
+****************************************
+Report : power
+        -net
+        -analysis_effort low
+        -verbose
+        -sort_mode net_switching_power
+        -only
+Design : dma_parallel_top
+Version: O-2018.06-SP1
+Date   : Wed Nov 11 18:06:07 2026
+****************************************
+
+
+Library(s) Used:
+
+    scc40nll_vhsc40_hvt_tt_v1p1_25c_basic (File: /home/user005/asic_lib/SMIC40/S40/smic/SCC40NLL_VHSC40_HVT_V0.1/SCC40NLL_VHSC40_HVT_V0p1/liberty/1.1v/scc40nll_vhsc40_hvt_tt_v1p1_25c_basic.db)
+    shared_sram_512kbyte_boundary_tt_1p10v_25c (File: /home/user005/work/encoder_top_2mxe_2lane/encoder_top_2mxe_2lane/syn/dc/lib/shared_sram_512kbyte_boundary_tt_1p10v_25c.db)
+    RAMTP128X16_tt_1p10v_1p10v_25c (File: /home/user005/work/softmax_desgin/syn/smic40_macro/RAMTP128X16_tt_1p10v_1p10v_25c.db)
+    RAMSP128X16_tt_1p10v_1p10v_25c (File: /home/user005/work/mxfp8_mxe/parameterized_kn/syn/smic40_macro/RAMSP128X16_tt_1p10v_1p10v_25c.db)
+
+
+Operating Conditions: tt_v1p1_25c   Library: scc40nll_vhsc40_hvt_tt_v1p1_25c_basic
+Wire Load Model Mode: top
+
+
+Global Operating Voltage = 1.1  
+Power-specific unit information :
+    Voltage Units = 1V
+    Capacitance Units = 1.000000pf
+    Time Units = 1ns
+    Dynamic Power Units = 1mW    (derived from V,C,T units)
+    Leakage Power Units = 1uW
+
+
+
+  Attributes
+  ----------
+      a  -  Switching activity information annotated on net
+      d  -  Default switching activity information on net
+
+                             Total      Static   Toggle   Switching
+Net                          Net Load   Prob.    Rate     Power      Attrs
+--------------------------------------------------------------------------------
+clk                           12.064    0.500    0.3000      2.1894  a
+mxe_clk                        5.842    0.459    0.2756      0.9739  a
+ffn1_clk                       5.457    0.111    0.0668      0.2204  a
+u_softmax/softmax_compute_clk   6.690   0.045    0.0267      0.1081  a
+u_n6_ln/shared_quant_clk       1.773    0.161    0.0967      0.1037  a
+u_n6_ln/ln_core_clk            1.852    0.152    0.0912      0.1022  a
+--------------------------------------------------------------------------------
+Total (6 nets)                                               3.6978 mW
+
+
+
+  Attributes
+  ----------
+      a  -  Switching activity information annotated on net
+      d  -  Default switching activity information on net
+      m  -  Multiply-driven net
+
+                          Net         Driver     Tot Dynamic     Driver
+                          Switching   Internal   Power           Leakage
+Net                       Power       Power      (% Net/Tot)     Power    Attrs
+--------------------------------------------------------------------------------
+clk                          2.1894     0.0000     2.189 (100%)    0.0000   a
+mxe_clk                      0.9739  -5.483e-04    0.973 (100%)    0.0000   a
+ffn1_clk                     0.2204  -1.131e-04    0.220 (100%)    0.0000   a
+u_softmax/softmax_compute_clk    0.1081 -6.716e-05    0.108 (100%)    0.0000 a
+u_n6_ln/shared_quant_clk     0.1037  8.660e-05     0.104 (100%)    0.0000   a
+u_n6_ln/ln_core_clk          0.1022  7.679e-05     0.102 (100%)    0.0000   a
+--------------------------------------------------------------------------------
+Totals (6 nets)              3.698mW  -565.190nW   3.697mW (100%) 122.883pW
+1

@@ -1,0 +1,161 @@
+ 
+****************************************
+Report : qor
+Design : dma_parallel_top
+Version: O-2018.06-SP1
+Date   : Wed Nov 11 18:04:26 2026
+****************************************
+
+
+  Timing Path Group 'clk'
+  -----------------------------------
+  Levels of Logic:              75.00
+  Critical Path Length:          6.52
+  Critical Path Slack:           0.00
+  Critical Path Clk Period:      6.67
+  Total Negative Slack:          0.00
+  No. of Violating Paths:        0.00
+  Worst Hold Violation:          0.00
+  Total Hold Violation:          0.00
+  No. of Hold Violations:        0.00
+  -----------------------------------
+
+  Timing Path Group 'ffn1_gelu_gated_clk'
+  -----------------------------------
+  Levels of Logic:              35.00
+  Critical Path Length:          6.55
+  Critical Path Slack:           0.01
+  Critical Path Clk Period:      6.67
+  Total Negative Slack:          0.00
+  No. of Violating Paths:        0.00
+  Worst Hold Violation:          0.00
+  Total Hold Violation:          0.00
+  No. of Hold Violations:        0.00
+  -----------------------------------
+
+  Timing Path Group 'ln_core_gated_clk'
+  -----------------------------------
+  Levels of Logic:              45.00
+  Critical Path Length:          6.60
+  Critical Path Slack:           0.00
+  Critical Path Clk Period:      6.67
+  Total Negative Slack:          0.00
+  No. of Violating Paths:        0.00
+  Worst Hold Violation:          0.00
+  Total Hold Violation:          0.00
+  No. of Hold Violations:        0.00
+  -----------------------------------
+
+  Timing Path Group 'mxe_gated_clk'
+  -----------------------------------
+  Levels of Logic:              70.00
+  Critical Path Length:          6.54
+  Critical Path Slack:           0.00
+  Critical Path Clk Period:      6.67
+  Total Negative Slack:          0.00
+  No. of Violating Paths:        0.00
+  Worst Hold Violation:          0.00
+  Total Hold Violation:          0.00
+  No. of Hold Violations:        0.00
+  -----------------------------------
+
+  Timing Path Group 'shared_quant_gated_clk'
+  -----------------------------------
+  Levels of Logic:              65.00
+  Critical Path Length:          6.59
+  Critical Path Slack:           0.00
+  Critical Path Clk Period:      6.67
+  Total Negative Slack:          0.00
+  No. of Violating Paths:        0.00
+  Worst Hold Violation:          0.00
+  Total Hold Violation:          0.00
+  No. of Hold Violations:        0.00
+  -----------------------------------
+
+  Timing Path Group 'softmax_compute_gated_clk'
+  -----------------------------------
+  Levels of Logic:              30.00
+  Critical Path Length:          6.58
+  Critical Path Slack:           0.00
+  Critical Path Clk Period:      6.67
+  Total Negative Slack:          0.00
+  No. of Violating Paths:        0.00
+  Worst Hold Violation:          0.00
+  Total Hold Violation:          0.00
+  No. of Hold Violations:        0.00
+  -----------------------------------
+
+  Timing Path Group 'softmax_sram_write'
+  -----------------------------------
+  Levels of Logic:               0.00
+  Critical Path Length:          0.21
+  Critical Path Slack:           2.82
+  Critical Path Clk Period:      6.67
+  Total Negative Slack:          0.00
+  No. of Violating Paths:        0.00
+  Worst Hold Violation:          0.00
+  Total Hold Violation:          0.00
+  No. of Hold Violations:        0.00
+  -----------------------------------
+
+
+  Cell Count
+  -----------------------------------
+  Hierarchical Cell Count:       3915
+  Hierarchical Port Count:     133811
+  Leaf Cell Count:             279485
+  Buf/Inv Cell Count:           32667
+  Buf Cell Count:                1387
+  Inv Cell Count:               31280
+  CT Buf/Inv Cell Count:            4
+  Combinational Cell Count:    228198
+  Sequential Cell Count:        51146
+  Macro Count:                    141
+  -----------------------------------
+
+
+  Area
+  -----------------------------------
+  Combinational Area:   364056.220478
+  Noncombinational Area: 282159.710688
+  Buf/Inv Area:          21540.574167
+  Total Buffer Area:          1434.17
+  Total Inverter Area:       20106.41
+  Macro/Black Box Area: 392192.868164
+  Net Area:                  0.000000
+  -----------------------------------
+  Cell Area:           1038408.799330
+  Design Area:         1038408.799330
+
+
+  Design Rules
+  -----------------------------------
+  Total Number of Nets:        299056
+  Nets With Violations:             0
+  Max Trans Violations:             0
+  Max Cap Violations:               0
+  -----------------------------------
+
+
+  Hostname: server
+
+  Compile CPU Statistics
+  -----------------------------------------
+  Resource Sharing:                    0.14
+  Logic Optimization:                 12.14
+  Mapping Optimization:              102.05
+  -----------------------------------------
+  Overall Compile Time:              284.70
+  Overall Compile Wall Clock Time:   286.25
+
+  --------------------------------------------------------------------
+
+  Design  WNS: 0.00  TNS: 0.00  Number of Violating Paths: 0
+
+
+  Design (Hold)  WNS: 0.00  TNS: 0.00  Number of Violating Paths: 0
+
+  --------------------------------------------------------------------
+
+
+1
