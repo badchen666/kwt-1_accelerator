@@ -571,8 +571,19 @@ module dma_parallel_top (
         .cfg_priority(quant_rd_priority), .protocol_error(quant_adapter_error)
     );
 
+    wire n6_stream_idle_clk,quant_pipeline_idle_clk;
+    encoder_idle_gate_bundle u_idle_gate_bundle (
+        .clk(clk),.rst_n(rst_n),.n6_start_valid(n6_start_valid),.n6_busy(n6_busy),
+        .mxe_valid_in(mxe_valid_in),.acc_valid(dbg_mxe_acc65_valid),
+        .n6_mem_resp_valid(n6_stream_rd_resp_valid),.n6_result_done(n6_result_done),.n6_done_valid(n6_done_valid),
+        .quant_req_valid(quant_req_valid),.quant_busy(quant_busy),.quant_resp_valid(q_resp_valid),
+        .data_wr_valid(data_wr_valid),.scale_wr_valid(scale_wr_valid),.quant_done_valid(quant_done_valid),
+        .pack_start_valid(pack_start_valid),.pack_busy(pack_busy),.pack_abort(pack_abort),
+        .pack_fill_valid(pack_fill_valid),.pack_done_valid(pack_done_valid),
+        .n6_stream_clk(n6_stream_idle_clk),.quant_pipeline_clk(quant_pipeline_idle_clk));
+
     fp32_mxfp8_block_quantizer u_quantizer (
-        .clk(clk), .rst_n(rst_n),
+        .clk(quant_pipeline_idle_clk), .rst_n(rst_n),
         .req_valid(quant_req_valid), .req_ready(quant_req_ready),
         .req_src_addr(quant_req_src_addr), .req_dst_data_addr(quant_req_dst_data_addr),
         .req_dst_scale_addr(quant_req_dst_scale_addr), .req_valid_len(quant_req_valid_len),
@@ -591,7 +602,7 @@ module dma_parallel_top (
     );
 
     dma_quant_buffer_packer u_packer (
-        .clk(clk), .rst_n(rst_n),
+        .clk(quant_pipeline_idle_clk), .rst_n(rst_n),
         .start_valid(pack_start_valid), .start_ready(pack_start_ready),
         .cfg_block_count(pack_block_count), .cfg_dst_is_weight(pack_dst_is_weight),
         .cfg_dst_bank(pack_dst_bank), .cfg_dst_entry(pack_dst_entry),
@@ -784,7 +795,7 @@ module dma_parallel_top (
 `ifdef ENCODER_N6
     wire n6_stream_error;
     encoder_n6_stream u_n6_stream (
-        .clk(clk),.rst_n(rst_n),.start_valid(n6_start_valid),.start_ready(n6_start_ready),
+        .clk(n6_stream_idle_clk),.rst_n(rst_n),.start_valid(n6_start_valid),.start_ready(n6_start_ready),
         .cfg_param_base(n6_param_base),.cfg_x_base(n6_x_base),.busy(n6_busy),
         .done_valid(n6_done_valid),.error_valid(n6_stream_error),.params_ready(n6_params_ready),
         .ln_mode(n6_ln_mode),.mxe_issue_ready(n6_issue_ready),

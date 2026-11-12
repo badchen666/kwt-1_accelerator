@@ -8,6 +8,18 @@ module wallace_adder_tree (
     output [22:0]        sum_out,
     output [22:0]        carry_out
 );
+wire tree0_clk;
+encoder_module_clk_gate #(.HOLD_CYCLES(0)) u_tree0_clk_gate (
+    .clk(clk),.rst_n(1'b1),.test_en(1'b0),.wake(stage0_en),
+    .gclk(tree0_clk),.clock_enabled());
+wire tree1_clk;
+encoder_module_clk_gate #(.HOLD_CYCLES(0)) u_tree1_clk_gate (
+    .clk(clk),.rst_n(1'b1),.test_en(1'b0),.wake(stage1_en),
+    .gclk(tree1_clk),.clock_enabled());
+wire tree2_clk;
+encoder_module_clk_gate #(.HOLD_CYCLES(0)) u_tree2_clk_gate (
+    .clk(clk),.rst_n(1'b1),.test_en(1'b0),.wake(stage2_en),
+    .gclk(tree2_clk),.clock_enabled());
 localparam IN_W = 17;
 localparam ACC_W = 23;
 wire [ACC_W-1:0] in_ext [0:31];
@@ -59,7 +71,7 @@ assign e[4]=d[6];
 csa3_2_bus #(.WIDTH(ACC_W)) u_f0 (.a(e[0]),.b(e[1]),.c(e[2]),.sum(f[0]),.carry(f[1]));
 assign f[2]=e[3]; assign f[3]=e[4];
 integer k;
-always @(posedge clk) begin
+always @(posedge tree0_clk) begin
     if (stage0_en)
         for (k=0;k<4;k=k+1) s0_reg[k] <= f[k];
 end
@@ -71,7 +83,7 @@ csa3_2_bus #(.WIDTH(ACC_W)) u_g (.a(s0_reg[0]),.b(s0_reg[1]),.c(s0_reg[2]),
     .sum(g_sum),.carry(g_carry));
 csa3_2_bus #(.WIDTH(ACC_W)) u_h (.a(g_sum),.b(g_carry),.c(s0_reg[3]),
     .sum(s1_sum),.carry(s1_carry));
-always @(posedge clk) begin
+always @(posedge tree1_clk) begin
     if (stage1_en) begin
         s1_sum_reg <= s1_sum;
         s1_carry_reg <= s1_carry;
@@ -80,7 +92,7 @@ end
 
 // Stage 2 delay boundary.
 reg [ACC_W-1:0] out_sum_reg, out_carry_reg;
-always @(posedge clk) begin
+always @(posedge tree2_clk) begin
     if (stage2_en) begin
         out_sum_reg <= s1_sum_reg;
         out_carry_reg <= s1_carry_reg;

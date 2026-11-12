@@ -79,6 +79,16 @@ module mxfp8_4mxe_top #(
     output wire                              fp32_last
 );
 
+// Split the arithmetic clock from the independently clocked reuse banks.
+reg [10:0] compute_tokens;
+always @(posedge clk or negedge rst_n) begin
+    if(!rst_n) compute_tokens <= 11'b0;
+    else compute_tokens <= {compute_tokens[9:0],valid_in};
+end
+wire compute_clk;
+encoder_module_clk_gate #(.HOLD_CYCLES(0)) u_compute_clk_gate (
+    .clk(clk),.rst_n(rst_n),.test_en(1'b0),
+    .wake(valid_in || (|compute_tokens)),.gclk(compute_clk),.clock_enabled());
 localparam DATA_W  = 32 * 8;
 localparam SCALE_W = 8;
 
@@ -182,14 +192,19 @@ mxfp8_weight_cache #(
 reg [21:0] meta_pipe [0:7];
 reg [21:0] fp32_meta_d1, fp32_meta_d2;
 integer meta_stage;
-always @(posedge clk) begin
-    meta_pipe[0] <= {tile_row_group, tile_col_tile, tile_row_valid,
-                     tile_col_valid, tile_last};
-    for (meta_stage = 1; meta_stage < 8; meta_stage = meta_stage + 1)
-        meta_pipe[meta_stage] <= meta_pipe[meta_stage-1];
-    fp32_meta_d1 <= meta_pipe[7];
-    fp32_meta_d2 <= fp32_meta_d1;
+reg [9:0] meta_valid_pipe;
+always @(posedge compute_clk or negedge rst_n) begin
+    if(!rst_n) meta_valid_pipe <= 10'b0;
+    else meta_valid_pipe <= {meta_valid_pipe[8:0],valid_in};
 end
+always @(posedge compute_clk) begin
+    if(valid_in) meta_pipe[0] <= {tile_row_group,tile_col_tile,tile_row_valid,tile_col_valid,tile_last};
+    for(meta_stage=1;meta_stage<8;meta_stage=meta_stage+1)
+        if(meta_valid_pipe[meta_stage-1]) meta_pipe[meta_stage] <= meta_pipe[meta_stage-1];
+    if(meta_valid_pipe[7]) fp32_meta_d1 <= meta_pipe[7];
+    if(meta_valid_pipe[8]) fp32_meta_d2 <= fp32_meta_d1;
+end
+
 assign {acc65_row_group, acc65_col_tile, acc65_row_valid,
         acc65_col_valid, acc65_last} = meta_pipe[7];
 assign {fp32_row_group, fp32_col_tile, fp32_row_valid,
@@ -201,7 +216,7 @@ mxfp8_4mxe #(
     .NUM_MXE(NUM_MXE),
     .MXE_LANES(MXE_LANES)
 ) u_mxfp8_4mxe (
-    .clk(clk),
+    .clk(compute_clk),
     .rst_n(rst_n),
     .valid_in(valid_d1),
     .last_in(last_d1),

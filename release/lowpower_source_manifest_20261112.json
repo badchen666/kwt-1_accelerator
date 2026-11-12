@@ -1,0 +1,21 @@
+{
+  "attention_top/rtl/mxe/array/mxfp8_4mxe_top.v": "e5867bd19c75102b64c4b947b96438bf8981290b9efc435cfdcafc38f7b090bc",
+  "attention_top/rtl/mxe/system/mxfp8_weight_cache.v": "5660e6cceb84feda3745e6d70a621b88d9185aa0f75d18030582ff40aa713d0c",
+  "attention_top/rtl/mxe/blockdot/mxfp8_block_dot_core.v": "b375889bf5e27a9b4a4a304dcbe753e46784b0a133d7fd05e53131a1436bd2d3",
+  "attention_top/rtl/mxe/blockdot/wallace_adder_tree.v": "b6609f0b8742695841d128959a6fad6960c0fa0729f2740e4339406fd3e4fe38",
+  "attention_top/rtl/mxe/accum/mxfp8_stream_accum.v": "fa0d58ba9a2cec30709086a241d4f44691fcee35cb80e29da49db287905186b7",
+  "attention_top/rtl/mxe/finalize/mxfp8_fp32_finalizer.v": "23647cc3cb9bf3e27a0263670d2233417eb9c4504e00c5bd27a2456e6c99ccee",
+  "rtl/common/encoder_module_clk_gate.sv": "f3419ed09c1cd49592adb4f763edea5f01c0545da3104fcea63bf54de31cb739",
+  "rtl/common/encoder_idle_gate_bundle.sv": "b45f5ca960797c987f539ba015817867e389b0fa8ad40baee7ae935b5a2532bd",
+  "attention_top/rtl/attention/dma_parallel_top.sv": "2ad8f04748c29c3d90118a84b0a6416c6fc13a07d37495d10062fddca27122f9",
+  "rtl/e203/encoder_e203_top.sv": "8732403d3ee983ab5da220667289fa5b17ed521a945f79804b9c1a3feb8140d4",
+  "filelists/encoder_full.f": "c5724267c912508ae68db55f6e996732f28c2953c696d938e8145ca0256c83ba",
+  "filelists/encoder_e203_cpu_copy.f": "b741455bbae72b807003e6c117055c5e49255fe75df761ddb64046242d972a51",
+  "sim/encoder_e203_cpu_copy_platform.sv": "0934028ad2b9cc4549f8450aabaade2a810108a59ab6de13678476ff8a745d92",
+  "sim/firmware/e203_cpu_copy_wfi.hex": "17b75bfd720236848994bd1279d0fa176e53d12ebb65f27349a5ff8211bb2382",
+  "sim/src/encoder_e203_cpu_copy_power_main.cpp": "033d8c68e62d290a1a08ed5454803da6b8527eb89fba410e55b929ef3f04c7de",
+  "syn/dc/scripts/synth_full_encoder_smic40.tcl": "0b821487ad80424ab1c2e04f024e872bf42a2765675253e2fe46131802c51dce",
+  "release/lowpower_driver_20261112.json": "4bc9cfa21b8016ca47f79e6cd4baf2a078497f562b7350dc0d3791922d819542",
+  "tools/run_encoder_lowpower_20261112.py": "aa05df2a7c9ec3b6704ea5b8e756b3549dd8d1a7c2ff8114a2dbcc316fd3400b",
+  "docs/lowpower_20261112.md": "d019ef2589281348eadd9129eeb29d39209fcdd527f5a0f1080587aa3e37ae1e"
+}

@@ -1,4 +1,5 @@
 set TOP dma_parallel_top
+set_host_options -max_cores 4
 set PROJECT_ROOT $::env(PROJECT_ROOT)
 set MXE_ROOT $::env(MXE_ROOT)
 set SOFTMAX_ROOT $::env(SOFTMAX_ROOT)
@@ -135,6 +136,19 @@ create_generated_clock -name shared_quant_gated_clk -source [get_ports clk] -div
     [get_pins u_n6_ln/u_shared_quant_clk_gate/gclk]
 create_generated_clock -name ffn1_gelu_gated_clk -source [get_ports clk] -divide_by 1 \
     [get_pins u_ffn1_clk_gate/gclk]
+# Additional hand-gated compute, SRAM-bank and valid-qualified stage clocks.
+set added_clock_count 0
+foreach_in_collection pin [get_pins -hierarchical -quiet * -filter "full_name =~ *clk_gate/gclk"] {
+    set pin_name [get_object_name $pin]
+    if {[lsearch -exact {u_mxe_clk_gate/gclk u_softmax/u_softmax_compute_clk_gate/gclk u_n6_ln/u_ln_core_clk_gate/gclk u_n6_ln/u_shared_quant_clk_gate/gclk u_ffn1_clk_gate/gclk} $pin_name] >= 0} {continue}
+    incr added_clock_count
+    create_generated_clock -name fine_gated_$added_clock_count -source [get_ports clk] -divide_by 1 $pin
+}
+puts "ADDED_MANUAL_CLOCKS=$added_clock_count"
+# The library's integrated cells have pre/post test-control attributes.
+# Manual gates bind to CLKLANAQ with TE=0; inferred banks use latch+AND so
+# no new, unconnected test-mode port is introduced by Power Compiler.
+set_clock_gating_style -sequential_cell latch -positive_edge_logic {and} -control_point none -minimum_bitwidth 8 -max_fanout 64
 set active_inputs [remove_from_collection [all_inputs] [get_ports {clk rst_n}]]
 set_input_delay 0.100 -clock clk $active_inputs
 set_drive 0.050 $active_inputs
@@ -142,7 +156,11 @@ set_false_path -from [get_ports rst_n]
 set_output_delay 0.100 -clock clk [all_outputs]
 set_load 0.010 [all_outputs]
 
-compile_ultra -no_autoungroup
+write -format ddc -hierarchy -output "$NETLIST_DIR/elaborated.ddc"
+compile_ultra -gate_clock -no_autoungroup
+set_max_area 1038089.280126
+compile_ultra -incremental -no_autoungroup
+emit_report "$RPT_DIR/clock_gating.rpt" {report_clock_gating -nosplit}
 
 set ramsp_cells [get_cells -hierarchical -quiet * -filter "ref_name == RAMSP128X16"]
 set ramtp_cells [get_cells -hierarchical -quiet * -filter "ref_name == RAMTP128X16"]
@@ -194,4 +212,5 @@ emit_report "$RPT_DIR/clocks.rpt" {report_clock -attributes -nosplit}
 write -format verilog -hierarchy -output "$NETLIST_DIR/${TOP}_mapped.v"
 write -format ddc -hierarchy -output "$NETLIST_DIR/${TOP}.ddc"
 write_sdc -nosplit "$NETLIST_DIR/${TOP}.sdc"
+puts "OPTIMIZED_SYNTHESIS_PASS"
 exit

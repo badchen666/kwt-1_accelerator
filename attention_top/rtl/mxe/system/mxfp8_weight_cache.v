@@ -59,12 +59,20 @@ wire bank1_read  = rd_en &&  rd_bank;
 // Software must not read and write the same bank in one cycle.  Write
 // priority is only a deterministic hardware fallback, not a supported
 // conflict-resolution protocol.
+wire bank0_clk;
+encoder_module_clk_gate #(.HOLD_CYCLES(0)) u_bank0_clk_gate (
+    .clk(clk),.rst_n(rst_n),.test_en(1'b0),.wake(bank0_write || bank0_read),
+    .gclk(bank0_clk),.clock_enabled());
+wire bank1_clk;
+encoder_module_clk_gate #(.HOLD_CYCLES(0)) u_bank1_clk_gate (
+    .clk(clk),.rst_n(rst_n),.test_en(1'b0),.wake(bank1_write || bank1_read),
+    .gclk(bank1_clk),.clock_enabled());
 wire bank0_csb = !(bank0_write || bank0_read);
 wire bank1_csb = !(bank1_write || bank1_read);
 wire bank0_web = !bank0_write;
 wire bank1_web = !bank1_write;
-wire [ADDR_W-1:0] bank0_addr = bank0_write ? wr_addr : rd_addr;
-wire [ADDR_W-1:0] bank1_addr = bank1_write ? wr_addr : rd_addr;
+wire [ADDR_W-1:0] bank0_addr = bank0_write ? wr_addr : bank0_read ? rd_addr : {ADDR_W{1'b0}};
+wire [ADDR_W-1:0] bank1_addr = bank1_write ? wr_addr : bank1_read ? rd_addr : {ADDR_W{1'b0}};
 
 genvar group;
 genvar lane;
@@ -83,11 +91,11 @@ generate
             .ADDR_W(ADDR_W),
             .DEPTH(DEPTH)
         ) u_bank0 (
-            .clk(clk),
+            .clk(bank0_clk),
             .csb(bank0_csb),
             .web(bank0_web),
             .addr(bank0_addr),
-            .din(group_din),
+            .din(bank0_write ? group_din : {GROUP_W{1'b0}}),
             .dout(bank0_dout[group*ENTRY_W +: GROUP_W])
         );
 
@@ -97,11 +105,11 @@ generate
             .ADDR_W(ADDR_W),
             .DEPTH(DEPTH)
         ) u_bank1 (
-            .clk(clk),
+            .clk(bank1_clk),
             .csb(bank1_csb),
             .web(bank1_web),
             .addr(bank1_addr),
-            .din(group_din),
+            .din(bank1_write ? group_din : {GROUP_W{1'b0}}),
             .dout(bank1_dout[group*ENTRY_W +: GROUP_W])
         );
     end

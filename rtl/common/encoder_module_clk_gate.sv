@@ -31,6 +31,10 @@ module encoder_module_clk_gate #(
             enable_latch = enable_request;
     end
 
+`ifdef SYNTHESIS
+    CLKLANAQV0_12TH40 u_icg (.CK(clk),.E(enable_request),.TE(1'b0),.Q(gclk));
+`else
     assign gclk = clk & enable_latch;
+`endif
     assign clock_enabled = enable_latch;
 endmodule

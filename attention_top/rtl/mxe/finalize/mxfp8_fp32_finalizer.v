@@ -27,11 +27,20 @@ reg valid_d2;
 assign acc_sum_ext = $signed({acc_sum_in[STREAM_ACC_W-1], acc_sum_in})
                    + $signed({acc_carry_in[STREAM_ACC_W-1], acc_carry_in});
 
+wire lza_clk;
+encoder_module_clk_gate #(.HOLD_CYCLES(0)) u_lza_clk_gate (
+    .clk(clk),.rst_n(rst_n),.test_en(1'b0),.wake(acc_valid_in),
+    .gclk(lza_clk),.clock_enabled());
+wire pack_clk;
+encoder_module_clk_gate #(.HOLD_CYCLES(0)) u_pack_clk_gate (
+    .clk(clk),.rst_n(rst_n),.test_en(1'b0),.wake(valid_d1),
+    .gclk(pack_clk),.clock_enabled());
+
 lza #(
     .WIDTH(STREAM_ACC_W),
     .COUNT_W(7)
 ) lza_u (
-    .clk(clk),
+    .clk(lza_clk),
     .rst_n(rst_n),
     .S(acc_sum_in),
     .C(acc_carry_in),
@@ -62,7 +71,7 @@ mxfp8_fp32_pack #(
     .COUNT_W(7),
     .COMMON_EXP(STREAM_COMMON_EXP)
 ) u_mxfp8_fp32_pack (
-    .clk(clk),
+    .clk(pack_clk),
     .rst_n(rst_n),
     .is_nan(is_nan_d1),
     .is_overflow(is_overflow_d1),

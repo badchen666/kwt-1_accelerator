@@ -91,3 +91,5 @@
 ../rtl/ffn/encoder_ffn1_gelu_stream.sv
 ../rtl/residual/encoder_ln_writeback.sv
 ../attention_top/rtl/attention/dma_parallel_top.sv
+
+../rtl/common/encoder_idle_gate_bundle.sv

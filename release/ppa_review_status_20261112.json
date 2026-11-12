@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-12",
+  "base_commit": "3148be4979ff8e32516f3f434147915e533b3f8d",
+  "review_branch": "codex/icg-ppa-review-20261112",
+  "architecture": "2 MXE x 2 lane + ICG",
+  "remote_root": "/home/user005/work/encoder_icg_power_opt_20261112_v1",
+  "source_status": "RTL_FUNCTIONAL_PASS_AREA_TIMING_MEASURED_POWER_UNDER_REVIEW",
+  "power_status": "WITHDRAWN_PENDING_MAPPED_CLOCK_ACTIVITY_CORRECTION",
+  "supersedes_power_conclusions_in": [
+    "release/lowpower_driver_20261112.json",
+    "docs/lowpower_20261112.md",
+    "/home/user005/work/encoder_icg_power_opt_20261112_v1/report/report.html",
+    "/home/user005/work/encoder_icg_power_opt_20261112_v1/report/clock_power_review.html"
+  ],
+  "withdrawn_claims": {
+    "non_clock_mw": 6.5326,
+    "including_existing_clock_mw": 6.9109,
+    "reduction_percent": 77.6,
+    "energy_12layer_uj": [
+      92.9771,
+      98.362
+    ]
+  },
+  "verified": {
+    "area_um2": {
+      "baseline": 1038089.280126,
+      "candidate": 955539.692064
+    },
+    "target_mhz": 150,
+    "period_ns": 6.667,
+    "setup_violations": 0,
+    "hold_violations": 0,
+    "cycles_12layer": {
+      "baseline": 2134704,
+      "candidate": 2134812
+    },
+    "ms_12layer_at_150mhz": {
+      "baseline": 14.23136,
+      "candidate": 14.23208
+    },
+    "throughput_12layer_s": {
+      "baseline": 70.26735322555258,
+      "candidate": 70.26379840473072
+    },
+    "compute_cycles_per_layer": 58005,
+    "full_layer_runs_initial": 48,
+    "full_layer_runs_audit": 24,
+    "random_mxe_tiles": 2304
+  },
+  "measurement_scope": {
+    "area_power": "dma_parallel_top including 132 SP + 8 TP macros",
+    "excluded": [
+      "E203",
+      "ITCM",
+      "DTCM",
+      "external 512 KiB shared SRAM",
+      "IO",
+      "post-layout CTS"
+    ],
+    "performance": "sum of 12 independent real-E203-copy full-layer tasks",
+    "corner": "SMIC40 HVT TT 1.10 V 25 C",
+    "fmax_status": "not swept"
+  },
+  "audit": {
+    "raw_power_comparison": "/home/user005/work/encoder_icg_power_opt_20261112_v1/power_reconciliation_20261112/power_comparison.json",
+    "probe": "/home/user005/work/encoder_icg_power_opt_20261112_v1/power_reconciliation_20261112/clock_probe_effective/reports/clock_probe.txt",
+    "automatic_gate_input_tc_per_ns": 0.08397509309867922,
+    "automatic_gate_propagated_output_tc_per_ns": 0.014556,
+    "full_window_energy_uj": 98.3613994960836,
+    "active_subset_energy_uj": 139.279752879462,
+    "energy_additivity_status": "FAIL_ESTIMATES_INCONSISTENT"
+  },
+  "sha256": {
+    "baseline_active_saif": "ce21e34f2c125aa5a3c5f1a8332894fcb1433cc661794c33e6771ebb520022d9",
+    "candidate_active_saif": "5598346ce6da105b26f2f2f24faf16d6f6ebd1646f97fd04fddc09da287a68a2",
+    "historical_compute_saif": "c396919f0f36e6c7845cadb980fd415683cece887fbed5751ec9a2fe5f48c457"
+  }
+}

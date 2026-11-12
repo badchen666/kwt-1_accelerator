@@ -117,7 +117,7 @@ module encoder_e203_top (
         .dcsr_r(32'd0), .dpc_r(32'd0), .dscratch_r(32'd0),
         .dbg_mode(1'b0), .dbg_halt_r(1'b0), .dbg_step_r(1'b0),
         .dbg_ebreakm_r(1'b0), .dbg_stopcycle(1'b0), .dbg_irq_a(1'b0),
-        .core_mhartid(32'd0), .ext_irq_a(1'b0), .sft_irq_a(1'b0), .tmr_irq_a(1'b0),
+        .core_mhartid(32'd0), .ext_irq_a(seq_done || seq_error), .sft_irq_a(1'b0), .tmr_irq_a(1'b0),
         .tcm_sd(1'b0), .tcm_ds(1'b0),
         .ext2itcm_icb_cmd_valid(1'b0), .ext2itcm_icb_cmd_addr(32'd0),
         .ext2itcm_icb_cmd_read(1'b0), .ext2itcm_icb_cmd_wdata(32'd0),

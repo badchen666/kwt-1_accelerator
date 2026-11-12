@@ -50,12 +50,17 @@ always @(posedge clk or negedge rst_n) begin
     end
 end
 
+wire shifter_clk;
+encoder_module_clk_gate #(.HOLD_CYCLES(0)) u_shifter_clk_gate (
+    .clk(clk),.rst_n(rst_n),.test_en(1'b0),.wake(block_valid_in),
+    .gclk(shifter_clk),.clock_enabled());
+
 wallace_variable_shifter #(
     .IN_W(23),
     .OUT_W(STREAM_ACC_W),
     .COMMON_EXP(STREAM_COMMON_EXP)
 ) shifter (
-    .clk(clk),
+    .clk(shifter_clk),
     .rst_n(rst_n),
     .sum_in(block_sum_in),
     .carry_in(block_carry_in),

@@ -1,0 +1,100 @@
+{
+  "simulator": "/home/user005/work/encoder_icg_power_opt_20261112_v1/final/build/Vencoder_e203_top",
+  "firmware": "sim/firmware/e203_cpu_copy_wfi.hex",
+  "env": {
+    "CPU_COPY_MODE": "range_overlap",
+    "COPY_SLOT_WORDS": "832",
+    "COPY_HOST_PIPELINE": "1",
+    "COPY_WAIT_PC": "0x80000024",
+    "COPY_RECORD_PC": "0x80000034",
+    "COPY_END_PC": "0x800005a4",
+    "E203_MAX_CYCLES": "2000000"
+  },
+  "result": {
+    "internal_mw": 5.0772,
+    "switching_mw": 1.3617,
+    "leakage_uw": 93.6905,
+    "total_mw": 6.5326,
+    "groups": {
+      "io_pad": {
+        "internal_mw": 0.0,
+        "switching_mw": 0.0,
+        "leakage_uw": 0.0,
+        "total_mw": 0.0
+      },
+      "memory": {
+        "internal_mw": 2.1175,
+        "switching_mw": 0.0098486,
+        "leakage_uw": 86.5048,
+        "total_mw": 2.2139
+      },
+      "black_box": {
+        "internal_mw": 0.0,
+        "switching_mw": 0.0,
+        "leakage_uw": 0.0,
+        "total_mw": 0.0
+      },
+      "register": {
+        "internal_mw": 1.4261,
+        "switching_mw": 0.2783,
+        "leakage_uw": 3.8451,
+        "total_mw": 1.7082
+      },
+      "sequential": {
+        "internal_mw": 0.0,
+        "switching_mw": 0.0,
+        "leakage_uw": 0.0,
+        "total_mw": 0.0
+      },
+      "combinational": {
+        "internal_mw": 1.5336,
+        "switching_mw": 1.0735,
+        "leakage_uw": 3.3406,
+        "total_mw": 2.6105
+      }
+    },
+    "label": "\u5168\u90e8\u4f18\u5316\u5408\u5e76",
+    "cycles": 2134812,
+    "ms_150mhz": 14.23208,
+    "throughput_12layer_s": 70.26379840473072,
+    "activity_duration_ms": 14.232791604,
+    "energy_12layer_uj": 92.9771344322904,
+    "area_um2": 955539.692064,
+    "area_mm2": 0.9555396920639999,
+    "annotation": {
+      "nets": {
+        "user_annotated": 85004,
+        "user_percent": 33.97,
+        "default": 80,
+        "default_percent": 0.03,
+        "propagated": 165096,
+        "propagated_percent": 65.98,
+        "total": 250215
+      },
+      "ports": {
+        "user_annotated": 5869,
+        "user_percent": 100.0,
+        "default": 0,
+        "default_percent": 0.0,
+        "propagated": 0,
+        "propagated_percent": 0.0,
+        "total": 5869
+      },
+      "pins": {
+        "user_annotated": 269402,
+        "user_percent": 31.35,
+        "default": 1056,
+        "default_percent": 0.12,
+        "propagated": 588694,
+        "propagated_percent": 68.51,
+        "total": 859244
+      }
+    },
+    "cpu_ifu_enabled_percent": 67.39591120904323,
+    "cpu_itcm_enabled_percent": 35.78394725156126,
+    "manual_clock_gates": 56,
+    "setup_violations": 0,
+    "hold_violations": 0
+  },
+  "remote_results_only": true
+}

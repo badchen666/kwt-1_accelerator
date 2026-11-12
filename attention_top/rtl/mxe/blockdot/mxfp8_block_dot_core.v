@@ -132,8 +132,8 @@ end
 genvar i;
 generate
     for (i = 0; i < 32; i = i + 1) begin : unpack
-        assign data_a_fp8[i] = data_in_a[i*8 +: 8];
-        assign data_b_fp8[i] = data_in_b[i*8 +: 8];
+        assign data_a_fp8[i] = valid_in ? data_in_a[i*8 +: 8] : 8'b0;
+        assign data_b_fp8[i] = valid_in ? data_in_b[i*8 +: 8] : 8'b0;
     end
 endgenerate
 
@@ -183,12 +183,32 @@ assign block_has_nan = |is_nan_prod
                      | (shared_scale_a == 8'hff)
                      | (shared_scale_b == 8'hff);
 
+wire product_clk;
+encoder_module_clk_gate #(.HOLD_CYCLES(0)) u_product_clk_gate (
+    .clk(clk),.rst_n(rst_n),.test_en(1'b0),.wake(valid_in),
+    .gclk(product_clk),.clock_enabled());
+wire align0_clk;
+encoder_module_clk_gate #(.HOLD_CYCLES(0)) u_align0_clk_gate (
+    .clk(clk),.rst_n(rst_n),.test_en(1'b0),.wake(valid_pipe[0]),
+    .gclk(align0_clk),.clock_enabled());
+wire align1_clk;
+encoder_module_clk_gate #(.HOLD_CYCLES(0)) u_align1_clk_gate (
+    .clk(clk),.rst_n(rst_n),.test_en(1'b0),.wake(valid_pipe[1]),
+    .gclk(align1_clk),.clock_enabled());
+wire align2_clk;
+encoder_module_clk_gate #(.HOLD_CYCLES(0)) u_align2_clk_gate (
+    .clk(clk),.rst_n(rst_n),.test_en(1'b0),.wake(valid_pipe[2]),
+    .gclk(align2_clk),.clock_enabled());
+wire align3_clk;
+encoder_module_clk_gate #(.HOLD_CYCLES(0)) u_align3_clk_gate (
+    .clk(clk),.rst_n(rst_n),.test_en(1'b0),.wake(valid_pipe[3]),
+    .gclk(align3_clk),.clock_enabled());
 integer k;
 // Data state is intentionally not reset. valid_pipe remains reset and is the
 // sole observability contract, so every data stage has been overwritten before
 // block_valid_out can assert. This lets synthesis use non-resettable flops and
 // removes these bits from the high-fanout asynchronous reset network.
-always @(posedge clk) begin
+always @(posedge product_clk) begin
     if (valid_in) begin
         sign_prod_reg <= sign_prod;
         shared_scale_a_reg <= shared_scale_a;
@@ -231,20 +251,26 @@ assign block_exp_comb = {5'b0, max_exp}
                       + {2'b0, shared_scale_b_reg}
                       - 11'sd282;
 
-always @(posedge clk) begin
+always @(posedge align0_clk) begin
     if (valid_pipe[0]) begin
         mant_tree_val_flat_reg <= mant_tree_val_flat;
         block_exp_d0 <= block_exp_comb[9:0];
         neg_count_d0 <= neg_count;
     end
+end
+always @(posedge align1_clk) begin
     if (valid_pipe[1]) begin
         block_exp_d1 <= block_exp_d0;
         neg_count_d1 <= neg_count_d0;
     end
+end
+always @(posedge align2_clk) begin
     if (valid_pipe[2]) begin
         block_exp_d2 <= block_exp_d1;
         neg_count_d2 <= neg_count_d1;
     end
+end
+always @(posedge align3_clk) begin
     if (valid_pipe[3]) begin
         block_exp_d3 <= block_exp_d2;
         neg_count_d3 <= neg_count_d2;
