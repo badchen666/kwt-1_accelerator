@@ -90,6 +90,7 @@ module encoder_e203_top (
     wire cpu_copy_selected = mem_cmd_addr >= 32'ha1000000 && mem_cmd_addr < 32'ha1080000 && !mem_cmd_read;
     reg cpu_copy_rsp_valid;
     wire cpu_copy_valid = mem_cmd_valid && cpu_copy_selected && !cpu_copy_rsp_valid;
+    wire init_wr_ready;
     wire cpu_copy_ready = !seq_busy && init_wr_ready && !cpu_copy_rsp_valid;
     wire [31:0] cpu_copy_offset = mem_cmd_addr - 32'ha1000000;
     wire [255:0] cpu_copy_wide = {224'd0,mem_cmd_wdata} << {mem_cmd_addr[4:2],5'd0};
@@ -147,12 +148,12 @@ module encoder_e203_top (
         .dcsr_r(32'd0), .dpc_r(32'd0), .dscratch_r(32'd0),
         .dbg_mode(1'b0), .dbg_halt_r(1'b0), .dbg_step_r(1'b0),
         .dbg_ebreakm_r(1'b0), .dbg_stopcycle(1'b0), .dbg_irq_a(1'b0),
-        .core_mhartid(32'd0), .ext_irq_a(seq_done || seq_error), .sft_irq_a(1'b0), .tmr_irq_a(1'b0),
+        .core_mhartid(1'b0), .ext_irq_a(seq_done || seq_error), .sft_irq_a(1'b0), .tmr_irq_a(1'b0),
         .tcm_sd(1'b0), .tcm_ds(1'b0),
-        .ext2itcm_icb_cmd_valid(1'b0), .ext2itcm_icb_cmd_addr(32'd0),
+        .ext2itcm_icb_cmd_valid(1'b0), .ext2itcm_icb_cmd_addr(16'd0),
         .ext2itcm_icb_cmd_read(1'b0), .ext2itcm_icb_cmd_wdata(32'd0),
         .ext2itcm_icb_cmd_wmask(4'd0), .ext2itcm_icb_rsp_ready(1'b0),
-        .ext2dtcm_icb_cmd_valid(host_dtcm_cmd_valid), .ext2dtcm_icb_cmd_addr(host_dtcm_cmd_addr),
+        .ext2dtcm_icb_cmd_valid(host_dtcm_cmd_valid), .ext2dtcm_icb_cmd_addr(host_dtcm_cmd_addr[15:0]),
         .ext2dtcm_icb_cmd_read(1'b0), .ext2dtcm_icb_cmd_wdata(host_dtcm_cmd_wdata),
         .ext2dtcm_icb_cmd_wmask(4'hf), .ext2dtcm_icb_rsp_ready(host_dtcm_rsp_ready),
         .ppi_icb_cmd_ready(1'b0), .ppi_icb_rsp_valid(1'b0),
@@ -206,7 +207,6 @@ module encoder_e203_top (
     wire [255:0] seq_wr_data /* verilator public_flat_rd */;
 
     wire init_wr_valid = seq_busy ? seq_wr_valid : (cpu_copy_valid || tb_init_valid);
-    wire init_wr_ready;
     wire [31:0] init_wr_addr = seq_busy ? seq_wr_addr : cpu_copy_valid ? (cpu_copy_offset & 32'hffffffe0) : tb_init_addr;
     wire [255:0] init_wr_data = seq_busy ? seq_wr_data : cpu_copy_valid ? cpu_copy_wide : tb_init_data;
     wire [31:0] init_wr_strb = seq_busy ? seq_wr_strb : cpu_copy_valid ? cpu_copy_strb : tb_init_strb;
@@ -239,8 +239,8 @@ module encoder_e203_top (
 
     wire mxe_valid_in, mxe_last_in, activation_reuse_buffer_bank, weight_reuse_buffer_bank;
     wire [6:0] activation_reuse_buffer_rd_base, weight_reuse_buffer_rd_base;
-    wire [511:0] mxe_data_out;
-    wire [3:0] mxe_valid_out;
+    wire [127:0] mxe_data_out;
+    wire [1:0] mxe_valid_out;
     wire mxe_cmd_valid, mxe_cmd_ready, mxe_result_fmt;
     wire [5:0] mxe_tile_row_group;
     wire [5:0] mxe_tile_col_tile;
@@ -248,7 +248,7 @@ module encoder_e203_top (
     wire mxe_tile_last, softmax_group_cmd_valid, softmax_group_cmd_ready, softmax_dst_bank;
     wire [5:0] softmax_group_cmd_row_group;
     wire softmax_error, dbg_fx_result_valid, dbg_softmax_fill_valid, dbg_softmax_fill_last;
-    wire [15:0] dbg_fx_result_error_mask;
+    wire [3:0] dbg_fx_result_error_mask;
     wire [6:0] dbg_softmax_fill_entry;
     assign dbg_p_fill_valid = dbg_softmax_fill_valid;
     assign dbg_p_fill_entry = dbg_softmax_fill_entry;
@@ -314,7 +314,7 @@ module encoder_e203_top (
         .mxe_data_out(mxe_data_out), .mxe_valid_out(mxe_valid_out),
         .mxe_cmd_valid(mxe_cmd_valid), .mxe_cmd_ready(mxe_cmd_ready),
         .mxe_result_fmt(mxe_result_fmt), .mxe_tile_row_group(mxe_tile_row_group),
-        .mxe_tile_col_tile(mxe_tile_col_tile), .mxe_tile_row_valid(mxe_tile_row_valid),
+        .mxe_tile_col_tile({1'b0,mxe_tile_col_tile}), .mxe_tile_row_valid(mxe_tile_row_valid),
         .mxe_tile_col_valid(mxe_tile_col_valid), .mxe_tile_last(mxe_tile_last),
         .softmax_group_cmd_valid(softmax_group_cmd_valid),
         .softmax_group_cmd_ready(softmax_group_cmd_ready),

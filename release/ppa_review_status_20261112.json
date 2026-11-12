@@ -5,8 +5,8 @@
   "review_branch": "codex/icg-ppa-review-20261112",
   "architecture": "2 MXE x 2 lane + ICG",
   "remote_root": "/home/user005/work/encoder_icg_power_opt_20261112_v1",
-  "source_status": "RTL_FUNCTIONAL_PASS_AREA_TIMING_MEASURED_POWER_UNDER_REVIEW",
-  "power_status": "WITHDRAWN_PENDING_MAPPED_CLOCK_ACTIVITY_CORRECTION",
+  "source_status": "RTL_AND_MAPPED_FUNCTIONAL_PASS_AREA_TIMING_POWER_MEASURED",
+  "power_status": "PASS_MAPPED_ICG_AND_SRAM_ACTIVITY_ENERGY_ADDITIVITY_VERIFIED",
   "supersedes_power_conclusions_in": [
     "release/lowpower_driver_20261112.json",
     "docs/lowpower_20261112.md",
@@ -69,7 +69,42 @@
     "automatic_gate_propagated_output_tc_per_ns": 0.014556,
     "full_window_energy_uj": 98.3613994960836,
     "active_subset_energy_uj": 139.279752879462,
-    "energy_additivity_status": "FAIL_ESTIMATES_INCONSISTENT"
+    "energy_additivity_status": "FAIL_ESTIMATES_INCONSISTENT",
+    "icg_only_failed_control": "/home/user005/work/encoder_icg_power_opt_20261112_v1/power_reconciliation_20261112/corrected_12layer"
+  },
+  "corrected_power": {
+    "status": "KWT1_12LAYER_MAPPED_ICG_MACRO_POWER_AUDIT_PASS",
+    "summary": "/home/user005/work/encoder_icg_power_opt_20261112_v1/power_reconciliation_20261112/corrected_12layer_icg_macro/verification_summary.json",
+    "candidate_commit": "22251a9ce4866a43fea0801f974b1f012665484d",
+    "mapped_automatic_icg_count": 1306,
+    "mapped_sram_macro_count": 140,
+    "twelve_rtl_capture_runs_pass": true,
+    "twelve_mapped_replay_runs_pass": true,
+    "records_per_layer": 177911,
+    "checks_per_layer": 13237597,
+    "errors_per_layer": 0,
+    "full_window_power_mw": 13.1451,
+    "compute_window_power_mw": 39.1031,
+    "full_window_energy_12layer_uj": 187.09146891374039,
+    "compute_window_energy_12layer_uj": 181.463097941262,
+    "energy_additivity": "PASS_FULL_TASK_ENERGY_EXCEEDS_COMPUTE_SUBWINDOW",
+    "full_minus_compute_uj": 5.628370972478393,
+    "pin_direct_annotation_percent": 38.46,
+    "comparison_with_22.9476mw_branch": {
+      "reference_branch": "final/encoder-2mxe-2lane-icg-22.9476mw",
+      "reference_commit": "5f7d0805bf3bce62f2eb074df836509f5458b153",
+      "full_power_change_percent": -42.7168854259269,
+      "energy_change_percent": -49.37582000313559,
+      "throughput_change_percent": 13.148324067880445,
+      "area_change_percent": -7.982458249001523
+    },
+    "limitations": [
+      "Pre-CTS DC estimate, not post-layout power signoff",
+      "Automatic ICG and SRAM activities measured on mapped netlist; remaining nodes include DC propagation/default activity",
+      "Reference uses original RTL SAIF plus DC propagation with 27.91 percent direct pin annotation",
+      "Power excludes E203, TCM and external 512 KiB shared SRAM; post-layout CTS is excluded",
+      "Twelve PWR-19 activity conflict warnings remain for signoff review"
+    ]
   },
   "sha256": {
     "baseline_active_saif": "ce21e34f2c125aa5a3c5f1a8332894fcb1433cc661794c33e6771ebb520022d9",

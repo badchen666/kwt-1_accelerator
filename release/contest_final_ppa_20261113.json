@@ -1,0 +1,379 @@
+{
+  "status": "CONTEST_12TASK_SYSTEM_PPA_PASS",
+  "clock_mhz": 150.0,
+  "process": "SMIC40 HVT TT 1.10 V 25 C",
+  "stage": "pre-CTS DC",
+  "tasks": 12,
+  "layers_per_task": 12,
+  "valid_windows": 144,
+  "total_cycles": 25617744,
+  "total_seconds_150mhz": 0.17078496,
+  "single_task_cycles": 2134812,
+  "single_task_ms_150mhz": 14.23208,
+  "throughput_task_s": 70.26379840473072,
+  "area_mm2": 1.0162065251819998,
+  "area_limit_mm2": 2.25,
+  "area_margin_mm2": 1.2337934748180002,
+  "area_accounting": "AI Engine plus new control/interconnect; reused E203, TCM and 512 KiB shared SRAM excluded.",
+  "powers": {
+    "engine": {
+      "internal_mw": 11.2733,
+      "switching_mw": 1.778,
+      "leakage_uw": 93.7696,
+      "total_mw": 13.1451,
+      "dynamic_mw": 13.051300000000001,
+      "area_um2": 955539.692064,
+      "groups": {
+        "io_pad": {
+          "internal_mw": 0.0,
+          "switching_mw": 0.0,
+          "leakage_uw": 0.0,
+          "total_mw": 0.0
+        },
+        "memory": {
+          "internal_mw": 6.9296,
+          "switching_mw": 0.0098485,
+          "leakage_uw": 86.5048,
+          "total_mw": 7.0259
+        },
+        "black_box": {
+          "internal_mw": 0.0,
+          "switching_mw": 0.0,
+          "leakage_uw": 0.0,
+          "total_mw": 0.0
+        },
+        "clock_network": {
+          "internal_mw": 0.1287,
+          "switching_mw": 0.4163,
+          "leakage_uw": 0.079815,
+          "total_mw": 0.5451
+        },
+        "register": {
+          "internal_mw": 2.6824,
+          "switching_mw": 0.2787,
+          "leakage_uw": 3.8443,
+          "total_mw": 2.965
+        },
+        "sequential": {
+          "internal_mw": 0.0,
+          "switching_mw": 0.0,
+          "leakage_uw": 0.0,
+          "total_mw": 0.0
+        },
+        "combinational": {
+          "internal_mw": 1.5327,
+          "switching_mw": 1.0731,
+          "leakage_uw": 3.3407,
+          "total_mw": 2.6091
+        }
+      },
+      "annotation": {
+        "Nets": {
+          "user": 88868,
+          "user_percent": 35.52,
+          "default": 72,
+          "default_percent": 0.03,
+          "propagated": 161240,
+          "propagated_percent": 64.44,
+          "total": 250215
+        },
+        "Ports": {
+          "user": 5869,
+          "user_percent": 100.0,
+          "default": 0,
+          "default_percent": 0.0,
+          "propagated": 0,
+          "propagated_percent": 0.0,
+          "total": 5869
+        },
+        "Pins": {
+          "user": 330435,
+          "user_percent": 38.46,
+          "default": 760,
+          "default_percent": 0.09,
+          "propagated": 527957,
+          "propagated_percent": 61.44,
+          "total": 859244
+        }
+      }
+    },
+    "e203": {
+      "internal_mw": 2.9043,
+      "switching_mw": 0.1178,
+      "leakage_uw": 63.5605,
+      "total_mw": 3.0856,
+      "dynamic_mw": 3.0221,
+      "area_um2": 469100.822258,
+      "groups": {
+        "io_pad": {
+          "internal_mw": 0.0,
+          "switching_mw": 0.0,
+          "leakage_uw": 0.0,
+          "total_mw": 0.0
+        },
+        "memory": {
+          "internal_mw": 0.9453,
+          "switching_mw": 0.0016328,
+          "leakage_uw": 63.2,
+          "total_mw": 1.0101
+        },
+        "black_box": {
+          "internal_mw": 0.0,
+          "switching_mw": 0.0,
+          "leakage_uw": 0.0,
+          "total_mw": 0.0
+        },
+        "clock_network": {
+          "internal_mw": 0.0068607,
+          "switching_mw": 0.03942,
+          "leakage_uw": 0.0004546,
+          "total_mw": 0.046281
+        },
+        "register": {
+          "internal_mw": 1.9084,
+          "switching_mw": 0.012774,
+          "leakage_uw": 0.2071,
+          "total_mw": 1.9214
+        },
+        "sequential": {
+          "internal_mw": 0.0,
+          "switching_mw": 0.0,
+          "leakage_uw": 0.0,
+          "total_mw": 0.0
+        },
+        "combinational": {
+          "internal_mw": 0.043682,
+          "switching_mw": 0.063972,
+          "leakage_uw": 0.153,
+          "total_mw": 0.1078
+        }
+      },
+      "annotation": {
+        "Nets": {
+          "user": 5898,
+          "user_percent": 42.6,
+          "default": 7,
+          "default_percent": 0.05,
+          "propagated": 7939,
+          "propagated_percent": 57.35,
+          "total": 13844
+        },
+        "Ports": {
+          "user": 1071,
+          "user_percent": 100.0,
+          "default": 0,
+          "default_percent": 0.0,
+          "propagated": 0,
+          "propagated_percent": 0.0,
+          "total": 1071
+        },
+        "Pins": {
+          "user": 22963,
+          "user_percent": 45.04,
+          "default": 99,
+          "default_percent": 0.19,
+          "propagated": 27916,
+          "propagated_percent": 54.76,
+          "total": 50978
+        }
+      }
+    },
+    "control": {
+      "internal_mw": 2.9338,
+      "switching_mw": 0.0059106,
+      "leakage_uw": 0.9321,
+      "total_mw": 2.9406,
+      "dynamic_mw": 2.9397106,
+      "area_um2": 60666.833118,
+      "groups": {
+        "io_pad": {
+          "internal_mw": 0.0,
+          "switching_mw": 0.0,
+          "leakage_uw": 0.0,
+          "total_mw": 0.0
+        },
+        "memory": {
+          "internal_mw": 0.0,
+          "switching_mw": 0.0,
+          "leakage_uw": 0.0,
+          "total_mw": 0.0
+        },
+        "black_box": {
+          "internal_mw": 0.0,
+          "switching_mw": 0.0,
+          "leakage_uw": 0.0,
+          "total_mw": 0.0
+        },
+        "clock_network": {
+          "internal_mw": 0.0,
+          "switching_mw": 0.0,
+          "leakage_uw": 0.0,
+          "total_mw": 0.0
+        },
+        "register": {
+          "internal_mw": 2.9295,
+          "switching_mw": 0.0028531,
+          "leakage_uw": 0.2366,
+          "total_mw": 2.9326
+        },
+        "sequential": {
+          "internal_mw": 0.0,
+          "switching_mw": 0.0,
+          "leakage_uw": 0.0,
+          "total_mw": 0.0
+        },
+        "combinational": {
+          "internal_mw": 0.0042624,
+          "switching_mw": 0.0030575,
+          "leakage_uw": 0.6955,
+          "total_mw": 0.0080154
+        }
+      },
+      "annotation": {
+        "Nets": {
+          "user": 2062,
+          "user_percent": 6.99,
+          "default": 0,
+          "default_percent": 0.0,
+          "propagated": 27448,
+          "propagated_percent": 93.01,
+          "total": 29510
+        },
+        "Ports": {
+          "user": 2615,
+          "user_percent": 100.0,
+          "default": 0,
+          "default_percent": 0.0,
+          "propagated": 0,
+          "propagated_percent": 0.0,
+          "total": 2615
+        },
+        "Pins": {
+          "user": 9825,
+          "user_percent": 9.93,
+          "default": 0,
+          "default_percent": 0.0,
+          "propagated": 89109,
+          "propagated_percent": 90.07,
+          "total": 98934
+        }
+      }
+    },
+    "shared_sram": {
+      "internal_mw": 10.2387,
+      "switching_mw": 0.2345,
+      "leakage_uw": 858.3328,
+      "total_mw": 11.3315,
+      "dynamic_mw": 10.4732,
+      "area_um2": 4563783.928386,
+      "groups": {
+        "io_pad": {
+          "internal_mw": 0.0,
+          "switching_mw": 0.0,
+          "leakage_uw": 0.0,
+          "total_mw": 0.0
+        },
+        "memory": {
+          "internal_mw": 10.1807,
+          "switching_mw": 0.053708,
+          "leakage_uw": 858.1376,
+          "total_mw": 11.0925
+        },
+        "black_box": {
+          "internal_mw": 0.0,
+          "switching_mw": 0.0,
+          "leakage_uw": 0.0,
+          "total_mw": 0.0
+        },
+        "clock_network": {
+          "internal_mw": 0.0,
+          "switching_mw": 0.0,
+          "leakage_uw": 0.0,
+          "total_mw": 0.0
+        },
+        "register": {
+          "internal_mw": 0.010185,
+          "switching_mw": 2.727e-06,
+          "leakage_uw": 0.00095462,
+          "total_mw": 0.010188
+        },
+        "sequential": {
+          "internal_mw": 0.0,
+          "switching_mw": 0.0,
+          "leakage_uw": 0.0,
+          "total_mw": 0.0
+        },
+        "combinational": {
+          "internal_mw": 0.047833,
+          "switching_mw": 0.1808,
+          "leakage_uw": 0.1941,
+          "total_mw": 0.2289
+        }
+      },
+      "annotation": {
+        "Nets": {
+          "user": 576,
+          "user_percent": 3.6,
+          "default": 1,
+          "default_percent": 0.01,
+          "propagated": 15410,
+          "propagated_percent": 96.39,
+          "total": 15987
+        },
+        "Ports": {
+          "user": 613,
+          "user_percent": 100.0,
+          "default": 0,
+          "default_percent": 0.0,
+          "propagated": 0,
+          "propagated_percent": 0.0,
+          "total": 613
+        },
+        "Pins": {
+          "user": 2337,
+          "user_percent": 3.14,
+          "default": 1024,
+          "default_percent": 1.38,
+          "propagated": 71026,
+          "propagated_percent": 95.48,
+          "total": 74387
+        }
+      }
+    }
+  },
+  "scenarios": {
+    "with_shared_sram": {
+      "components": [
+        "engine",
+        "e203",
+        "control",
+        "shared_sram"
+      ],
+      "internal_mw": 27.3501,
+      "switching_mw": 2.1362106,
+      "leakage_uw": 1016.595,
+      "dynamic_mw": 29.486310600000003,
+      "total_mw": 30.502905600000002,
+      "total_12task_energy_uj": 5209.697984655415,
+      "single_task_energy_uj": 434.14149872128456
+    },
+    "without_shared_sram": {
+      "components": [
+        "engine",
+        "e203",
+        "control"
+      ],
+      "internal_mw": 17.1114,
+      "switching_mw": 1.9017106,
+      "leakage_uw": 158.2622,
+      "dynamic_mw": 19.0131106,
+      "total_mw": 19.1713728,
+      "total_12task_energy_uj": 3274.3458458999276,
+      "single_task_energy_uj": 272.862153824994
+    }
+  },
+  "workload": "Repeat the same validated twelve-layer representative workload twelve times; not twelve distinct audio samples.",
+  "engine_activity": "144-window RTL SAIF plus repeated matched high-coverage mapped ICG/SRAM SAIF; identical output/timing proof across tasks.",
+  "sram_organization": "Shared SRAM: 256 RAMTP1024X16 (4 banks, 1R1W); TCM: 16 RAMSP4096X16 total.",
+  "exclusions": "No post-CTS clock tree, layout parasitics, analog blocks, chip I/O or off-chip devices."
+}
