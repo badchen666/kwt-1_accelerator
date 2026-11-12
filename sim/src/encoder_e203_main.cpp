@@ -1,9 +1,13 @@
 // End-to-end real-E203 2x2 Encoder simulation. Before CPU reset release this
-// harness only loads ITCM and shared SRAM. Afterwards it is observation-only:
-// every engine command comes from the shared-SRAM hardware task sequencer.
+// harness loads only ITCM firmware and the DTCM copy stream. The real CPU then
+// writes every shared-SRAM operand through mem_icb; afterwards the harness is
+// observation-only and every engine command comes from the task sequencer.
 #include "Vencoder_e203_top.h"
 #include "Vencoder_e203_top___024root.h"
 #include "verilated.h"
+#if VM_TRACE && VM_TRACE_SAIF
+#include "verilated_saif_c.h"
+#endif
 
 #include <array>
 #include <cstdint>
@@ -39,6 +43,109 @@ std::vector<InitRecord> loadPreload(const std::string& path) {
     }
     if (!in.eof()) throw std::runtime_error("malformed preload image");
     return records;
+}
+
+std::vector<uint32_t> buildDtcmStream(const std::vector<InitRecord>& records) {
+    std::vector<uint32_t> stream;
+    for (const InitRecord& record : records) {
+        const bool full = record.strb == 0xFFFFFFFFu;
+        if (!full && record.strb != 1u)
+            throw std::runtime_error("DTCM stream supports only full records and one-byte scales");
+        if (record.addr >= 0x80000u || (record.addr & 31u) != 0)
+            throw std::runtime_error("invalid shared-SRAM preload address");
+    }
+
+    // Full records are emitted first. Scales are independent byte writes and
+    // are packed in a second section; every write completes before doorbell.
+    std::vector<InitRecord> full;
+    for (const InitRecord& record : records) {
+        if (record.strb == 0xFFFFFFFFu) full.push_back(record);
+    }
+    std::vector<InitRecord> residual;
+    size_t index = 0;
+    while (index < full.size()) {
+        const InitRecord& record = full[index];
+        size_t run = 1;
+        while (index + run < full.size() &&
+               full[index + run].addr == record.addr + run * 32u) ++run;
+        while (run >= 16) {
+            // Type 2: one header followed by sixteen contiguous 32-byte records.
+            stream.push_back(0xA0000000u | full[index].addr | 2u);
+            for (size_t block = 0; block < 16; ++block) {
+                const auto& words = full[index + block].words;
+                stream.insert(stream.end(), words.begin(), words.end());
+            }
+            index += 16;
+            run -= 16;
+        }
+        residual.insert(residual.end(), full.begin() + index, full.begin() + index + run);
+        index += run;
+    }
+
+    index = 0;
+    while (index < residual.size()) {
+        const InitRecord& record = residual[index];
+        size_t run = 1;
+        while (index + run < residual.size() &&
+               residual[index + run].addr == record.addr + run * 128u) ++run;
+        while (run >= 16) {
+            // Type 4: sixteen packed 32-byte records with 128-byte destinations.
+            stream.push_back(0xA0000000u | residual[index].addr | 4u);
+            for (size_t block = 0; block < 16; ++block) {
+                const auto& words = residual[index + block].words;
+                stream.insert(stream.end(), words.begin(), words.end());
+            }
+            index += 16;
+            run -= 16;
+        }
+        for (size_t block = 0; block < run; ++block) {
+            const InitRecord& single = residual[index + block];
+            stream.push_back(0xA0000000u | single.addr);
+            stream.insert(stream.end(), single.words.begin(), single.words.end());
+        }
+        index += run;
+    }
+
+    std::vector<InitRecord> scales;
+    for (const InitRecord& record : records) {
+        if (record.strb == 1u) scales.push_back(record);
+    }
+    index = 0;
+    while (index < scales.size()) {
+        const InitRecord& record = scales[index];
+        size_t run = 1;
+        while (index + run < scales.size() &&
+               scales[index + run].addr == record.addr + run * 128u) ++run;
+        while (run >= 16) {
+            // Type 3: sixteen scales packed into sixteen bytes. Their shared-
+            // SRAM destinations have a fixed 128-byte stride (Entry scale slot).
+            stream.push_back(0xA0000000u | scales[index].addr | 3u);
+            for (size_t word = 0; word < 4; ++word) {
+                uint32_t packed = 0;
+                for (size_t byte = 0; byte < 4; ++byte) {
+                    const size_t scale = word * 4 + byte;
+                    packed |= (scales[index + scale].words[0] & 0xFFu) << (byte * 8);
+                }
+                stream.push_back(packed);
+            }
+            index += 16;
+            run -= 16;
+        }
+        for (size_t scale = 0; scale < run; ++scale) {
+            const InitRecord& single = scales[index + scale];
+            stream.push_back(0xA0000000u | single.addr | 1u);
+            stream.push_back(single.words[0] & 0xFFu);
+        }
+        index += run;
+    }
+    return stream;
+}
+
+uint64_t expectedSramWrites(const std::vector<InitRecord>& records) {
+    uint64_t count = 0;
+    for (const InitRecord& record : records)
+        count += record.strb == 0xFFFFFFFFu ? 8u : 1u;
+    return count;
 }
 
 std::vector<uint32_t> loadWords(const std::string& path) {
@@ -93,6 +200,7 @@ public:
     uint64_t done_cycle = 0, complete_cycle = 0;
     bool doorbell_seen = false, core_start_seen = false, done_seen = false;
     uint64_t descriptor_reads = 0;
+    uint64_t cpu_sram_writes = 0, copy_first_write_cycle = 0, copy_last_write_cycle = 0;
     N6Capture ln1, ln2;
     PackCapture q_pack, k_pack, v_pack;
     std::array<std::array<uint8_t, 66>, 200> p_entries{};
@@ -108,8 +216,26 @@ public:
     std::array<std::array<uint32_t, 16>, 400> g_entry_data{};
     std::array<uint32_t, 400> g_entry_scale{};
     std::array<bool, 400> g_entry_seen{};
+#if VM_TRACE && VM_TRACE_SAIF
+    VerilatedSaifC* saif_ = nullptr;
+#endif
+
+    void dumpSaif() {
+#if VM_TRACE && VM_TRACE_SAIF
+        saif_->dump(Verilated::time());
+#endif
+    }
 
     Simulation() {
+#if VM_TRACE && VM_TRACE_SAIF
+        const char* saif_path = std::getenv("ENCODER_SAIF_FILE");
+        if (!saif_path) throw std::runtime_error("SAIF build requires ENCODER_SAIF_FILE");
+        saif_ = new VerilatedSaifC;
+        Verilated::traceEverOn(true);
+        dut.trace(saif_, 99);
+        saif_->open(saif_path);
+        if (!saif_->isOpen()) throw std::runtime_error("cannot open SAIF output");
+#endif
         dut.clk = 0;
         dut.rst_n = 0;
         dut.cpu_rst_n = 0;
@@ -125,6 +251,14 @@ public:
         for (int i = 0; i < 2; ++i) tick(false);
         dut.rst_n = 1;
         for (int i = 0; i < 2; ++i) tick(false);
+    }
+
+    ~Simulation() {
+        dut.final();
+#if VM_TRACE && VM_TRACE_SAIF
+        saif_->close();
+        delete saif_;
+#endif
     }
 
     void processN6(N6Capture& capture, const std::string& name) {
@@ -154,6 +288,11 @@ public:
     }
 
     void observe() {
+        if (dut.dbg_cpu_sram_wr_pulse) {
+            if (cpu_sram_writes == 0) copy_first_write_cycle = cycles;
+            copy_last_write_cycle = cycles;
+            ++cpu_sram_writes;
+        }
         if (dut.seq_error && !done_seen) {
             std::ostringstream message;
             const auto* r = dut.rootp;
@@ -293,7 +432,8 @@ public:
     bool tick(bool monitor = true) {
         dut.clk = 0;
         dut.eval();
-        Verilated::timeInc(1);
+        dumpSaif();
+        Verilated::timeInc(3333);
         const bool init_accepted = dut.tb_init_valid && dut.tb_init_ready;
         if (monitor) {
             if (dut.dbg_desc_rd_valid && dut.dbg_desc_rd_ready) {
@@ -311,7 +451,8 @@ public:
         }
         dut.clk = 1;
         dut.eval();
-        Verilated::timeInc(1);
+        dumpSaif();
+        Verilated::timeInc(3334);
         ++cycles;
         return init_accepted;
     }
@@ -339,6 +480,13 @@ public:
             itcm[index / 2] = (itcm[index / 2] & ~mask) |
                               (static_cast<uint64_t>(firmware[index]) << shift);
         }
+    }
+
+    void loadDtcm(const std::vector<uint32_t>& stream) {
+        if (stream.empty() || stream.size() > 32768)
+            throw std::runtime_error("DTCM copy stream exceeds the configured 128 KiB");
+        auto& dtcm = dut.rootp->encoder_e203_top__DOT__u_e203_cpu_top__DOT__u_e203_srams__DOT__u_e203_dtcm_ram__DOT__u_e203_dtcm_gnrl_ram__DOT__u_sirv_sim_ram__DOT__mem_r;
+        for (size_t index = 0; index < stream.size(); ++index) dtcm[index] = stream[index];
     }
 
     void releaseCpu() {
@@ -442,14 +590,22 @@ int main(int argc, char** argv) {
     const std::string baseline_dir = argc > 2 ? argv[2] : "results/encoder_full";
     const std::string output_dir = argc > 3 ? argv[3] : "results/e203_run";
     const char* timeout_env = std::getenv("E203_MAX_CYCLES");
-    const uint64_t max_cycles = timeout_env ? std::strtoull(timeout_env, nullptr, 0) : 200000;
+    const uint64_t max_cycles = timeout_env ? std::strtoull(timeout_env, nullptr, 0) : 2000000;
     try {
         const auto preload = loadPreload(image_dir + "/e203_sram_preload.hex");
+        const auto dtcm_stream = buildDtcmStream(preload);
         const auto firmware = loadWords("firmware/e203_firmware.hex");
         Simulation sim;
         sim.loadFirmware(firmware);
-        for (const auto& record : preload) sim.initWrite(record);
-        std::cout << "E203_PRELOAD_PASS records=" << preload.size()
+        sim.loadDtcm(dtcm_stream);
+        std::ofstream stream_out(output_dir + "/e203_dtcm_stream.hex");
+        stream_out << std::hex << std::setfill('0');
+        for (uint32_t word : dtcm_stream) stream_out << std::setw(8) << word << '\n';
+        if (!stream_out) throw std::runtime_error("failed to dump DTCM copy stream");
+        std::cout << "E203_DTCM_PRELOAD_PASS records=" << preload.size()
+                  << " stream_words=" << dtcm_stream.size()
+                  << " stream_bytes=" << dtcm_stream.size() * 4
+                  << " expected_sram_writes=" << expectedSramWrites(preload)
                   << " firmware_words=" << firmware.size() << " cycles=" << sim.cycles << "\n";
         sim.releaseCpu();
         uint64_t boot_cycles = 0;
@@ -494,6 +650,7 @@ int main(int argc, char** argv) {
         const uint32_t completion_status = sim.dut.complete_write_data;
         const bool status_ok = (completion_status & 2u) && !(completion_status & 4u);
         bool counts_ok = sim.doorbell_seen && sim.core_start_seen && sim.done_seen &&
+            sim.cpu_sram_writes == expectedSramWrites(preload) &&
             sim.descriptor_reads == DESCRIPTOR_COUNT * 4 &&
             sim.ln1.y_count == 1600 && sim.ln1.entry_count == 100 &&
             sim.ln2.y_count == 1600 && sim.ln2.entry_count == 100 &&
@@ -509,7 +666,11 @@ int main(int argc, char** argv) {
                     << " ln1_y=" << sim.ln1.y_count << " ln1_entries=" << sim.ln1.entry_count
                     << " a_entries=" << sim.a_entry_count << " ln2_y=" << sim.ln2.y_count
                     << " ln2_entries=" << sim.ln2.entry_count << " p_entries=" << sim.p_entry_count
-                    << " descriptors=" << sim.descriptor_reads;
+                    << " descriptors=" << sim.descriptor_reads
+                    << " cpu_sram_writes=" << sim.cpu_sram_writes
+                    << " expected_sram_writes=" << expectedSramWrites(preload)
+                    << " n6_y_writes=" << sim.dut.n6_wb_y_writes
+                    << " n6_entry_writes=" << sim.dut.n6_wb_entry_writes;
             throw std::runtime_error(message.str());
         }
         sim.dumpOutputs(output_dir);
@@ -529,12 +690,21 @@ int main(int argc, char** argv) {
         const uint64_t mismatches = ln1_y_mismatch + ln1_data_mismatch + ln1_scale_mismatch +
                                     y_mismatch + data_mismatch + scale_mismatch;
         const bool pass = status_ok && counts_ok && mismatches == 0;
+        const uint64_t boot_to_doorbell = sim.doorbell_cycle - sim.boot_base;
+        const uint64_t copy_span = sim.copy_last_write_cycle - sim.copy_first_write_cycle + 1;
 
         std::ofstream json(output_dir + "/summary.json");
         json << std::setprecision(12) << "{\n"
              << "  \"status\":\"" << (pass ? "E203_RTL_ENCODER_2X2_PASS" : "FAIL") << "\",\n"
-             << "  \"configuration\":\"2 MXE x 2 lane, 133 shared-SRAM descriptors\",\n"
-             << "  \"control_path\":\"real E203 ITCM firmware -> custom-3 NICE -> mem ICB -> shared-SRAM task sequencer\",\n"
+             << "  \"configuration\":\"2 MXE x 2 lane, 133 shared-SRAM descriptors, DTCM firmware copy\",\n"
+             << "  \"control_path\":\"real E203 DTCM copy -> 32-bit mem ICB -> shared SRAM; custom-3 NICE -> task sequencer\",\n"
+             << "  \"dtcm_kib\":128,\"dtcm_stream_words\":" << dtcm_stream.size()
+             << ",\"dtcm_stream_bytes\":" << dtcm_stream.size() * 4
+             << ",\"cpu_sram_writes\":" << sim.cpu_sram_writes << ",\n"
+             << "  \"copy_first_write_cycle\":" << sim.copy_first_write_cycle
+             << ",\"copy_last_write_cycle\":" << sim.copy_last_write_cycle
+             << ",\"copy_first_to_last_cycles\":" << copy_span
+             << ",\"boot_to_doorbell_cycles\":" << boot_to_doorbell << ",\n"
              << "  \"firmware_words\":" << firmware.size() << ",\"preload_records\":" << preload.size() << ",\n"
              << "  \"descriptor_count\":" << DESCRIPTOR_COUNT
              << ",\"descriptor_reads\":" << sim.descriptor_reads << ",\n"
@@ -549,7 +719,11 @@ int main(int argc, char** argv) {
                     static_cast<double>(sim.done_cycle - sim.doorbell_cycle) / 150.0
              << ",\"core_microseconds_150mhz\":" << static_cast<double>(sim.dut.core_cycles) / 150.0
              << ",\"boot_to_complete_microseconds_150mhz\":" <<
-                    static_cast<double>(sim.complete_cycle - sim.boot_base) / 150.0 << ",\n"
+                    static_cast<double>(sim.complete_cycle - sim.boot_base) / 150.0
+             << ",\"boot_to_doorbell_microseconds_150mhz\":" <<
+                    static_cast<double>(boot_to_doorbell) / 150.0
+             << ",\"copy_first_to_last_microseconds_150mhz\":" <<
+                    static_cast<double>(copy_span) / 150.0 << ",\n"
              << "  \"ln1_y_values_compared\":6400,\"ln1_entries_compared\":100,\n"
              << "  \"ln1_y_mismatches\":" << ln1_y_mismatch
              << ",\"ln1_entry_data_mismatches\":" << ln1_data_mismatch
@@ -561,7 +735,10 @@ int main(int argc, char** argv) {
              << "  \"softmax_entries\":" << sim.p_entry_count
              << ",\"a_entries\":" << sim.a_entry_count << ",\n"
              << "  \"completion_status\":" << completion_status << "\n}\n";
-        std::cout << "E203_CYCLES doorbell_to_done=" << sim.done_cycle - sim.doorbell_cycle
+        std::cout << "E203_CYCLES boot_to_doorbell=" << boot_to_doorbell
+                  << " copy_first_to_last=" << copy_span
+                  << " cpu_sram_writes=" << sim.cpu_sram_writes
+                  << " doorbell_to_done=" << sim.done_cycle - sim.doorbell_cycle
                   << " core=" << sim.dut.core_cycles
                   << " boot_to_complete=" << sim.complete_cycle - sim.boot_base << "\n";
         std::cout << "E203_COMPARE_LN1 y=" << ln1_y_mismatch << " entry_data=" << ln1_data_mismatch

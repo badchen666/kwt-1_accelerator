@@ -1,6 +1,7 @@
 // Real E203 + shared-SRAM task sequencer + complete Encoder RTL integration.
-// The testbench owns init writes only while the sequencer is idle.  After the
-// E203 DOORBELL, no testbench signal participates in engine scheduling.
+// The legacy testbench init port remains for block-level tests; the full-layer
+// harness instead uses the CPU mem_icb write path implemented below.  After
+// the E203 DOORBELL, no testbench signal participates in engine scheduling.
 module encoder_e203_top (
     input  wire         clk,
     input  wire         rst_n,
@@ -66,7 +67,8 @@ module encoder_e203_top (
     output wire [31:0]  inspect_pc,
     output wire         complete_write_pulse,
     output wire [31:0]  complete_write_data,
-    output wire         complete_accepted
+    output wire         complete_accepted,
+    output wire         dbg_cpu_sram_wr_pulse
 );
     // E203 external memory bus.  NICE CSR commands and the final firmware
     // completion store share this real CPU master interface.
@@ -77,6 +79,11 @@ module encoder_e203_top (
     wire [31:0] mem_rsp_rdata;
     wire seq_csr_selected = mem_cmd_addr == 32'ha007ffe0 || mem_cmd_addr == 32'ha007ffe4;
     wire complete_selected = mem_cmd_addr == 32'ha007fff0 && !mem_cmd_read;
+    // 0xA0000000--0xA007FFFF maps the 512 KiB shared SRAM.  Writes are
+    // expanded from four byte enables to the native 32-byte SRAM write mask.
+    wire sram_selected = mem_cmd_addr[31:19] == 13'h1400;
+    wire sram_write_selected = sram_selected && !mem_cmd_read &&
+                               !seq_csr_selected && !complete_selected;
 
     wire        seq_csr_cmd_valid, seq_csr_cmd_ready, seq_csr_cmd_read;
     wire [31:0] seq_csr_cmd_addr, seq_csr_cmd_wdata;
@@ -84,31 +91,38 @@ module encoder_e203_top (
     wire [31:0] seq_csr_rsp_rdata;
     reg         complete_rsp_valid;
     reg [31:0]  complete_rsp_data;
+    reg         sram_rsp_valid;
 
     assign seq_csr_cmd_valid = mem_cmd_valid && seq_csr_selected;
     assign seq_csr_cmd_addr = mem_cmd_addr;
     assign seq_csr_cmd_read = mem_cmd_read;
     assign seq_csr_cmd_wdata = mem_cmd_wdata;
     assign mem_cmd_ready = seq_csr_selected ? seq_csr_cmd_ready :
-                           complete_selected ? !complete_rsp_valid : 1'b0;
-    assign mem_rsp_valid = seq_csr_rsp_valid || complete_rsp_valid;
-    assign mem_rsp_rdata = complete_rsp_valid ? complete_rsp_data : seq_csr_rsp_rdata;
-    assign mem_rsp_err = complete_rsp_valid ? 1'b0 : seq_csr_rsp_err;
-    assign seq_csr_rsp_ready = mem_rsp_ready && !complete_rsp_valid;
+                           complete_selected ? !complete_rsp_valid :
+                           (sram_write_selected && !seq_busy && !sram_rsp_valid) ? init_wr_ready : 1'b0;
+    assign mem_rsp_valid = seq_csr_rsp_valid || complete_rsp_valid || sram_rsp_valid;
+    assign mem_rsp_rdata = complete_rsp_valid ? complete_rsp_data :
+                           (seq_csr_rsp_valid ? seq_csr_rsp_rdata : 32'd0);
+    assign mem_rsp_err = complete_rsp_valid || sram_rsp_valid ? 1'b0 : seq_csr_rsp_err;
+    assign seq_csr_rsp_ready = mem_rsp_ready && !complete_rsp_valid && !sram_rsp_valid;
     assign complete_write_pulse = mem_cmd_valid && mem_cmd_ready && complete_selected;
     assign complete_write_data = complete_rsp_data;
     assign complete_accepted = complete_rsp_valid && mem_rsp_ready;
+    assign dbg_cpu_sram_wr_pulse = mem_cmd_valid && mem_cmd_ready && sram_write_selected;
 
     always @(posedge clk or negedge cpu_rst_n) begin
         if (!cpu_rst_n) begin
             complete_rsp_valid <= 1'b0;
             complete_rsp_data <= 32'd0;
+            sram_rsp_valid <= 1'b0;
         end else begin
             if (complete_rsp_valid && mem_rsp_ready) complete_rsp_valid <= 1'b0;
+            if (sram_rsp_valid && mem_rsp_ready) sram_rsp_valid <= 1'b0;
             if (complete_write_pulse) begin
                 complete_rsp_valid <= 1'b1;
                 complete_rsp_data <= mem_cmd_wdata;
             end
+            if (dbg_cpu_sram_wr_pulse) sram_rsp_valid <= 1'b1;
         end
     end
 
@@ -170,18 +184,26 @@ module encoder_e203_top (
     assign dbg_desc_rd_ready = seq_rd_ready;
     assign dbg_desc_rd_resp_valid = seq_rd_resp_valid;
     assign dbg_desc_rd_addr = seq_rd_addr;
-    wire seq_wr_valid, seq_wr_ready;
+    wire seq_wr_valid /* verilator public_flat_rd */;
+    wire seq_wr_ready /* verilator public_flat_rd */;
     wire [31:0] seq_wr_addr /* verilator public_flat_rd */;
     wire [31:0] seq_wr_strb /* verilator public_flat_rd */;
     wire [255:0] seq_wr_data /* verilator public_flat_rd */;
 
-    wire init_wr_valid = seq_busy ? seq_wr_valid : tb_init_valid;
+    wire cpu_sram_wr_selected = !seq_busy && mem_cmd_valid && sram_write_selected;
+    wire init_wr_valid = seq_busy ? seq_wr_valid :
+                         cpu_sram_wr_selected ? mem_cmd_valid : tb_init_valid;
     wire init_wr_ready;
-    wire [31:0] init_wr_addr = seq_busy ? seq_wr_addr : tb_init_addr;
-    wire [255:0] init_wr_data = seq_busy ? seq_wr_data : tb_init_data;
-    wire [31:0] init_wr_strb = seq_busy ? seq_wr_strb : tb_init_strb;
+    wire [31:0] cpu_sram_wr_addr = {13'd0, mem_cmd_addr[18:5], 5'd0};
+    wire [31:0] cpu_sram_wr_strb = {28'd0, mem_cmd_wmask} << {mem_cmd_addr[4:2], 2'd0};
+    wire [31:0] init_wr_addr = seq_busy ? seq_wr_addr :
+                               cpu_sram_wr_selected ? cpu_sram_wr_addr : tb_init_addr;
+    wire [255:0] init_wr_data = seq_busy ? seq_wr_data :
+                                cpu_sram_wr_selected ? {8{mem_cmd_wdata}} : tb_init_data;
+    wire [31:0] init_wr_strb = seq_busy ? seq_wr_strb :
+                               cpu_sram_wr_selected ? cpu_sram_wr_strb : tb_init_strb;
     assign seq_wr_ready = seq_busy && init_wr_ready;
-    assign tb_init_ready = !seq_busy && init_wr_ready;
+    assign tb_init_ready = !seq_busy && !cpu_sram_wr_selected && init_wr_ready;
 
     wire weight_start_valid, weight_start_ready, weight_dst_bank;
     wire [31:0] weight_src_base, weight_src_stride;

@@ -290,6 +290,46 @@ module dma_parallel_top (
     output wire         dbg_wb_wr_bank
 `endif
 );
+    // Top-level idle clock gate.  External requests wake the engine while each
+    // active owner keeps it on.  CPU shared-SRAM writes also pass through the
+    // internal write arbiter, so init_wr_valid must remain an explicit wake
+    // source.  A short drain window avoids keeping the whole engine active for
+    // sixteen cycles after every 32-bit firmware write.
+    wire engine_clk, engine_clock_enabled;
+    wire engine_wake_base = nice_req_valid || nice_active ||
+        weight_start_valid || weight_busy ||
+        activation_start_valid || activation_busy ||
+        quant_req_valid || quant_busy || pack_start_valid || pack_busy ||
+        mxe_valid_in || mxe_cmd_valid || softmax_group_cmd_valid || softmax_busy ||
+        init_wr_valid || gen_wr_valid || gen_rd_valid || dma_busy ||
+        done_pending || error_pending || abort_pending;
+`ifdef ENCODER_N6
+    wire engine_wake_n6 = seq_rd_valid || n6_start_valid || n6_busy;
+`else
+    wire engine_wake_n6 = 1'b0;
+`endif
+`ifdef ENCODER_FULL
+    wire engine_wake_full = n6_wb_done_valid || ffn1_start_valid || ffn1_busy;
+`else
+    wire engine_wake_full = 1'b0;
+`endif
+`ifdef ENCODER_E1
+    wire engine_wake_e1 = e1_start_valid || e1_busy;
+`else
+    wire engine_wake_e1 = 1'b0;
+`endif
+    wire engine_wake = engine_wake_base || engine_wake_n6 ||
+                       engine_wake_full || engine_wake_e1;
+`ifdef ENCODER_DISABLE_TOP_IDLE_GATE
+    // Simulation-only comparison with the module-gated baseline.
+    assign engine_clk = clk;
+    assign engine_clock_enabled = 1'b1;
+`else
+    encoder_module_clk_gate #(.HOLD_CYCLES(2)) u_engine_idle_clk_gate (
+        .clk(clk), .rst_n(rst_n), .test_en(1'b0), .wake(engine_wake),
+        .gclk(engine_clk), .clock_enabled(engine_clock_enabled));
+`endif
+
     wire dma_cmd_valid, dma_cmd_ready, dma_cmd_abort;
     wire [31:0] dma_cmd_desc_addr;
     wire [1:0] dma_cmd_priority;
@@ -497,7 +537,7 @@ module dma_parallel_top (
     assign init_wr_ready = aux_wr_ready[0];
 
     e203_nice_dma_adapter u_nice_adapter (
-        .clk(clk), .rst_n(rst_n),
+        .clk(engine_clk), .rst_n(rst_n),
         .nice_req_valid(nice_req_valid), .nice_req_ready(nice_req_ready),
         .nice_req_inst(nice_req_inst), .nice_req_rs1(nice_req_rs1),
         .nice_req_rs2(nice_req_rs2), .nice_rsp_valid(nice_rsp_valid),
@@ -516,7 +556,7 @@ module dma_parallel_top (
     );
 
     dma_weight_adapter u_weight_adapter (
-        .clk(clk), .rst_n(rst_n),
+        .clk(engine_clk), .rst_n(rst_n),
         .start_valid(weight_start_valid), .start_ready(weight_start_ready),
         .cfg_src_base(weight_src_base), .cfg_src_stride(weight_src_stride),
         .cfg_block_count(weight_block_count), .cfg_dst_bank(weight_dst_bank),
@@ -536,7 +576,7 @@ module dma_parallel_top (
     );
 
     dma_activation_adapter u_activation_adapter (
-        .clk(clk), .rst_n(rst_n),
+        .clk(engine_clk), .rst_n(rst_n),
         .start_valid(activation_start_valid), .start_ready(activation_start_ready),
         .cfg_src_base(activation_src_base), .cfg_src_stride(activation_src_stride),
         .cfg_block_count(activation_block_count), .cfg_dst_bank(activation_dst_bank),
@@ -556,7 +596,7 @@ module dma_parallel_top (
     );
 
     dma_quant_read_adapter u_quant_read_adapter (
-        .clk(clk), .rst_n(rst_n),
+        .clk(engine_clk), .rst_n(rst_n),
         .q_rd_req_valid(q_block_rd_valid), .q_rd_req_ready(q_block_rd_ready),
         .q_rd_req_addr(q_block_rd_addr), .q_rd_req_buffer(q_block_rd_buffer),
         .q_rd_resp_valid(q_resp_valid), .q_rd_resp_ready(q_resp_ready),
@@ -572,7 +612,7 @@ module dma_parallel_top (
     );
 
     fp32_mxfp8_block_quantizer u_quantizer (
-        .clk(clk), .rst_n(rst_n),
+        .clk(engine_clk), .rst_n(rst_n),
         .req_valid(quant_req_valid), .req_ready(quant_req_ready),
         .req_src_addr(quant_req_src_addr), .req_dst_data_addr(quant_req_dst_data_addr),
         .req_dst_scale_addr(quant_req_dst_scale_addr), .req_valid_len(quant_req_valid_len),
@@ -591,7 +631,7 @@ module dma_parallel_top (
     );
 
     dma_quant_buffer_packer u_packer (
-        .clk(clk), .rst_n(rst_n),
+        .clk(engine_clk), .rst_n(rst_n),
         .start_valid(pack_start_valid), .start_ready(pack_start_ready),
         .cfg_block_count(pack_block_count), .cfg_dst_is_weight(pack_dst_is_weight),
         .cfg_dst_bank(pack_dst_bank), .cfg_dst_entry(pack_dst_entry),
@@ -612,7 +652,7 @@ module dma_parallel_top (
     wire n6_activation_fill_valid=n6_fill_valid;
 `endif
     activation_fill_arbiter u_activation_fill_arbiter (
-        .clk(clk), .rst_n(rst_n), .active_bank(activation_reuse_buffer_bank),
+        .clk(engine_clk), .rst_n(rst_n), .active_bank(activation_reuse_buffer_bank),
         .dma_valid(activation_adapter_fill_valid), .dma_ready(activation_dma_ready),
         .dma_bank(activation_adapter_fill_bank), .dma_entry(activation_adapter_fill_entry),
         .dma_data(activation_adapter_fill_data), .dma_scale(activation_adapter_fill_scale),
@@ -659,7 +699,7 @@ module dma_parallel_top (
     assign dbg_softmax_fill_last = softmax_fill_last;
 
     reg mxe_mode;
-    always @(posedge clk or negedge rst_n) begin
+    always @(posedge engine_clk or negedge rst_n) begin
         if (!rst_n) mxe_mode <= 1'b0;
         else if (mxe_cmd_valid && mxe_cmd_ready) mxe_mode <= mxe_result_fmt;
     end
@@ -678,7 +718,7 @@ module dma_parallel_top (
     wire mxe_clk_wake = activation_fill_valid || weight_fill_valid || mxe_valid_in ||
         dbg_mxe_acc65_valid || (|mxe_valid_out);
     encoder_module_clk_gate #(.HOLD_CYCLES(16)) u_mxe_clk_gate (
-        .clk(clk),.rst_n(rst_n),.test_en(1'b0),.wake(mxe_clk_wake),
+        .clk(engine_clk),.rst_n(rst_n),.test_en(1'b0),.wake(mxe_clk_wake),
         .gclk(mxe_clk),.clock_enabled(mxe_clock_enabled));
 
     mxfp8_4mxe_top #(.K_MAX(128), .N_MAX(64), .NUM_MXE(2), .MXE_LANES(2)) u_mxe (
@@ -729,7 +769,7 @@ module dma_parallel_top (
 `endif
 
     attention_softmax_s4_datapath u_softmax (
-        .clk(clk), .rst_n(rst_n),
+        .clk(engine_clk), .rst_n(rst_n),
         .cmd_valid(mxe_cmd_valid), .cmd_ready(mxe_cmd_ready),
         .cfg_result_fmt(mxe_result_fmt),
         .group_cmd_valid(softmax_group_cmd_valid),
@@ -784,7 +824,7 @@ module dma_parallel_top (
 `ifdef ENCODER_N6
     wire n6_stream_error;
     encoder_n6_stream u_n6_stream (
-        .clk(clk),.rst_n(rst_n),.start_valid(n6_start_valid),.start_ready(n6_start_ready),
+        .clk(engine_clk),.rst_n(rst_n),.start_valid(n6_start_valid),.start_ready(n6_start_ready),
         .cfg_param_base(n6_param_base),.cfg_x_base(n6_x_base),.busy(n6_busy),
         .done_valid(n6_done_valid),.error_valid(n6_stream_error),.params_ready(n6_params_ready),
         .ln_mode(n6_ln_mode),.mxe_issue_ready(n6_issue_ready),
@@ -826,7 +866,7 @@ module dma_parallel_top (
     wire n6_ln_rst_n = rst_n;
 `endif
     ln_q88_n5_shared_top u_n6_ln (
-        .clk(clk),.rst_n(n6_ln_rst_n),.ln_mode(n6_ln_mode),.dual_slot_mode(1'b0),
+        .clk(engine_clk),.rst_n(n6_ln_rst_n),.ln_mode(n6_ln_mode),.dual_slot_mode(1'b0),
         .group_valid(n6_group_valid),.group_ready(n6_group_ready),.group_row_group(n6_group_row_group),
         .group_row_valid(n6_group_row_valid),.group_slot(n6_group_slot),
         .x_valid(n6_ln_x_valid),.x_ready(n6_ln_x_ready),.x_data(n6_ln_x_data),
@@ -866,7 +906,7 @@ module dma_parallel_top (
 `ifdef ENCODER_FULL
     assign n6_error_valid = n6_stream_error || n6_ln_protocol_error_core || n6_wb_protocol_error;
     encoder_ln_writeback u_n6_writeback(
-        .clk(clk),.rst_n(rst_n),.cfg_y_base(n6_y_dst_base),.cfg_entry_base(n6_entry_dst_base),
+        .clk(engine_clk),.rst_n(rst_n),.cfg_y_base(n6_y_dst_base),.cfg_entry_base(n6_entry_dst_base),
         .cfg_entry_to_sram(n6_entry_to_sram),.y_valid(n6_dbg_y_valid),.y_ready(n6_ln_y_ready),
         .y_data(n6_dbg_y_data),.y_row_group(n6_dbg_y_row_group),.y_pair_index(n6_dbg_y_pair_index),
         .y_last(n6_dbg_y_last),.entry_valid(n6_fill_valid&&n6_entry_to_sram),
@@ -887,7 +927,7 @@ module dma_parallel_top (
     wire ffn1_clk,ffn1_clock_enabled;
     wire ffn1_clk_wake = ffn1_start_valid || ffn1_busy || ffn1_done_valid;
     encoder_module_clk_gate #(.HOLD_CYCLES(16)) u_ffn1_clk_gate (
-        .clk(clk),.rst_n(rst_n),.test_en(1'b0),.wake(ffn1_clk_wake),
+        .clk(engine_clk),.rst_n(rst_n),.test_en(1'b0),.wake(ffn1_clk_wake),
         .gclk(ffn1_clk),.clock_enabled(ffn1_clock_enabled));
     encoder_ffn1_gelu_stream u_ffn1_gelu (
         .clk(ffn1_clk),.rst_n(rst_n),.start_valid(ffn1_start_valid),.start_ready(ffn1_start_ready),
@@ -935,7 +975,7 @@ module dma_parallel_top (
     assign ffn1_error_valid = ffn1_stream_error || (ffn1_busy && n6_ln_protocol_error_core);
 `else
     encoder_ffn1_bias u_ffn1_bias(
-        .clk(clk),.rst_n(rst_n),.start_valid(ffn1_start_valid),.start_ready(ffn1_start_ready),
+        .clk(engine_clk),.rst_n(rst_n),.start_valid(ffn1_start_valid),.start_ready(ffn1_start_ready),
         .cfg_bias_base(ffn1_bias_base),.busy(ffn1_busy),.done_valid(ffn1_done_valid),
         .error_valid(ffn1_error_valid),.tile_valid((&mxe_valid_out)&&!mxe_mode),
         .tile_data(mxe_data_out),.tile_row_group(mxe_fp32_row_group),.tile_col_tile(mxe_fp32_col_tile),
@@ -970,7 +1010,7 @@ module dma_parallel_top (
 `else
     dma_r2_top u_r2 (
 `endif
-        .clk(clk), .rst_n(rst_n),
+        .clk(engine_clk), .rst_n(rst_n),
         .cmd_valid(dma_cmd_valid), .cmd_ready(dma_cmd_ready),
         .cmd_desc_addr(dma_cmd_desc_addr), .cmd_priority(dma_cmd_priority),
         .cmd_abort(dma_cmd_abort), .busy(dma_busy),
@@ -1048,7 +1088,7 @@ module dma_parallel_top (
     );
 `ifdef ENCODER_E1
     encoder_r1_stream u_e1_stream (
-        .clk(clk), .rst_n(rst_n), .start_valid(e1_start_valid), .start_ready(e1_start_ready),
+        .clk(engine_clk), .rst_n(rst_n), .start_valid(e1_start_valid), .start_ready(e1_start_ready),
         .cfg_bias_base(e1_bias_base), .cfg_residual_base(e1_residual_base), .cfg_dst_base(e1_dst_base),
         .cfg_residual_fx16(e1_residual_fx16), .busy(e1_busy), .done_valid(e1_done_valid),
         .error_valid(e1_error_valid), .tile_valid((&mxe_valid_out) && !mxe_mode),

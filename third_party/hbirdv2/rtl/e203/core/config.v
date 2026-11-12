@@ -97,4 +97,5 @@
 `define E203_CFG_HAS_NICE
 `define E203_CFG_SUPPORT_SHARE_MULDIV
 `define E203_CFG_SUPPORT_AMO
-`define E203_CFG_DTCM_ADDR_WIDTH 16
+// 128 KiB holds the per-layer shared-SRAM copy stream (111,420 bytes).
+`define E203_CFG_DTCM_ADDR_WIDTH 17

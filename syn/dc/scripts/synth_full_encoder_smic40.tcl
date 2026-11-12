@@ -117,23 +117,24 @@ emit_report "$RPT_DIR/references_pre.rpt" {report_reference -hierarchy -nosplit}
 create_clock -name clk -period 6.667 [get_ports clk]
 set_clock_uncertainty 0.050 [get_clocks clk]
 set_dont_touch_network [get_ports clk]
+create_generated_clock -name engine_idle_gated_clk -source [get_ports clk] -divide_by 1 \
+    [get_pins u_engine_idle_clk_gate/gclk]
 set tp_write_pins [get_pins -hierarchical -quiet * -filter "full_name =~ *CLKB"]
 if {[sizeof_collection $tp_write_pins] != 8} {
     puts "FATAL: Expected 8 RAMTP CLKB pins, found [sizeof_collection $tp_write_pins]"
     exit 7
 }
-create_generated_clock -name softmax_sram_write -source [get_ports clk] -divide_by 1 -invert $tp_write_pins
-# Explicit module-level gated clocks.  Their enables are latched only while
-# the source clock is low; all five domains retain the 6.667 ns source period.
-create_generated_clock -name mxe_gated_clk -source [get_ports clk] -divide_by 1 \
+create_generated_clock -name softmax_sram_write -source [get_pins u_engine_idle_clk_gate/gclk] -divide_by 1 -invert $tp_write_pins
+# Nested module-level gated clocks use the top-level gated clock as their source.
+create_generated_clock -name mxe_gated_clk -source [get_pins u_engine_idle_clk_gate/gclk] -divide_by 1 \
     [get_pins u_mxe_clk_gate/gclk]
-create_generated_clock -name softmax_compute_gated_clk -source [get_ports clk] -divide_by 1 \
+create_generated_clock -name softmax_compute_gated_clk -source [get_pins u_engine_idle_clk_gate/gclk] -divide_by 1 \
     [get_pins u_softmax/u_softmax_compute_clk_gate/gclk]
-create_generated_clock -name ln_core_gated_clk -source [get_ports clk] -divide_by 1 \
+create_generated_clock -name ln_core_gated_clk -source [get_pins u_engine_idle_clk_gate/gclk] -divide_by 1 \
     [get_pins u_n6_ln/u_ln_core_clk_gate/gclk]
-create_generated_clock -name shared_quant_gated_clk -source [get_ports clk] -divide_by 1 \
+create_generated_clock -name shared_quant_gated_clk -source [get_pins u_engine_idle_clk_gate/gclk] -divide_by 1 \
     [get_pins u_n6_ln/u_shared_quant_clk_gate/gclk]
-create_generated_clock -name ffn1_gelu_gated_clk -source [get_ports clk] -divide_by 1 \
+create_generated_clock -name ffn1_gelu_gated_clk -source [get_pins u_engine_idle_clk_gate/gclk] -divide_by 1 \
     [get_pins u_ffn1_clk_gate/gclk]
 set active_inputs [remove_from_collection [all_inputs] [get_ports {clk rst_n}]]
 set_input_delay 0.100 -clock clk $active_inputs

@@ -4,8 +4,9 @@
 Each layer uses the existing proven single-layer direct and E203 simulators.
 The next layer's X is the previous layer's actual RTL LN2 Q8.8 output.  This is
 an aggregate of 12 independent layer runs, not a single-doorbell continuous
-12-layer scheduler.  Host preloading, patch projection and the classifier head
-are outside the measured scope.
+12-layer scheduler.  Real firmware copies every layer's DTCM stream to shared
+SRAM before the doorbell.  Testbench ITCM/DTCM initialization, patch projection
+and the classifier head are outside the measured scope.
 """
 import argparse
 import hashlib
@@ -175,7 +176,7 @@ def run_layer(layer):
     run_logged(["build/e203_export/Vdma_parallel_top", input_rel, f"{image_rel}/unused.json"],
                layer_dir / "export.log", env={"FULL_OUT_DIR": image_rel}, wsl=True)
     run_logged(["build/e203/Vencoder_e203_top", image_rel, direct_rel, e203_rel],
-               layer_dir / "e203.log", env={"E203_MAX_CYCLES": "200000"}, wsl=True)
+               layer_dir / "e203.log", env={"E203_MAX_CYCLES": "2000000"}, wsl=True)
     e203_summary = json.loads((e203 / "summary.json").read_text(encoding="utf-8"))
     if e203_summary.get("status") != "E203_RTL_ENCODER_2X2_PASS":
         raise RuntimeError(f"layer {layer} E203 comparison failed")
@@ -193,14 +194,19 @@ def aggregate(start, stop):
             "input_sha256": sha256(INPUT_DIR / f"layer{layer:02d}.bin"),
             "direct_core_cycles": direct["single_encoder_cycles"],
             "direct_with_initial_x_wq_cycles": direct["single_encoder_with_initial_x_wq_cycles"],
+            "e203_boot_to_doorbell_cycles": e203["boot_to_doorbell_cycles"],
+            "e203_copy_first_to_last_cycles": e203["copy_first_to_last_cycles"],
             "e203_doorbell_to_done_cycles": e203["doorbell_to_done_cycles"],
             "e203_core_cycles": e203["core_cycles"],
             "e203_boot_to_complete_cycles": e203["boot_to_complete_cycles"],
+            "e203_cpu_sram_writes": e203["cpu_sram_writes"],
+            "dtcm_stream_bytes": e203["dtcm_stream_bytes"],
             "direct_numeric_status": numeric["status"],
             "e203_status": e203["status"],
         })
     totals = {key: sum(record[key] for record in records) for key in (
         "direct_core_cycles", "direct_with_initial_x_wq_cycles",
+        "e203_boot_to_doorbell_cycles", "e203_copy_first_to_last_cycles",
         "e203_doorbell_to_done_cycles", "e203_core_cycles", "e203_boot_to_complete_cycles")}
     times = {key.replace("_cycles", "_microseconds_150mhz"): value / 150.0
              for key, value in totals.items()}
@@ -213,13 +219,15 @@ def aggregate(start, stop):
         "layers": records,
         "totals_cycles": totals,
         "totals_time": times,
-        "scope": "12 independent full-layer RTL runs; next X is previous RTL LN2 Q8.8; real per-layer weights",
+        "total_cpu_sram_writes": sum(record["e203_cpu_sram_writes"] for record in records),
+        "total_dtcm_stream_bytes": sum(record["dtcm_stream_bytes"] for record in records),
+        "scope": "12 independent full-layer RTL runs; real E203 DTCM-to-shared-SRAM copy per layer; next X is previous RTL LN2 Q8.8",
         "not_included": [
             "single-doorbell continuous 12-layer descriptor/layer-state control",
-            "host-side per-layer weight preload time",
+            "testbench ITCM/DTCM initialization before CPU reset release",
             "patch projection, positional/class-token setup and classifier head",
         ],
-        "primary_timing": "sum of measured E203 doorbell_to_done cycles for the 12 layers",
+        "primary_timing": "sum of measured E203 boot_to_complete cycles, including firmware DTCM copy and shared-SRAM writes",
     }
     RESULT_ROOT.mkdir(parents=True, exist_ok=True)
     name = "summary.json" if complete else f"summary_{start:02d}_{stop:02d}.json"

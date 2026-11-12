@@ -45,7 +45,7 @@ if {!$saif_status} {
     exit 11
 }
 puts "SAIF_READ_OK"
-set clock_net_names {clk mxe_clk ffn1_clk u_n6_ln/ln_core_clk u_n6_ln/shared_quant_clk u_softmax/softmax_compute_clk}
+set clock_net_names {clk engine_clk mxe_clk ffn1_clk u_n6_ln/ln_core_clk u_n6_ln/shared_quant_clk u_softmax/softmax_compute_clk}
 set clock_nets [get_nets -quiet $clock_net_names]
 emit_report "$OUT_DIR/reports/saif_annotation_hier.rpt" {report_saif -hierarchy}
 emit_report "$OUT_DIR/reports/clock_nets_power.rpt" {report_power -net -only $::clock_nets -verbose -nosplit}
