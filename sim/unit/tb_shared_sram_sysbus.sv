@@ -129,6 +129,17 @@ module tb_shared_sram_sysbus;
     reg [255:0] pattern0, pattern1, expected, observed;
     reg [31:0] word, held_word;
     integer i;
+    integer dma_write_cmd_count = 0;
+    integer zero_mask_cmd_count = 0;
+    integer before_count;
+    always @(posedge clk) begin
+        if (rst_n && dma_cmd_valid && dma_cmd_ready && !dma_cmd_read) begin
+            dma_write_cmd_count <= dma_write_cmd_count + 1;
+            if (dma_cmd_wmask == 4'd0)
+                zero_mask_cmd_count <= zero_mask_cmd_count + 1;
+        end
+    end
+
     initial begin
         repeat (4) @(negedge clk);
         rst_n = 1;
@@ -137,16 +148,31 @@ module tb_shared_sram_sysbus;
             pattern1[i*32 +: 32] = 32'hfff00000 + i;
         end
 
+        before_count = dma_write_cmd_count;
         wide_write(32'h40, pattern0, 32'hffffffff);
+        if (dma_write_cmd_count - before_count != 8)
+            $fatal(1, "full write must issue eight words");
         wide_read(32'h40, 8'ha5, 1'b1, observed);
         if (observed !== pattern0) $fatal(1, "32B write/read mismatch: %h != %h", observed, pattern0);
 
         expected = pattern0;
         for (i = 0; i < 32; i = i + 1)
             if ((32'h00ff0f0f >> i) & 1) expected[i*8 +: 8] = pattern1[i*8 +: 8];
+        before_count = dma_write_cmd_count;
         wide_write(32'h40, pattern1, 32'h00ff0f0f);
+        if (dma_write_cmd_count - before_count != 4)
+            $fatal(1, "sparse write must skip four zero-mask words");
         wide_read(32'h40, 8'h5a, 1'b0, observed);
         if (observed !== expected) $fatal(1, "partial wide write mismatch: %h != %h", observed, expected);
+
+        before_count = dma_write_cmd_count;
+        wide_write(32'h40, pattern1, 32'h00000000);
+        if (dma_write_cmd_count - before_count != 0)
+            $fatal(1, "all-zero write must not reach sysbus");
+        wide_read(32'h40, 8'h5b, 1'b0, observed);
+        if (observed !== expected) $fatal(1, "all-zero write changed memory");
+        if (zero_mask_cmd_count != 0)
+            $fatal(1, "zero-mask command reached sysbus: %0d", zero_mask_cmd_count);
 
         host_write(32'h104, 32'hdeadbeef, 4'hf);
         host_read(32'h104, word);
