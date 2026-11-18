@@ -111,7 +111,10 @@ struct N6Capture {
             const int rg = hw.dut->n6_dbg_y_row_group, pair = hw.dut->n6_dbg_y_pair_index;
             const int tag = rg * 32 + pair;
             if (rg < 0 || rg >= 50 || pair < 0 || pair >= 32 || y_seen[tag])
-                throw std::runtime_error("N6 Y tag duplicate/out of range");
+                throw std::runtime_error("N6 Y tag duplicate/out of range rg=" + std::to_string(rg) +
+                                         " pair=" + std::to_string(pair) +
+                                         " cycle=" + std::to_string(hw.cycles) +
+                                         " previous_count=" + std::to_string(y_count));
             y_seen[tag] = true;
             if (pair == 0) y_first[rg] = hw.cycles;
             if (pair == 31) y_last[rg] = hw.cycles;

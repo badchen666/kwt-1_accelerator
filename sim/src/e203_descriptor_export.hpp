@@ -41,6 +41,7 @@ constexpr uint32_t GEMM_ACT_BANK = 1u << 25;
 constexpr uint32_t GEMM_WEIGHT_BANK = 1u << 26;
 constexpr uint32_t GEMM_USE_N6 = 1u << 27;
 constexpr uint32_t WAIT_P_LO = 1u << 28;
+constexpr uint32_t FFN_ACC_DIRECT = 1u << 29;
 
 inline Descriptor make(uint32_t control, uint32_t id) {
     Descriptor d{};
@@ -162,7 +163,7 @@ inline std::vector<Descriptor> descriptors() {
     for (int column_half = 0; column_half < 2; ++column_half) {
         for (int block = 0; block < 7; ++block) {
             const int rows = row_counts[block], row_offset = row_offsets[block];
-            uint32_t control = GEMM_EN | FFN1_START | FFN_G_SRAM_MODE | FX16 | SET_BANKS;
+            uint32_t control = GEMM_EN | FFN1_START | FFN_G_SRAM_MODE | FFN_ACC_DIRECT | FX16 | SET_BANKS;
             if (column_half) control |= GEMM_WEIGHT_BANK;
             if (column_half == 0 && block == 0) control |= WEIGHT_FILL_EN;
             s = add(control);

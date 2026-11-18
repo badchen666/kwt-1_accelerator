@@ -8,6 +8,7 @@
 ../attention_top/rtl/dma/core/dma_core.sv
 ../attention_top/rtl/dma/datapath/dma_r1_top.sv
 ../attention_top/rtl/dma/datapath/dma_sram_adapter.sv
+../attention_top/rtl/shared_sram/shared_sram_sysbus_bridge.sv
 ../attention_top/rtl/shared_sram/shared_sram_512kbyte.v
 ../attention_top/rtl/dma/datapath/dma_r2_top.sv
 ../attention_top/rtl/dma/adapters/dma_weight_adapter.sv

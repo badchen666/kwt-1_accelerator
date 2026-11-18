@@ -1,0 +1,10 @@
+{
+  "source": "D:\\WorkSpace\\transformer_asic\\encoder_top_2mxe_2lane_review\\sim\\firmware\\e203_cpu_copy_wfi.hex",
+  "source_sha256": "17b75bfd720236848994bd1279d0fa176e53d12ebb65f27349a5ff8211bb2382",
+  "firmware_words": 388,
+  "doorbell_target_mailbox": "0x9000fff8",
+  "completed_chunk_register": "x30",
+  "doorbell_issued_register": "x31",
+  "hook_pc": "0x800005ec",
+  "zero_target_means_late_doorbell": true
+}

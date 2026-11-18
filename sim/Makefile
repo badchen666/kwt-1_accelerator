@@ -117,5 +117,15 @@ e203-run: $(E203_SIM) e203-export e203-firmware
 	mkdir -p $(E203_RESULT_DIR)
 	$(E203_SIM) $(E203_IMAGE_DIR) $(RESULT_DIR) $(E203_RESULT_DIR)
 
+sysbus-test:
+	mkdir -p build/sysbus
+	$(VERILATOR) --binary --timing -j $(JOBS) --top-module tb_shared_sram_sysbus \
+		--Mdir build/sysbus -Wno-fatal \
+		../attention_top/rtl/dma/datapath/dma_sram_adapter.sv \
+		../attention_top/rtl/shared_sram/shared_sram_sysbus_bridge.sv \
+		../attention_top/rtl/shared_sram/shared_sram_512kbyte.v \
+		unit/tb_shared_sram_sysbus.sv
+	build/sysbus/Vtb_shared_sram_sysbus
+
 clean:
 	rm -rf $(BUILD_DIR) $(E203_EXPORT_DIR) $(E203_DIR)

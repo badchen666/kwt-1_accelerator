@@ -175,7 +175,7 @@ def run_layer(layer):
     run_logged(["build/e203_export/Vdma_parallel_top", input_rel, f"{image_rel}/unused.json"],
                layer_dir / "export.log", env={"FULL_OUT_DIR": image_rel}, wsl=True)
     run_logged(["build/e203/Vencoder_e203_top", image_rel, direct_rel, e203_rel],
-               layer_dir / "e203.log", env={"E203_MAX_CYCLES": "200000"}, wsl=True)
+               layer_dir / "e203.log", env={"E203_MAX_CYCLES": os.environ.get("E203_MAX_CYCLES", "8000000")}, wsl=True)
     e203_summary = json.loads((e203 / "summary.json").read_text(encoding="utf-8"))
     if e203_summary.get("status") != "E203_RTL_ENCODER_2X2_PASS":
         raise RuntimeError(f"layer {layer} E203 comparison failed")

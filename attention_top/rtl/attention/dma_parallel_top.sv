@@ -143,6 +143,16 @@ module dma_parallel_top (
     input  wire [31:0]  init_wr_addr,
     input  wire [255:0] init_wr_data,
     input  wire [31:0]  init_wr_strb,
+    input  wire         host_sysbus_cmd_valid,
+    output wire         host_sysbus_cmd_ready,
+    input  wire         host_sysbus_cmd_read,
+    input  wire [31:0]  host_sysbus_cmd_addr,
+    input  wire [31:0]  host_sysbus_cmd_wdata,
+    input  wire [3:0]   host_sysbus_cmd_wmask,
+    output wire         host_sysbus_rsp_valid,
+    input  wire         host_sysbus_rsp_ready,
+    output wire [31:0]  host_sysbus_rsp_rdata,
+    output wire         host_sysbus_rsp_err,
 `ifdef ENCODER_N6
     input  wire         seq_rd_valid,
     output wire         seq_rd_ready,
@@ -248,6 +258,7 @@ module dma_parallel_top (
 `ifdef ENCODER_GELU_RTL
     input  wire [31:0]  ffn1_spill_base,
     input  wire         ffn1_g_sram_mode,
+    input  wire         ffn1_acc_direct_mode,
     input  wire [31:0]  ffn1_g_sram_base,
 `endif
     output wire         ffn1_busy,
@@ -831,8 +842,11 @@ module dma_parallel_top (
     // A full encoder starts two independent LN sessions. Clear per-session
     // slot/packer expectations, but leave the writeback totals cumulative.
     wire n6_ln_rst_n = rst_n && !n6_start_valid;
+    wire n6_ln_y_valid;
     assign n6_dbg_stream_error = n6_stream_error;
     assign n6_dbg_ln_protocol_error = n6_ln_protocol_error_core;
+    // Debug capture counts transfers, not cycles for which valid is stalled.
+    assign n6_dbg_y_valid = n6_ln_y_valid && n6_ln_y_ready;
 `else
     wire n6_ln_rst_n = rst_n;
 `endif
@@ -843,7 +857,7 @@ module dma_parallel_top (
         .x_valid(n6_ln_x_valid),.x_ready(n6_ln_x_ready),.x_data(n6_ln_x_data),
         .gamma_flat(n6_gamma_flat),.beta_flat(n6_beta_flat),
 `ifdef ENCODER_FULL
-        .y_valid(n6_dbg_y_valid),.y_ready(n6_ln_y_ready),.y_data(n6_dbg_y_data),.y_n_data(),
+        .y_valid(n6_ln_y_valid),.y_ready(n6_ln_y_ready),.y_data(n6_dbg_y_data),.y_n_data(),
 `else
         .y_valid(n6_dbg_y_valid),.y_ready(1'b1),.y_data(n6_dbg_y_data),.y_n_data(),
 `endif
@@ -878,7 +892,7 @@ module dma_parallel_top (
     assign n6_error_valid = n6_stream_error || n6_ln_protocol_error_core || n6_wb_protocol_error;
     encoder_ln_writeback u_n6_writeback(
         .clk(clk),.rst_n(rst_n),.cfg_y_base(n6_y_dst_base),.cfg_entry_base(n6_entry_dst_base),
-        .cfg_entry_to_sram(n6_entry_to_sram),.y_valid(n6_dbg_y_valid),.y_ready(n6_ln_y_ready),
+        .cfg_entry_to_sram(n6_entry_to_sram),.y_valid(n6_ln_y_valid),.y_ready(n6_ln_y_ready),
         .y_data(n6_dbg_y_data),.y_row_group(n6_dbg_y_row_group),.y_pair_index(n6_dbg_y_pair_index),
         .y_last(n6_dbg_y_last),.entry_valid(n6_fill_valid&&n6_entry_to_sram),
         .entry_ready(n6_wb_entry_ready),.entry_data(n6_fill_data),.entry_scale(n6_fill_scale),
@@ -903,7 +917,8 @@ module dma_parallel_top (
     encoder_ffn1_gelu_stream u_ffn1_gelu (
         .clk(ffn1_clk),.rst_n(rst_n),.start_valid(ffn1_start_valid),.start_ready(ffn1_start_ready),
         .cfg_bias_base(ffn1_bias_base),.cfg_spill_base(ffn1_spill_base),
-        .cfg_g_sram_mode(ffn1_g_sram_mode),.cfg_g_sram_base(ffn1_g_sram_base),
+        .cfg_g_sram_mode(ffn1_g_sram_mode),.cfg_acc_direct_mode(ffn1_acc_direct_mode),
+        .cfg_g_sram_base(ffn1_g_sram_base),
         .cfg_row_group_base(ffn1_row_group_base),
         .cfg_dst_bank(ffn1_dst_bank),.cfg_dst_entry(ffn1_dst_entry),
         .cfg_entry_count(ffn1_entry_count),.cfg_col_tile_count(ffn1_col_tile_count),
@@ -1055,6 +1070,11 @@ module dma_parallel_top (
         .aux_wr_strb({64'd0, init_wr_strb}), .aux_wr_last(3'b000),
         .aux_wr_priority({4'd0, 2'd0}),
 `endif
+        .host_sysbus_cmd_valid(host_sysbus_cmd_valid), .host_sysbus_cmd_ready(host_sysbus_cmd_ready),
+        .host_sysbus_cmd_read(host_sysbus_cmd_read), .host_sysbus_cmd_addr(host_sysbus_cmd_addr),
+        .host_sysbus_cmd_wdata(host_sysbus_cmd_wdata), .host_sysbus_cmd_wmask(host_sysbus_cmd_wmask),
+        .host_sysbus_rsp_valid(host_sysbus_rsp_valid), .host_sysbus_rsp_ready(host_sysbus_rsp_ready),
+        .host_sysbus_rsp_rdata(host_sysbus_rsp_rdata), .host_sysbus_rsp_err(host_sysbus_rsp_err),
         .adapter_rd_error(adapter_rd_error), .adapter_wr_error(adapter_wr_error)
     );
 `ifdef ENCODER_E1

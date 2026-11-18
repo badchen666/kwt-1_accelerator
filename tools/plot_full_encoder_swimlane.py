@@ -13,7 +13,11 @@ RESULT = Path(os.environ.get("FULL_RESULT_DIR", str(ROOT / "sim" / "results" / "
 TIMELINE = RESULT / "timeline.json"
 TRAFFIC = RESULT / "traffic.csv"
 TRAFFIC_SUMMARY = RESULT / "traffic_summary.json"
-OUTPUT = ROOT / "docs" / "images" / "encoder_full_swimlane_2x2.png"
+OUTPUT = Path(os.environ.get(
+    "FULL_OUTPUT", str(ROOT / "docs" / "images" / "encoder_full_swimlane_2x2.png")))
+TITLE = os.environ.get(
+    "FULL_TITLE", "KWT-1 2 MXE × 2 lane 完整单层 Encoder 实测泳道图与存储流量")
+TIMING_NOTE = os.environ.get("FULL_TIMING_NOTE", "")
 
 plt.rcParams["font.sans-serif"] = ["Microsoft YaHei", "SimHei", "Noto Sans CJK SC", "DejaVu Sans"]
 plt.rcParams["axes.unicode_minus"] = False
@@ -642,12 +646,13 @@ def main():
     top.set_xlabel("时间 / µs @ 150 MHz", fontsize=10, labelpad=8)
     top.tick_params(labelsize=8)
 
-    fig.suptitle("KWT-1 2 MXE × 2 lane 完整单层 Encoder 实测泳道图与存储流量",
-                 fontsize=20, weight="bold", y=0.978)
+    fig.suptitle(TITLE, fontsize=20, weight="bold", y=0.978)
     fig.text(0.5, 0.951,
              f"全程 {total:,} cycles＝{total / 150:.6f} µs（含初始装载 {initial_cycles} cycles）｜"
              f"核心 {core_end - compute_start:,} cycles｜AB／WB 每次读写 66 B/Entry",
              ha="center", fontsize=11, color="#334155")
+    if TIMING_NOTE:
+        fig.text(0.5, 0.932, TIMING_NOTE, ha="center", fontsize=9.5, color="#64748B")
     fig.text(0.5, 0.018,
              "注：SRAM 读绿=数据、灰刻线=DMA 描述符；Buffer 蓝=读、橙=写；白色竖条纹=非连续／分组读写；红=同 Bank 冲突；SRAM 紫=写。"
              "GELU 链为 Q8.8 LUT512／Q20 RTL（4 lane、II=1）；FFN1 按 2 个列半区×7 个行块，FFN2 按 7 个行块×2 个列半区调度。",

@@ -1,9 +1,16 @@
 // Shared-SRAM descriptor driven KWT-1 Encoder task sequencer.
 // Once DOORBELL is accepted, all engine control is generated here; the host is
 // limited to STATUS reads.  Four 32-byte reads fetch each 128-byte descriptor.
-module encoder_task_sequencer (
+module encoder_task_sequencer #(
+    parameter DESCRIPTOR_RELEASE = 0
+) (
     input  wire         clk,
     input  wire         rst_n,
+
+    // Optional data-before-descriptor publication.  The copy platform pulses
+    // commit only after the final ID word of a descriptor reaches shared SRAM.
+    input  wire         descriptor_commit_valid,
+    input  wire [7:0]   descriptor_commit_index,
 
     input  wire         seq_csr_cmd_valid,
     output wire         seq_csr_cmd_ready,
@@ -137,6 +144,7 @@ module encoder_task_sequencer (
     output reg  [31:0]  ffn1_bias_base,
     output reg  [31:0]  ffn1_spill_base,
     output reg          ffn1_g_sram_mode,
+    output reg          ffn1_acc_direct_mode,
     output reg  [31:0]  ffn1_g_sram_base,
     input  wire         ffn1_busy,
     input  wire         ffn1_done_valid,
@@ -179,7 +187,30 @@ module encoder_task_sequencer (
     reg [31:0] descriptor_base;
     reg [1:0] descriptor_beat;
     reg [31:0] desc [0:31];
+    reg [132:0] descriptor_valid;
     wire [31:0] ctrl = desc[0];
+    // KWT-1 uses M/N <= 128 and K <= 256.  Keep the descriptor-start
+    // arithmetic at its actual width instead of building a generic 32-bit
+    // multiply chain for tile counts that are stored in 8/16-bit registers.
+    wire [8:0] desc_m_plus_one = {1'b0, desc[1][7:0]} + 9'd1;
+    wire [8:0] desc_n_plus_one = {1'b0, desc[1][23:16]} + 9'd1;
+    wire [9:0] desc_k_plus_31 = {1'b0, desc[2][8:0]} + 10'd31;
+    wire [7:0] desc_row_groups = desc_m_plus_one[8:1];
+    wire [7:0] desc_col_tiles = desc_n_plus_one[8:1];
+    wire [7:0] desc_kblocks = {3'd0, desc_k_plus_31[9:5]};
+    wire [15:0] desc_total_tiles = desc_row_groups * desc_col_tiles;
+    wire [15:0] desc_total_issues = desc_total_tiles * desc_kblocks;
+
+    // A descriptor is a release token: the copy stream writes its source data
+    // first and its matching ID word last.  Until then the sequencer leaves the
+    // read channel idle instead of executing stale or partially written words.
+    always @(posedge clk or negedge rst_n) begin
+        if (!rst_n)
+            descriptor_valid <= 133'd0;
+        else if (DESCRIPTOR_RELEASE && descriptor_commit_valid &&
+                 descriptor_commit_index < 133)
+            descriptor_valid[descriptor_commit_index] <= 1'b1;
+    end
 
     reg gemm_active, gemm_cmd_started, gemm_done_flag;
     reg gemm_use_n6, gemm_use_ffn1;
@@ -190,6 +221,9 @@ module encoder_task_sequencer (
     reg [15:0] gemm_issue_count, gemm_total_issues;
     reg [31:0] gemm_received_count, gemm_total_tiles;
     reg [7:0] gemm_row_groups, gemm_col_tiles, gemm_kblocks;
+    // Issue coordinates are maintained incrementally.  Dividing gemm_issue_count
+    // by the runtime tile dimensions creates a long combinational divider path.
+    reg [15:0] current_rg_reg, current_nt_reg, current_kb_reg;
     reg [31:0] writer_available_bytes;
 
     reg writer_active, writer_done_flag, writer_v_layout;
@@ -212,11 +246,12 @@ module encoder_task_sequencer (
     reg [31:0] quant_source_base, quant_virtual_base, quant_source_offset;
     reg [15:0] quant_rows, quant_kblocks, quant_total_requests;
     reg [31:0] quant_submitted_count, quant_completed_count;
+    reg [15:0] quant_group_reg, quant_kb_reg;
 
     reg weight_fill_active, weight_fill_started, weight_fill_done;
     reg activation_fill_active, activation_fill_started, activation_fill_done;
     reg n6_start_done, n6_done_flag;
-    reg [31:0] n6_y_start_count, n6_entry_write_start_count;
+    reg [31:0] n6_y_target_count, n6_entry_target_count;
     reg [31:0] n6_fill_count;
     reg ffn1_start_done, ffn1_done_flag;
     reg [31:0] softmax_entry_count;
@@ -248,11 +283,9 @@ module encoder_task_sequencer (
     assign seq_csr_cmd_ready = !seq_csr_rsp_valid &&
                                (seq_csr_cmd_read || state == ST_IDLE);
 
-    wire [15:0] issue_per_group = gemm_col_tiles * gemm_kblocks;
-    wire [15:0] current_rg = issue_per_group == 0 ? 16'd0 : gemm_issue_count / issue_per_group;
-    wire [15:0] current_rem = issue_per_group == 0 ? 16'd0 : gemm_issue_count % issue_per_group;
-    wire [15:0] current_nt = gemm_kblocks == 0 ? 16'd0 : current_rem / gemm_kblocks;
-    wire [15:0] current_kb = gemm_kblocks == 0 ? 16'd0 : current_rem % gemm_kblocks;
+    wire [15:0] current_rg = current_rg_reg;
+    wire [15:0] current_nt = current_nt_reg;
+    wire [15:0] current_kb = current_kb_reg;
     wire current_last_kb = current_kb + 1'b1 == gemm_kblocks;
     wire current_last_issue = gemm_issue_count + 1'b1 == gemm_total_issues;
     wire [15:0] rows_left = gemm_m - current_rg * 2;
@@ -276,13 +309,9 @@ module encoder_task_sequencer (
     wire [5:0] writer_last_nt = writer_pair_mode ?
         writer_nt_fifo[writer_pair_read_ptr] : writer_nt_fifo[writer_read_ptr];
 
-    wire [15:0] quant_group_divisor = quant_kblocks * 2;
-    wire [15:0] quant_group = quant_group_divisor == 0 ? 16'd0 :
-                              quant_submitted_count[15:0] / quant_group_divisor;
-    wire [15:0] quant_rem = quant_group_divisor == 0 ? 16'd0 :
-                            quant_submitted_count[15:0] % quant_group_divisor;
-    wire [15:0] quant_kb = quant_kblocks == 0 ? 16'd0 : quant_rem / 2;
-    wire [15:0] quant_lane = quant_rem % 2;
+    wire [15:0] quant_group = quant_group_reg;
+    wire [15:0] quant_kb = quant_kb_reg;
+    wire [15:0] quant_lane = {15'd0, quant_submitted_count[0]};
     wire [15:0] quant_line = quant_group * 2 + quant_lane;
     wire quant_real_line = quant_line < quant_rows;
     wire [15:0] quant_group_rows = (quant_group + 1'b1) * 2 >= quant_rows ?
@@ -334,7 +363,8 @@ module encoder_task_sequencer (
     end
 
     always @* begin
-        seq_rd_valid = state == ST_DESC_REQ;
+        seq_rd_valid = state == ST_DESC_REQ &&
+                       (!DESCRIPTOR_RELEASE || descriptor_valid[seq_stage]);
         seq_rd_addr = descriptor_base + seq_stage * 128 + descriptor_beat * 32;
 
         weight_start_valid = weight_fill_active && !weight_fill_started && !weight_fill_done;
@@ -395,12 +425,14 @@ module encoder_task_sequencer (
         if (ctrl[7]) begin
             if (!n6_done_flag || n6_busy) stage_complete = 1'b0;
             if (ctrl[18]) begin
-                // 1600 two-row Y beats are paired into 400 256-bit SRAM writes.
-                if (n6_wb_y_writes - n6_y_start_count != 400 ||
-                    n6_wb_entry_writes - n6_entry_write_start_count != 100)
+                // Targets are captured at stage start.  Runtime completion uses
+                // equality only, keeping two 32-bit subtractors off the
+                // stage_complete -> seq_stage critical path.
+                if (n6_wb_y_writes != n6_y_target_count ||
+                    n6_wb_entry_writes != n6_entry_target_count)
                     stage_complete = 1'b0;
             end else begin
-                if (n6_wb_y_writes - n6_y_start_count != 400 || n6_fill_count != 100)
+                if (n6_wb_y_writes != n6_y_target_count || n6_fill_count != 100)
                     stage_complete = 1'b0;
             end
         end
@@ -466,7 +498,7 @@ module encoder_task_sequencer (
             gemm_use_ffn1 <= 0;
             gemm_m <= 0; gemm_n <= 0; gemm_k <= 0;
             gemm_activation_offset <= 0; gemm_row_group_offset <= 0; gemm_col_tile_offset <= 0;
-            gemm_issue_count <= 0; gemm_total_issues <= 0;
+            gemm_issue_count <= 0; current_rg_reg <= 0; current_nt_reg <= 0; current_kb_reg <= 0; gemm_total_issues <= 0;
             gemm_received_count <= 0; gemm_total_tiles <= 0;
             gemm_row_groups <= 0; gemm_col_tiles <= 0; gemm_kblocks <= 0;
             activation_reuse_buffer_bank <= 0;
@@ -481,18 +513,18 @@ module encoder_task_sequencer (
             quant_done_flag <= 0; quant_weight <= 0; quant_wait_writer <= 0;
             quant_source_base <= 0; quant_virtual_base <= 0; quant_source_offset <= 0;
             quant_rows <= 0; quant_kblocks <= 0; quant_total_requests <= 0;
-            quant_submitted_count <= 0; quant_completed_count <= 0;
+            quant_submitted_count <= 0; quant_completed_count <= 0; quant_group_reg <= 0; quant_kb_reg <= 0;
             pack_block_count <= 0; pack_dst_is_weight <= 0; pack_dst_bank <= 0; pack_dst_entry <= 0;
             weight_fill_active <= 0; weight_fill_started <= 0; weight_fill_done <= 0;
             activation_fill_active <= 0; activation_fill_started <= 0; activation_fill_done <= 0;
             weight_src_base <= 0; weight_block_count <= 0; weight_dst_bank <= 0; weight_dst_entry <= 0;
             activation_src_base <= 0; activation_block_count <= 0; activation_dst_bank <= 0; activation_dst_entry <= 0;
             n6_start_done <= 0; n6_done_flag <= 0; n6_fill_count <= 0;
-            n6_y_start_count <= 0; n6_entry_write_start_count <= 0;
+            n6_y_target_count <= 0; n6_entry_target_count <= 0;
             n6_param_base <= 0; n6_x_base <= 0; n6_y_dst_base <= 0; n6_entry_dst_base <= 0;
             n6_entry_to_sram <= 0; n6_dst_bank <= 0;
             ffn1_start_done <= 0; ffn1_done_flag <= 0;
-            ffn1_bias_base <= 0; ffn1_spill_base <= 0; ffn1_g_sram_mode <= 0; ffn1_g_sram_base <= 0;
+            ffn1_bias_base <= 0; ffn1_spill_base <= 0; ffn1_g_sram_mode <= 0; ffn1_acc_direct_mode <= 0; ffn1_g_sram_base <= 0;
             ffn1_row_group_base <= 0; ffn1_dst_bank <= 0; ffn1_dst_entry <= 0;
             ffn1_entry_count <= 0; ffn1_col_tile_count <= 0; ffn1_sram_entry_base <= 0;
             ffn1_fill_enable <= 0;
@@ -535,8 +567,18 @@ module encoder_task_sequencer (
                 end
             end
 
-            if (seq_busy) doorbell_cycles <= doorbell_cycles + 1'b1;
-            if (core_started && seq_busy) core_cycles <= core_cycles + 1'b1;
+            // Split the 64-bit diagnostic counters at bit 32.  This preserves
+            // the exact count while avoiding a 64-bit ripple-carry timing path.
+            if (seq_busy) begin
+                doorbell_cycles[31:0] <= doorbell_cycles[31:0] + 1'b1;
+                if (&doorbell_cycles[31:0])
+                    doorbell_cycles[63:32] <= doorbell_cycles[63:32] + 1'b1;
+            end
+            if (core_started && seq_busy) begin
+                core_cycles[31:0] <= core_cycles[31:0] + 1'b1;
+                if (&core_cycles[31:0])
+                    core_cycles[63:32] <= core_cycles[63:32] + 1'b1;
+            end
 
             if (weight_start_valid && weight_start_ready) weight_fill_started <= 1'b1;
             if (activation_start_valid && activation_start_ready) activation_fill_started <= 1'b1;
@@ -564,7 +606,20 @@ module encoder_task_sequencer (
             end
 
             if (mxe_cmd_valid && mxe_cmd_ready) gemm_cmd_started <= 1'b1;
-            if (gemm_issue_fire) gemm_issue_count <= gemm_issue_count + 1'b1;
+            if (gemm_issue_fire) begin
+                gemm_issue_count <= gemm_issue_count + 1'b1;
+                if (current_kb + 1'b1 == gemm_kblocks) begin
+                    current_kb_reg <= 0;
+                    if (current_nt + 1'b1 == gemm_col_tiles) begin
+                        current_nt_reg <= 0;
+                        current_rg_reg <= current_rg_reg + 1'b1;
+                    end else begin
+                        current_nt_reg <= current_nt_reg + 1'b1;
+                    end
+                end else begin
+                    current_kb_reg <= current_kb_reg + 1'b1;
+                end
+            end
             if (gemm_output_valid) begin
                 if (gemm_received_count >= gemm_total_tiles) begin
                     seq_error <= 1'b1; seq_error_code <= 8'd32; state <= ST_ERROR;
@@ -657,7 +712,17 @@ module encoder_task_sequencer (
                 writer_done_flag <= 1'b1;
 
             if (pack_start_valid && pack_start_ready) quant_pack_started <= 1'b1;
-            if (quant_req_valid && quant_req_ready) quant_submitted_count <= quant_submitted_count + 1'b1;
+            if (quant_req_valid && quant_req_ready) begin
+                quant_submitted_count <= quant_submitted_count + 1'b1;
+                if (quant_submitted_count[0]) begin
+                    if (quant_kb_reg + 1'b1 == quant_kblocks) begin
+                        quant_kb_reg <= 0;
+                        quant_group_reg <= quant_group_reg + 1'b1;
+                    end else begin
+                        quant_kb_reg <= quant_kb_reg + 1'b1;
+                    end
+                end
+            end
             if (quant_done_valid && quant_active) begin
                 if (quant_done_block_id != quant_completed_count[7:0] || !quant_done_last ||
                     quant_completed_count >= quant_total_requests) begin
@@ -670,7 +735,7 @@ module encoder_task_sequencer (
 
             case (state)
                 ST_DESC_REQ: begin
-                    if (seq_rd_ready) state <= ST_DESC_WAIT;
+                    if (seq_rd_valid && seq_rd_ready) state <= ST_DESC_WAIT;
                 end
                 ST_DESC_WAIT: begin
                     if (seq_rd_resp_valid) begin
@@ -688,19 +753,18 @@ module encoder_task_sequencer (
                     gemm_active <= ctrl[0];
                     gemm_done_flag <= !ctrl[0];
                     gemm_cmd_started <= 1'b0;
-                    gemm_issue_count <= 0;
+                    gemm_issue_count <= 0; current_rg_reg <= 0; current_nt_reg <= 0; current_kb_reg <= 0;
                     gemm_received_count <= 0;
                     if (ctrl[0]) begin
                         gemm_m <= desc[1][15:0]; gemm_n <= desc[1][31:16]; gemm_k <= desc[2][15:0];
                         gemm_activation_offset <= desc[2][22:16];
                         gemm_row_group_offset <= desc[3][5:0];
                         gemm_col_tile_offset <= desc[22][5:0];
-                        gemm_row_groups <= (desc[1][15:0] + 1) / 2;
-                        gemm_col_tiles <= (desc[1][31:16] + 1) / 2;
-                        gemm_kblocks <= (desc[2][15:0] + 31) / 32;
-                        gemm_total_issues <= ((desc[1][15:0] + 1) / 2) *
-                                             ((desc[1][31:16] + 1) / 2) * ((desc[2][15:0] + 31) / 32);
-                        gemm_total_tiles <= ((desc[1][15:0] + 1) / 2) * ((desc[1][31:16] + 1) / 2);
+                        gemm_row_groups <= desc_row_groups;
+                        gemm_col_tiles <= desc_col_tiles;
+                        gemm_kblocks <= desc_kblocks;
+                        gemm_total_issues <= desc_total_issues;
+                        gemm_total_tiles <= {16'd0, desc_total_tiles};
                         activation_reuse_buffer_bank <= ctrl[25];
                         weight_reuse_buffer_bank <= ctrl[26];
                         gemm_use_n6 <= ctrl[27];
@@ -731,7 +795,7 @@ module encoder_task_sequencer (
                         quant_rows <= desc[7][15:0]; quant_kblocks <= desc[7][31:16];
                         quant_total_requests <= ((desc[7][15:0] + 1) / 2) * 2 * desc[7][31:16];
                         quant_source_offset <= desc[8]; quant_virtual_base <= desc[9];
-                        quant_submitted_count <= 0; quant_completed_count <= 0;
+                        quant_submitted_count <= 0; quant_completed_count <= 0; quant_group_reg <= 0; quant_kb_reg <= 0;
                         pack_block_count <= ((desc[7][15:0] + 1) / 2) * 2 * desc[7][31:16];
                         pack_dst_is_weight <= ctrl[15]; pack_dst_bank <= ctrl[16];
                         pack_dst_entry <= desc[3][22:16];
@@ -750,8 +814,9 @@ module encoder_task_sequencer (
                     end
                     if (ctrl[6]) begin
                         n6_start_done <= 0; n6_done_flag <= 0; n6_fill_count <= 0;
-                        n6_y_start_count <= n6_wb_y_writes;
-                        n6_entry_write_start_count <= n6_wb_entry_writes;
+                        // 400 paired Y writes and 100 entry writes per N6 stage.
+                        n6_y_target_count <= n6_wb_y_writes + 32'd400;
+                        n6_entry_target_count <= n6_wb_entry_writes + 32'd100;
                         n6_param_base <= desc[14]; n6_x_base <= desc[15];
                         n6_y_dst_base <= desc[16]; n6_entry_dst_base <= desc[17];
                         n6_entry_to_sram <= ctrl[18]; n6_dst_bank <= ctrl[19];
@@ -760,6 +825,7 @@ module encoder_task_sequencer (
                         ffn1_start_done <= 0; ffn1_done_flag <= 0;
                         ffn1_bias_base <= desc[18]; ffn1_spill_base <= desc[19];
                         ffn1_g_sram_base <= desc[20]; ffn1_g_sram_mode <= ctrl[20];
+                        ffn1_acc_direct_mode <= ctrl[29];
                         ffn1_row_group_base <= desc[21][5:0]; ffn1_dst_entry <= desc[21][14:8];
                         ffn1_entry_count <= desc[21][23:16];
                         ffn1_col_tile_count <= desc[23][6:0];

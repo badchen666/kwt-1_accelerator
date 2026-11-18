@@ -61,9 +61,13 @@ module shared_sram_512kbyte (
     wire w1_fire = w1_en && w1_ready;
     reg [1:0] r0_bank_r, r1_bank_r;
     reg [2:0] r0_depth_r, r1_depth_r;
+    reg r0_read_pending, r1_read_pending;
+    reg [127:0] r0_rdata_hold, r1_rdata_hold;
     always @(posedge clk) begin
-        if (r0_fire) begin r0_bank_r <= r0_addr[1:0]; r0_depth_r <= r0_addr[12:10]; end
-        if (r1_fire) begin r1_bank_r <= r1_addr[1:0]; r1_depth_r <= r1_addr[12:10]; end
+        r0_read_pending <= r0_fire;
+        r1_read_pending <= r1_fire;
+        if (r0_fire) begin r0_bank_r <= r0_addr[1:0]; r0_depth_r <= r0_addr[14:12]; end
+        if (r1_fire) begin r1_bank_r <= r1_addr[1:0]; r1_depth_r <= r1_addr[14:12]; end
     end
     wire [127:0] q [0:3][0:7];
     genvar bank, depth, width, bit_index;
@@ -71,17 +75,17 @@ module shared_sram_512kbyte (
         for (bank=0; bank<4; bank=bank+1) begin: banks
             for (depth=0; depth<8; depth=depth+1) begin: depths
                 for (width=0; width<8; width=width+1) begin: widths
-                    wire r0_select = r0_fire && r0_addr[1:0] == bank && r0_addr[12:10] == depth;
-                    wire r1_select = r1_fire && r1_addr[1:0] == bank && r1_addr[12:10] == depth;
-                    wire w0_select = w0_fire && w0_addr[1:0] == bank && w0_addr[12:10] == depth;
-                    wire w1_select = w1_fire && w1_addr[1:0] == bank && w1_addr[12:10] == depth;
+                    wire r0_select = r0_fire && r0_addr[1:0] == bank && r0_addr[14:12] == depth;
+                    wire r1_select = r1_fire && r1_addr[1:0] == bank && r1_addr[14:12] == depth;
+                    wire w0_select = w0_fire && w0_addr[1:0] == bank && w0_addr[14:12] == depth;
+                    wire w1_select = w1_fire && w1_addr[1:0] == bank && w1_addr[14:12] == depth;
                     wire [9:0] read_addr = r0_select ? r0_addr[11:2] : r1_addr[11:2];
                     wire [9:0] write_addr = w0_select ? w0_addr[11:2] : w1_addr[11:2];
                     wire [127:0] write_data = w0_select ? w0_wdata : w1_wdata;
                     wire [15:0] write_strb = w0_select ? w0_wstrb : w1_wstrb;
                     wire [15:0] wenb;
                     for (bit_index=0; bit_index<16; bit_index=bit_index+1) begin: write_bits
-                        assign wenb[bit_index] = ~((w0_select || w1_select) && write_strb[bit_index/8]);
+                        assign wenb[bit_index] = ~((w0_select || w1_select) && write_strb[width*2 + bit_index/8]);
                     end
                     RAMTP1024X16 u_macro (
                         .QA(q[bank][depth][width*16 +: 16]), .CLKA(clk),
@@ -93,6 +97,12 @@ module shared_sram_512kbyte (
             end
         end
     endgenerate
-    assign r0_rdata = q[r0_bank_r][r0_depth_r];
-    assign r1_rdata = q[r1_bank_r][r1_depth_r];
+    // Capture after the macro outputs settle. Each channel then holds its last
+    // accepted read even when the other channel subsequently reads the same macro.
+    always @(negedge clk) begin
+        if (r0_read_pending) r0_rdata_hold <= q[r0_bank_r][r0_depth_r];
+        if (r1_read_pending) r1_rdata_hold <= q[r1_bank_r][r1_depth_r];
+    end
+    assign r0_rdata = r0_rdata_hold;
+    assign r1_rdata = r1_rdata_hold;
 endmodule

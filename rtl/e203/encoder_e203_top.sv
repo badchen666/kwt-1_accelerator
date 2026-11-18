@@ -231,7 +231,7 @@ module encoder_e203_top (
     wire n6_entry_to_sram, n6_dst_bank, n6_wb_protocol_error;
     wire n6_dbg_stream_error, n6_dbg_ln_protocol_error;
 
-    wire ffn1_start_valid, ffn1_start_ready, ffn1_g_sram_mode;
+    wire ffn1_start_valid, ffn1_start_ready, ffn1_g_sram_mode, ffn1_acc_direct_mode;
     wire [31:0] ffn1_bias_base, ffn1_spill_base, ffn1_g_sram_base;
     wire ffn1_busy, ffn1_done_valid, ffn1_error_valid, ffn1_issue_ready;
     wire [31:0] ffn1_dbg_output_count;
@@ -243,6 +243,8 @@ module encoder_e203_top (
     wire [8:0] ffn1_sram_entry_base;
     wire [1:0] ffn1_dbg_chain_error;
 
+    wire descriptor_commit_valid = 1'b0;
+    wire [7:0] descriptor_commit_index = 8'd0;
     encoder_task_sequencer u_task_sequencer (.*);
 
     dma_parallel_top u_engine (
@@ -303,6 +305,10 @@ module encoder_e203_top (
         .gen_wr_valid(1'b0), .gen_wr_ready(), .gen_wr_data(256'd0), .gen_wr_strb(32'd0),
         .gen_wr_last(1'b0), .init_wr_valid(init_wr_valid), .init_wr_ready(init_wr_ready),
         .init_wr_addr(init_wr_addr), .init_wr_data(init_wr_data), .init_wr_strb(init_wr_strb),
+        .host_sysbus_cmd_valid(1'b0), .host_sysbus_cmd_ready(), .host_sysbus_cmd_read(1'b0),
+        .host_sysbus_cmd_addr(32'd0), .host_sysbus_cmd_wdata(32'd0), .host_sysbus_cmd_wmask(4'd0),
+        .host_sysbus_rsp_valid(), .host_sysbus_rsp_ready(1'b0), .host_sysbus_rsp_rdata(),
+        .host_sysbus_rsp_err(),
         .seq_rd_valid(seq_rd_valid), .seq_rd_ready(seq_rd_ready), .seq_rd_addr(seq_rd_addr),
         .seq_rd_resp_valid(seq_rd_resp_valid), .seq_rd_resp_data(seq_rd_resp_data),
         .adapter_rd_error(adapter_rd_error), .adapter_wr_error(adapter_wr_error),
@@ -340,7 +346,8 @@ module encoder_e203_top (
         .n6_wb_y_writes(n6_wb_y_writes), .n6_wb_entry_writes(n6_wb_entry_writes),
         .ffn1_start_valid(ffn1_start_valid), .ffn1_start_ready(ffn1_start_ready),
         .ffn1_bias_base(ffn1_bias_base), .ffn1_spill_base(ffn1_spill_base),
-        .ffn1_g_sram_mode(ffn1_g_sram_mode), .ffn1_g_sram_base(ffn1_g_sram_base),
+        .ffn1_g_sram_mode(ffn1_g_sram_mode), .ffn1_acc_direct_mode(ffn1_acc_direct_mode),
+        .ffn1_g_sram_base(ffn1_g_sram_base),
         .ffn1_busy(ffn1_busy), .ffn1_done_valid(ffn1_done_valid),
         .ffn1_error_valid(ffn1_error_valid), .ffn1_dbg_valid(), .ffn1_dbg_fp32(),
         .ffn1_dbg_error(), .ffn1_dbg_tag(), .ffn1_dbg_last(),

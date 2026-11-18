@@ -2,7 +2,12 @@
 // harness only loads ITCM and shared SRAM. Afterwards it is observation-only:
 // every engine command comes from the shared-SRAM hardware task sequencer.
 #include "Vencoder_e203_top.h"
+#if VM_TRACE_SAIF
 #include "verilated_saif_c.h"
+#endif
+#if VM_TRACE_VCD
+#include "verilated_vcd_c.h"
+#endif
 #include "Vencoder_e203_top___024root.h"
 #include "verilated.h"
 
@@ -90,25 +95,102 @@ struct PackCapture {
 class Simulation {
 public:
     Vencoder_e203_top dut;
+#if VM_TRACE_SAIF
     VerilatedSaifC power_trace;
+#endif
+#if VM_TRACE_VCD
+    VerilatedVcdC vcd_trace;
+#endif
     bool power_tracing=false;
+    bool vcd_tracing=false;
+    void dumpTraces(uint64_t timestamp) {
+#if VM_TRACE_SAIF
+        if(power_tracing)power_trace.dump(timestamp);
+#endif
+#if VM_TRACE_VCD
+        if(vcd_tracing)vcd_trace.dump(timestamp);
+#endif
+    }
     void startPower() {
+#if VM_TRACE_SAIF
         if(const char* path=std::getenv("POWER_SAIF")) {
             power_trace.open(path);power_tracing=true;
         }
+#endif
+#if VM_TRACE_VCD
+        if(const char* path=std::getenv("SIM_VCD")) {
+            vcd_trace.open(path);vcd_tracing=true;
+        }
+#endif
     }
     void stopPower() {
-        if(power_tracing) {
+        if(power_tracing || vcd_tracing) {
             dut.clk=0;dut.eval();
-            power_trace.dump(uint64_t((cycles-boot_base)*6667ULL));
+            dumpTraces(uint64_t((cycles-boot_base)*6667ULL));
+        }
+#if VM_TRACE_SAIF
+        if(power_tracing) {
             power_trace.close();power_tracing=false;
         }
+#endif
+#if VM_TRACE_VCD
+        if(vcd_tracing) {
+            vcd_trace.close();vcd_tracing=false;
+        }
+#endif
     }
     uint64_t cycles = 0;
     uint64_t boot_base = 0, doorbell_cycle = 0, core_start_cycle = 0;
-    uint64_t done_cycle = 0, complete_cycle = 0;
+    uint64_t done_cycle = 0, complete_cycle = 0, copy_done_cycle = 0;
     bool doorbell_seen = false, core_start_seen = false, done_seen = false;
     uint64_t descriptor_reads = 0;
+    std::ofstream sysbus_trace;
+    void openSysbusTrace(const std::string& directory) {
+        const char* enabled = std::getenv("SYSBUS_TRACE");
+        if (!enabled || !*enabled) return;
+        sysbus_trace.open(directory + "/sysbus32_cycle.csv");
+        if (!sysbus_trace) throw std::runtime_error("cannot create SysBus cycle trace");
+        sysbus_trace << "cycle,stage,owner,read,address,accepted,response,sram_read,sram_write,"
+                        "mxe,softmax,ln,gelu,weight,activation,quant,writeback,"
+                        "ab_read_bank,ab_write_bank,wb_read_bank,wb_write_bank,wmask,wdata\n";
+    }
+    void captureSysbus() {
+        if (!sysbus_trace) return;
+        const auto* r = dut.rootp;
+        const bool dma_valid = r->encoder_e203_top__DOT__u_engine__DOT__u_r2__DOT__u_sram_adapter__DOT__sysbus_cmd_valid;
+        const bool host_valid = r->encoder_e203_top__DOT__u_engine__DOT__u_r2__DOT__u_shared_sram_sysbus__DOT__host_sysbus_cmd_valid;
+        const bool ready = r->encoder_e203_top__DOT__u_engine__DOT__u_r2__DOT__u_shared_sram_sysbus__DOT__selected_ready;
+        const bool accepted = (dma_valid || host_valid) && ready;
+        const bool owner = !dma_valid && host_valid;
+        const bool softmax = r->encoder_e203_top__DOT__u_engine__DOT__u_softmax__DOT__u_s2__DOT__busy;
+        const int ab_read_bank = r->encoder_e203_top__DOT__mxe_valid_in ?
+            r->encoder_e203_top__DOT__activation_reuse_buffer_bank : -1;
+        const int ab_write_bank = r->encoder_e203_top__DOT__trace_ab_wr_valid ?
+            r->encoder_e203_top__DOT__trace_ab_wr_bank : -1;
+        const int wb_read_bank = r->encoder_e203_top__DOT__mxe_valid_in ?
+            r->encoder_e203_top__DOT__weight_reuse_buffer_bank : -1;
+        const int wb_write_bank = r->encoder_e203_top__DOT__trace_wb_wr_valid ?
+            r->encoder_e203_top__DOT__trace_wb_wr_bank : -1;
+        sysbus_trace << (cycles-boot_base) << ',' << static_cast<unsigned>(dut.seq_stage) << ','
+                     << owner << ','
+                     << static_cast<unsigned>(r->encoder_e203_top__DOT__u_engine__DOT__u_r2__DOT__u_shared_sram_sysbus__DOT__selected_read) << ','
+                     << r->encoder_e203_top__DOT__u_engine__DOT__u_r2__DOT__u_shared_sram_sysbus__DOT__selected_addr << ','
+                     << accepted << ','
+                     << static_cast<unsigned>(r->encoder_e203_top__DOT__u_engine__DOT__u_r2__DOT__u_shared_sram_sysbus__DOT__rsp_valid) << ','
+                     << static_cast<unsigned>(r->encoder_e203_top__DOT__u_engine__DOT__u_r2__DOT__u_shared_sram_sysbus__DOT__sram_r0_en) << ','
+                     << static_cast<unsigned>(r->encoder_e203_top__DOT__u_engine__DOT__u_r2__DOT__u_shared_sram_sysbus__DOT__sram_w0_en) << ','
+                     << static_cast<unsigned>(r->encoder_e203_top__DOT__u_engine__DOT__u_mxe__DOT__valid_d1) << ','
+                     << softmax << ',' << static_cast<unsigned>(r->encoder_e203_top__DOT__n6_busy) << ','
+                     << static_cast<unsigned>(r->encoder_e203_top__DOT__ffn1_busy) << ','
+                     << static_cast<unsigned>(r->encoder_e203_top__DOT__weight_busy) << ','
+                     << static_cast<unsigned>(r->encoder_e203_top__DOT__activation_busy) << ','
+                     << static_cast<unsigned>(r->encoder_e203_top__DOT__u_engine__DOT__pack_busy) << ','
+                     << (dut.dbg_writer_occupancy != 0) << ','
+                     << ab_read_bank << ',' << ab_write_bank << ','
+                     << wb_read_bank << ',' << wb_write_bank << ','
+                     << static_cast<unsigned>(r->encoder_e203_top__DOT__u_engine__DOT__u_r2__DOT__u_shared_sram_sysbus__DOT__selected_wmask) << ','
+                     << r->encoder_e203_top__DOT__u_engine__DOT__u_r2__DOT__u_shared_sram_sysbus__DOT__selected_wdata << '\n';
+    }
     N6Capture ln1, ln2;
     PackCapture q_pack, k_pack, v_pack;
     std::array<std::array<uint8_t, 66>, 200> p_entries{};
@@ -126,7 +208,13 @@ public:
     std::array<bool, 400> g_entry_seen{};
 
     Simulation() {
+#if VM_TRACE_SAIF
         dut.trace(&power_trace,99);
+#endif
+#if VM_TRACE_VCD
+        const char* vcd_depth = std::getenv("SIM_VCD_DEPTH");
+        dut.trace(&vcd_trace,vcd_depth ? std::max(1,std::atoi(vcd_depth)) : 1);
+#endif
         dut.clk = 0;
         dut.rst_n = 0;
         dut.cpu_rst_n = 0;
@@ -233,8 +321,8 @@ public:
         }
         const auto* r = dut.rootp;
         if ((dut.seq_stage == 1 || dut.seq_stage == 2) &&
-            r->encoder_e203_top__DOT__u_task_sequencer__DOT__seq_wr_valid &&
-            r->encoder_e203_top__DOT__u_task_sequencer__DOT__seq_wr_ready) {
+            r->encoder_e203_top__DOT__seq_wr_valid &&
+            r->encoder_e203_top__DOT__seq_wr_ready) {
             const uint32_t base = dut.seq_stage == 1 ? 0x20000u : 0x28000u;
             auto& image = dut.seq_stage == 1 ? q_fp32 : k_fp32;
             const uint32_t addr = r->encoder_e203_top__DOT__seq_wr_addr;
@@ -310,10 +398,11 @@ public:
     bool tick(bool monitor = true) {
         dut.clk = 0;
         dut.eval();
-        if(power_tracing)power_trace.dump(uint64_t((cycles-boot_base)*6667ULL+(dut.clk?3333ULL:0ULL)));
+        dumpTraces(uint64_t((cycles-boot_base)*6667ULL+(dut.clk?3333ULL:0ULL)));
         Verilated::timeInc(1);
 
         profileTick();
+        captureSysbus();
         last_host_cmd=dut.host_dtcm_cmd_valid && dut.host_dtcm_cmd_ready;
         last_host_rsp=dut.host_dtcm_rsp_valid && dut.host_dtcm_rsp_ready;
         if(last_host_cmd)++host_dtcm_writes;
@@ -344,7 +433,7 @@ public:
         }
         dut.clk = 1;
         dut.eval();
-        if(power_tracing)power_trace.dump(uint64_t((cycles-boot_base)*6667ULL+(dut.clk?3333ULL:0ULL)));
+        dumpTraces(uint64_t((cycles-boot_base)*6667ULL+(dut.clk?3333ULL:0ULL)));
         Verilated::timeInc(1);
         ++cycles;
         return init_accepted;
@@ -356,6 +445,7 @@ public:
     uint64_t cpu_copy_writes=0,cpu_copy_bytes=0,host_dtcm_writes=0;
     bool last_host_cmd=false,last_host_rsp=false;
     void setCopyExpected(const std::vector<InitRecord>& records) {
+        expected_copy.clear();
         for (const auto& rec:records) {
             if(rec.strb!=0xffffffffu && rec.strb!=1)throw std::runtime_error("unsupported export mask");
             for(unsigned j=0;j<8;j++) {
@@ -461,43 +551,138 @@ public:
         source_words+=words.size();
     }
 
-    void feedRange(const std::vector<InitRecord>& records) {
+    void feedRange(const std::vector<InitRecord>& records,bool pipeline=false) {
         struct Range {uint32_t addr;bool mx;std::vector<uint32_t> data;};
-        std::vector<Range> ranges;
-        for(size_t i=0;i<records.size();i++) {
-            const auto& rec=records[i];
-            bool pair=rec.strb==0xffffffffu && i+1<records.size() && records[i+1].strb==1 && records[i+1].addr==rec.addr+64;
-            if(rec.strb!=0xffffffffu)throw std::runtime_error("unpaired sparse byte");
-            unsigned width=pair?9:8,stride=pair?128:32;
-            if(ranges.empty() || ranges.back().mx!=pair || ranges.back().addr+(ranges.back().data.size()/width)*stride!=rec.addr)
-                ranges.push_back({rec.addr,pair,{}});
-            for(auto value:rec.words)ranges.back().data.push_back(value);
-            if(pair){ranges.back().data.push_back(records[++i].words[0]);++paired_records;}
-        }
         struct Chunk {std::vector<uint32_t> words;unsigned segments=0;};
-        std::vector<Chunk> chunks(1);
         unsigned capacity=std::getenv("COPY_SLOT_WORDS")?std::strtoul(std::getenv("COPY_SLOT_WORDS"),nullptr,0):2048;
         if(capacity<32 || capacity>6144)throw std::runtime_error("invalid slot size");
-        for(const auto& range:ranges) {
-            unsigned width=range.mx?9:8,stride=range.mx?128:32;
-            size_t offset=0,blocks=range.data.size()/width;
-            while(offset<blocks) {
-                size_t fit=(capacity-chunks.back().words.size()>2)?(capacity-chunks.back().words.size()-2)/width:0;
-                if(!fit){chunks.emplace_back();continue;}
-                size_t n=std::min(fit,blocks-offset);
-                auto& c=chunks.back();c.words.push_back((range.addr+offset*stride)|(range.mx?0x80000000u:0));c.words.push_back(n);
-                c.words.insert(c.words.end(),range.data.begin()+offset*width,range.data.begin()+(offset+n)*width);
-                ++c.segments;++packed_records;offset+=n;
+        auto pack=[&](const std::vector<InitRecord>& input) {
+            std::vector<Range> ranges;
+            for(size_t i=0;i<input.size();i++) {
+                const auto& rec=input[i];
+                bool pair=rec.strb==0xffffffffu && i+1<input.size() && input[i+1].strb==1 && input[i+1].addr==rec.addr+64;
+                if(rec.strb!=0xffffffffu)throw std::runtime_error("unpaired sparse byte");
+                unsigned width=pair?9:8,stride=pair?128:32;
+                if(ranges.empty() || ranges.back().mx!=pair || ranges.back().addr+(ranges.back().data.size()/width)*stride!=rec.addr)
+                    ranges.push_back({rec.addr,pair,{}});
+                for(auto value:rec.words)ranges.back().data.push_back(value);
+                if(pair){ranges.back().data.push_back(input[++i].words[0]);++paired_records;}
             }
+            std::vector<Chunk> packed(1);
+            for(const auto& range:ranges) {
+                unsigned width=range.mx?9:8,stride=range.mx?128:32;
+                size_t offset=0,blocks=range.data.size()/width;
+                while(offset<blocks) {
+                    size_t fit=(capacity-packed.back().words.size()>2)?(capacity-packed.back().words.size()-2)/width:0;
+                    if(!fit){packed.emplace_back();continue;}
+                    size_t n=std::min(fit,blocks-offset);
+                    auto& c=packed.back();c.words.push_back((range.addr+offset*stride)|(range.mx?0x80000000u:0));c.words.push_back(n);
+                    c.words.insert(c.words.end(),range.data.begin()+offset*width,range.data.begin()+(offset+n)*width);
+                    ++c.segments;++packed_records;offset+=n;
+                }
+            }
+            return packed;
+        };
+        if(!pipeline) {
+            auto chunks=pack(records);
+            for(size_t c=0;c<chunks.size();c++) {
+                unsigned slot=c%2;waitSlot(slot);uint32_t addr=0x90000000+slot*0x8000;
+                hostSupply(addr,chunks[c].words);
+                hostWrite(0x9000fff0+4*slot,chunks[c].segments);
+            }
+            unsigned next=chunks.size()%2;waitSlot(next);hostWrite(0x9000fff0+4*next,0xffffffff);
+        } else {
+            constexpr uint32_t desc_base=0x1000,desc_bytes=133*128;
+            unsigned prefix_descriptors=std::getenv("COPY_PREFIX_DESCRIPTORS")?
+                std::strtoul(std::getenv("COPY_PREFIX_DESCRIPTORS"),nullptr,0):1;
+            uint32_t prefix_data_end=std::getenv("COPY_PREFIX_DATA_END")?
+                std::strtoul(std::getenv("COPY_PREFIX_DATA_END"),nullptr,0):0x14000;
+            if(prefix_descriptors>133 || prefix_data_end>0x20000)
+                throw std::runtime_error("invalid pipeline prefix configuration");
+            std::vector<InitRecord> prefix_desc,prefix_data,suffix_desc,suffix_data;
+            for(const auto& rec:records) {
+                bool desc=rec.addr>=desc_base && rec.addr<desc_base+desc_bytes;
+                if(desc && rec.addr<desc_base+prefix_descriptors*128)prefix_desc.push_back(rec);
+                else if(!desc && rec.addr>=0x8000 && rec.addr<prefix_data_end)prefix_data.push_back(rec);
+                else if(desc)suffix_desc.push_back(rec);
+                else suffix_data.push_back(rec);
+            }
+            std::vector<InitRecord> prefix=prefix_desc;
+            prefix.insert(prefix.end(),prefix_data.begin(),prefix_data.end());
+            std::vector<InitRecord> suffix;
+            if(prefix_descriptors==1 && prefix_data_end==0x14000) {
+                // Release each descriptor only after every host-owned source it
+                // can consume is in shared SRAM.  The sequencer separately gates
+                // descriptor fetch on the final-ID commit, so this ordering is a
+                // hardware visibility contract rather than a timing assumption.
+                auto releaseData=[&](uint32_t lo,uint32_t hi) {
+                    std::vector<InitRecord> keep;
+                    for(const auto& rec:suffix_data) {
+                        if(rec.addr>=lo && rec.addr<hi)suffix.push_back(rec);
+                        else keep.push_back(rec);
+                    }
+                    suffix_data.swap(keep);
+                };
+                auto releaseDesc=[&](unsigned first,unsigned last) {
+                    std::vector<InitRecord> keep;
+                    for(const auto& rec:suffix_desc) {
+                        unsigned index=(rec.addr-desc_base)/128;
+                        if(index>=first && index<last)suffix.push_back(rec);
+                        else keep.push_back(rec);
+                    }
+                    suffix_desc.swap(keep);
+                };
+                releaseData(0x14000,0x18000); releaseDesc(1,2);       // Wk
+                releaseData(0x18000,0x1c000); releaseDesc(2,7);       // Wv, QK/PV
+                releaseData(0x1c000,0x20000); releaseDesc(7,8);       // Wc
+                releaseData(0x61000,0x64200);                         // LN1 residual
+                releaseData(0x7d000,0x7d200); releaseDesc(8,10);      // LN1 params
+                releaseData(0x6c000,0x7c000);                         // W1
+                releaseData(0x7c000,0x7c200); releaseDesc(10,25);     // FFN1 bias
+                releaseData(0x51000,0x61000);                         // W2
+                releaseData(0x7d400,0x7d600); releaseDesc(25,27);     // LN2 params
+                releaseDesc(27,133);                                  // FFN2 stream
+                if(!suffix_data.empty() || !suffix_desc.empty())
+                    throw std::runtime_error("unreleased records in dependency schedule");
+            } else {
+                // Legacy wide-prefix schedule retained for controlled comparisons.
+                auto first_use=[](uint32_t addr) {
+                    if(addr>=0x1c000 && addr<0x20000)return 0;
+                    if(addr>=0x7d000 && addr<0x7d200)return 1;
+                    if(addr>=0x61000 && addr<0x64200)return 2;
+                    if(addr>=0x6c000 && addr<0x7c000)return 3;
+                    if(addr>=0x7c000 && addr<0x7c200)return 4;
+                    if(addr>=0x51000 && addr<0x61000)return 5;
+                    if(addr>=0x7d400 && addr<0x7d600)return 6;
+                    return 7;
+                };
+                std::stable_sort(suffix_data.begin(),suffix_data.end(),[&](const auto& a,const auto& b) {
+                    return first_use(a.addr)<first_use(b.addr);
+                });
+                suffix=suffix_desc;
+                suffix.insert(suffix.end(),suffix_data.begin(),suffix_data.end());
+            }
+            std::vector<InitRecord> ordered=prefix;
+            ordered.insert(ordered.end(),suffix.begin(),suffix.end());
+            if(ordered.size()!=records.size())throw std::runtime_error("pipeline record scheduling lost data");
+            setCopyExpected(ordered);
+            auto chunks=pack(prefix);size_t prefix_chunks=chunks.size();
+            auto tail=pack(suffix);chunks.insert(chunks.end(),tail.begin(),tail.end());
+            if(prefix_chunks==0 || prefix_chunks>=chunks.size())throw std::runtime_error("pipeline requires non-empty prefix and suffix");
+            hostWrite(0x9000fff8,static_cast<uint32_t>(prefix_chunks));
+            std::cout << "COPY_PIPELINE chunks=" << chunks.size() << " prefix_chunks=" << prefix_chunks
+                      << " prefix_descriptors=" << prefix_descriptors << " prefix_data_end=0x" << std::hex
+                      << prefix_data_end << std::dec << "\n";
+            for(size_t c=0;c<chunks.size();c++) {
+                unsigned slot=c%2;waitSlot(slot);uint32_t addr=0x90000000+slot*0x8000;
+                hostSupply(addr,chunks[c].words);
+                hostWrite(0x9000fff0+4*slot,chunks[c].segments);
+            }
+            unsigned next=chunks.size()%2;waitSlot(next);hostWrite(0x9000fff0+4*next,0xffffffff);
         }
-        for(size_t c=0;c<chunks.size();c++) {
-            unsigned slot=c%2;waitSlot(slot);uint32_t addr=0x90000000+slot*0x8000;
-            hostSupply(addr,chunks[c].words);
-            hostWrite(0x9000fff0+4*slot,chunks[c].segments);
-        }
-        unsigned next=chunks.size()%2;waitSlot(next);hostWrite(0x9000fff0+4*next,0xffffffff);
         auto start=cycles;
         while(cpu_copy_writes<expected_copy.size()){tick();if(cycles-start>1000000)throw std::runtime_error("range copy timeout");}
+        copy_done_cycle=cycles;
     }
 
     void feedCompact(const std::vector<InitRecord>& records,bool overlap) {
@@ -531,6 +716,7 @@ public:
         std::string mode=std::getenv("CPU_COPY_MODE")?std::getenv("CPU_COPY_MODE"):"serial";
         if(mode=="serial"){source_words=records.size()*10;packed_records=records.size();feedDtcmSerial(records);}
         else if(mode=="range_overlap")feedRange(records);
+        else if(mode=="range_pipeline")feedRange(records,true);
         else feedCompact(records,mode=="compact_overlap");
     }
     void dumpProfile(const std::string& directory)const {
@@ -684,6 +870,7 @@ int main(int argc, char** argv) {
         std::cout << "E203_PRELOAD_PASS records=" << preload.size()
                   << " firmware_words=" << firmware.size() << " cycles=" << sim.cycles << "\n";
         sim.releaseCpu();
+        sim.openSysbusTrace(output_dir);
         for(unsigned settle=0;settle<24;settle++)sim.tick();
         sim.feedDtcm(preload);
         uint64_t boot_cycles = 0;
@@ -778,7 +965,11 @@ int main(int argc, char** argv) {
              << "  \"doorbell_cycle\":" << sim.doorbell_cycle
              << ",\"core_start_cycle\":" << sim.core_start_cycle
              << ",\"done_cycle\":" << sim.done_cycle
-             << ",\"complete_cycle\":" << sim.complete_cycle << ",\n"
+             << ",\"complete_cycle\":" << sim.complete_cycle
+             << ",\"copy_done_cycle\":" << sim.copy_done_cycle
+             << ",\"copy_compute_window_overlap_cycles\":" <<
+                    (sim.copy_done_cycle>sim.doorbell_cycle ?
+                     std::min(sim.copy_done_cycle,sim.done_cycle)-sim.doorbell_cycle : 0) << ",\n"
              << "  \"doorbell_to_done_cycles\":" << sim.done_cycle - sim.doorbell_cycle
              << ",\"core_cycles\":" << sim.dut.core_cycles
              << ",\"boot_to_complete_cycles\":" << sim.complete_cycle - sim.boot_base << ",\n"

@@ -86,26 +86,28 @@ module encoder_e203_top (
     wire [3:0]  mem_cmd_wmask;
     wire        mem_rsp_valid, mem_rsp_ready, mem_rsp_err;
     wire [31:0] mem_rsp_rdata;
-    // Simulation platform connection: existing CPU ICB -> existing external SRAM write port.
-    wire cpu_copy_selected = mem_cmd_addr >= 32'ha1000000 && mem_cmd_addr < 32'ha1080000 && !mem_cmd_read;
-    reg cpu_copy_rsp_valid;
-    wire cpu_copy_valid = mem_cmd_valid && cpu_copy_selected && !cpu_copy_rsp_valid;
-    wire init_wr_ready;
-    wire cpu_copy_ready = !seq_busy && init_wr_ready && !cpu_copy_rsp_valid;
+    // The CPU's native 32-bit ICB is also the host sysbus.  No width expansion
+    // or private SRAM write port remains in the DTCM-to-shared-SRAM copy path.
+    // The bridge arbitrates host writes with sequencer traffic.  Data readiness
+    // is provided by the counted-prefix firmware schedule, not by freezing the
+    // host port for the whole compute window.
+    wire cpu_copy_selected = mem_cmd_addr >= 32'ha1000000 && mem_cmd_addr < 32'ha1080000;
+    wire host_sysbus_cmd_valid = mem_cmd_valid && cpu_copy_selected;
+    wire host_sysbus_cmd_ready;
+    wire host_sysbus_rsp_valid, host_sysbus_rsp_err;
+    wire [31:0] host_sysbus_rsp_rdata;
+    wire host_sysbus_rsp_ready = mem_rsp_ready;
     wire [31:0] cpu_copy_offset = mem_cmd_addr - 32'ha1000000;
-    wire [255:0] cpu_copy_wide = {224'd0,mem_cmd_wdata} << {mem_cmd_addr[4:2],5'd0};
-    wire [31:0] cpu_copy_strb = {28'd0,mem_cmd_wmask} << {mem_cmd_addr[4:2],2'd0};
-    assign dbg_cpu_copy_fire = cpu_copy_valid && cpu_copy_ready;
+    wire cpu_copy_ready = host_sysbus_cmd_ready;
+    wire [7:0] descriptor_commit_index = (cpu_copy_offset - 32'h00001000) >> 7;
+    wire descriptor_commit_valid = dbg_cpu_copy_fire && !mem_cmd_read &&
+        cpu_copy_offset >= 32'h00001000 && cpu_copy_offset < 32'h00005280 &&
+        cpu_copy_offset[6:0] == 7'h7c && mem_cmd_wmask == 4'hf &&
+        mem_cmd_wdata == {24'd0, descriptor_commit_index};
+    assign dbg_cpu_copy_fire = mem_cmd_valid && cpu_copy_selected && mem_cmd_ready;
     assign dbg_cpu_copy_addr = cpu_copy_offset;
     assign dbg_cpu_copy_data = mem_cmd_wdata;
     assign dbg_cpu_copy_mask = mem_cmd_wmask;
-    always @(posedge clk or negedge cpu_rst_n) begin
-        if (!cpu_rst_n) cpu_copy_rsp_valid <= 1'b0;
-        else begin
-            if (cpu_copy_rsp_valid && mem_rsp_ready) cpu_copy_rsp_valid <= 1'b0;
-            if (dbg_cpu_copy_fire) cpu_copy_rsp_valid <= 1'b1;
-        end
-    end
     wire seq_csr_selected = mem_cmd_addr == 32'ha007ffe0 || mem_cmd_addr == 32'ha007ffe4;
     wire complete_selected = mem_cmd_addr == 32'ha007fff0 && !mem_cmd_read;
 
@@ -122,10 +124,12 @@ module encoder_e203_top (
     assign seq_csr_cmd_wdata = mem_cmd_wdata;
     assign mem_cmd_ready = seq_csr_selected ? seq_csr_cmd_ready :
                            complete_selected ? !complete_rsp_valid : cpu_copy_selected ? cpu_copy_ready : 1'b0;
-    assign mem_rsp_valid = seq_csr_rsp_valid || complete_rsp_valid || cpu_copy_rsp_valid;
-    assign mem_rsp_rdata = cpu_copy_rsp_valid ? 32'd0 : complete_rsp_valid ? complete_rsp_data : seq_csr_rsp_rdata;
-    assign mem_rsp_err = (complete_rsp_valid || cpu_copy_rsp_valid) ? 1'b0 : seq_csr_rsp_err;
-    assign seq_csr_rsp_ready = mem_rsp_ready && !complete_rsp_valid && !cpu_copy_rsp_valid;
+    assign mem_rsp_valid = seq_csr_rsp_valid || complete_rsp_valid || host_sysbus_rsp_valid;
+    assign mem_rsp_rdata = host_sysbus_rsp_valid ? host_sysbus_rsp_rdata :
+                           complete_rsp_valid ? complete_rsp_data : seq_csr_rsp_rdata;
+    assign mem_rsp_err = host_sysbus_rsp_valid ? host_sysbus_rsp_err :
+                         complete_rsp_valid ? 1'b0 : seq_csr_rsp_err;
+    assign seq_csr_rsp_ready = mem_rsp_ready && !complete_rsp_valid && !host_sysbus_rsp_valid;
     assign complete_write_pulse = mem_cmd_valid && mem_cmd_ready && complete_selected;
     assign complete_write_data = complete_rsp_data;
     assign complete_accepted = complete_rsp_valid && mem_rsp_ready;
@@ -201,17 +205,19 @@ module encoder_e203_top (
     assign dbg_desc_rd_ready = seq_rd_ready;
     assign dbg_desc_rd_resp_valid = seq_rd_resp_valid;
     assign dbg_desc_rd_addr = seq_rd_addr;
-    wire seq_wr_valid, seq_wr_ready;
+    wire seq_wr_valid /* verilator public_flat_rd */;
+    wire seq_wr_ready /* verilator public_flat_rd */;
     wire [31:0] seq_wr_addr /* verilator public_flat_rd */;
     wire [31:0] seq_wr_strb /* verilator public_flat_rd */;
     wire [255:0] seq_wr_data /* verilator public_flat_rd */;
 
-    wire init_wr_valid = seq_busy ? seq_wr_valid : (cpu_copy_valid || tb_init_valid);
-    wire [31:0] init_wr_addr = seq_busy ? seq_wr_addr : cpu_copy_valid ? (cpu_copy_offset & 32'hffffffe0) : tb_init_addr;
-    wire [255:0] init_wr_data = seq_busy ? seq_wr_data : cpu_copy_valid ? cpu_copy_wide : tb_init_data;
-    wire [31:0] init_wr_strb = seq_busy ? seq_wr_strb : cpu_copy_valid ? cpu_copy_strb : tb_init_strb;
+    wire init_wr_ready;
+    wire init_wr_valid = seq_busy ? seq_wr_valid : tb_init_valid;
+    wire [31:0] init_wr_addr = seq_busy ? seq_wr_addr : tb_init_addr;
+    wire [255:0] init_wr_data = seq_busy ? seq_wr_data : tb_init_data;
+    wire [31:0] init_wr_strb = seq_busy ? seq_wr_strb : tb_init_strb;
     assign seq_wr_ready = seq_busy && init_wr_ready;
-    assign tb_init_ready = !seq_busy && !cpu_copy_valid && init_wr_ready;
+    assign tb_init_ready = !seq_busy && init_wr_ready;
 
     wire weight_start_valid, weight_start_ready, weight_dst_bank;
     wire [31:0] weight_src_base, weight_src_stride;
@@ -238,6 +244,7 @@ module encoder_e203_top (
     wire pack_abort, pack_done_valid, pack_error_valid, pack_fill_collision;
 
     wire mxe_valid_in, mxe_last_in, activation_reuse_buffer_bank, weight_reuse_buffer_bank;
+    wire trace_ab_wr_valid, trace_ab_wr_bank, trace_wb_wr_valid, trace_wb_wr_bank;
     wire [6:0] activation_reuse_buffer_rd_base, weight_reuse_buffer_rd_base;
     wire [127:0] mxe_data_out;
     wire [1:0] mxe_valid_out;
@@ -261,7 +268,7 @@ module encoder_e203_top (
     wire n6_entry_to_sram, n6_dst_bank, n6_wb_protocol_error;
     wire n6_dbg_stream_error, n6_dbg_ln_protocol_error;
 
-    wire ffn1_start_valid, ffn1_start_ready, ffn1_g_sram_mode;
+    wire ffn1_start_valid, ffn1_start_ready, ffn1_g_sram_mode, ffn1_acc_direct_mode;
     wire [31:0] ffn1_bias_base, ffn1_spill_base, ffn1_g_sram_base;
     wire ffn1_busy, ffn1_done_valid, ffn1_error_valid, ffn1_issue_ready;
     wire [31:0] ffn1_dbg_output_count;
@@ -273,7 +280,7 @@ module encoder_e203_top (
     wire [8:0] ffn1_sram_entry_base;
     wire [1:0] ffn1_dbg_chain_error;
 
-    encoder_task_sequencer u_task_sequencer (.*);
+    encoder_task_sequencer #(.DESCRIPTOR_RELEASE(1)) u_task_sequencer (.*);
 
     dma_parallel_top u_engine (
         .clk(clk), .rst_n(rst_n),
@@ -333,6 +340,11 @@ module encoder_e203_top (
         .gen_wr_valid(1'b0), .gen_wr_ready(), .gen_wr_data(256'd0), .gen_wr_strb(32'd0),
         .gen_wr_last(1'b0), .init_wr_valid(init_wr_valid), .init_wr_ready(init_wr_ready),
         .init_wr_addr(init_wr_addr), .init_wr_data(init_wr_data), .init_wr_strb(init_wr_strb),
+        .host_sysbus_cmd_valid(host_sysbus_cmd_valid), .host_sysbus_cmd_ready(host_sysbus_cmd_ready),
+        .host_sysbus_cmd_read(mem_cmd_read), .host_sysbus_cmd_addr(cpu_copy_offset),
+        .host_sysbus_cmd_wdata(mem_cmd_wdata), .host_sysbus_cmd_wmask(mem_cmd_wmask),
+        .host_sysbus_rsp_valid(host_sysbus_rsp_valid), .host_sysbus_rsp_ready(host_sysbus_rsp_ready),
+        .host_sysbus_rsp_rdata(host_sysbus_rsp_rdata), .host_sysbus_rsp_err(host_sysbus_rsp_err),
         .seq_rd_valid(seq_rd_valid), .seq_rd_ready(seq_rd_ready), .seq_rd_addr(seq_rd_addr),
         .seq_rd_resp_valid(seq_rd_resp_valid), .seq_rd_resp_data(seq_rd_resp_data),
         .adapter_rd_error(adapter_rd_error), .adapter_wr_error(adapter_wr_error),
@@ -370,7 +382,8 @@ module encoder_e203_top (
         .n6_wb_y_writes(n6_wb_y_writes), .n6_wb_entry_writes(n6_wb_entry_writes),
         .ffn1_start_valid(ffn1_start_valid), .ffn1_start_ready(ffn1_start_ready),
         .ffn1_bias_base(ffn1_bias_base), .ffn1_spill_base(ffn1_spill_base),
-        .ffn1_g_sram_mode(ffn1_g_sram_mode), .ffn1_g_sram_base(ffn1_g_sram_base),
+        .ffn1_g_sram_mode(ffn1_g_sram_mode), .ffn1_acc_direct_mode(ffn1_acc_direct_mode),
+        .ffn1_g_sram_base(ffn1_g_sram_base),
         .ffn1_busy(ffn1_busy), .ffn1_done_valid(ffn1_done_valid),
         .ffn1_error_valid(ffn1_error_valid), .ffn1_dbg_valid(), .ffn1_dbg_fp32(),
         .ffn1_dbg_error(), .ffn1_dbg_tag(), .ffn1_dbg_last(),
@@ -383,7 +396,8 @@ module encoder_e203_top (
         .ffn1_dbg_fill_data(), .ffn1_dbg_fill_scale(), .ffn1_dbg_fill_last(),
         .ffn1_dbg_gelu_valid(), .ffn1_dbg_gelu_accept(), .ffn1_dbg_gelu_data(),
         .ffn1_dbg_gelu_row_group(), .ffn1_dbg_gelu_pair_index(),
-        .ffn1_dbg_chain_error(ffn1_dbg_chain_error), .dbg_ab_wr_valid(),
-        .dbg_ab_wr_bank(), .dbg_wb_wr_valid(), .dbg_wb_wr_bank()
+        .ffn1_dbg_chain_error(ffn1_dbg_chain_error), .dbg_ab_wr_valid(trace_ab_wr_valid),
+        .dbg_ab_wr_bank(trace_ab_wr_bank), .dbg_wb_wr_valid(trace_wb_wr_valid),
+        .dbg_wb_wr_bank(trace_wb_wr_bank)
     );
 endmodule
