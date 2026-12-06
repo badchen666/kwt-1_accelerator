@@ -1,0 +1,90 @@
+{
+  "config": "ABCD",
+  "timing": {
+    "status": "MX33_DUAL_ROUTE_MAPPED_WITH_NATIVE_REPORTS",
+    "mapping": "/home/user005/work/mx33_icg_opt_20261205/4b4c/ABCD/soc_map_ss",
+    "DDC_sha256": "1f31f7330698658f8c91a7f646a7b42bb0c7fa1368378e69ad2f09834b93c3a7",
+    "macro_counts": {
+      "RAMSP128X16": 194,
+      "RAMTP128X16": 14,
+      "RAMSP4KX64": 24,
+      "RAMSP8KX32": 4,
+      "ROM1KX32": 1
+    },
+    "macro_clocks": 251,
+    "physical_cores": 4,
+    "timing": {
+      "max": 0.000342369,
+      "min": 0.00145483,
+      "clocks": 5.0,
+      "registers": 54993.0
+    },
+    "timing_groups": [
+      [
+        "max",
+        "sram_write_clk",
+        "2.50299"
+      ],
+      [
+        "max",
+        "hf_ai",
+        "0.000342369"
+      ],
+      [
+        "max",
+        "jtag_input",
+        "48.0875"
+      ],
+      [
+        "max",
+        "lf_input",
+        "30512.4"
+      ],
+      [
+        "max",
+        "hf_input",
+        "0.000413895"
+      ],
+      [
+        "min",
+        "sram_write_clk",
+        "3.12679"
+      ],
+      [
+        "min",
+        "hf_ai",
+        "0.00145483"
+      ],
+      [
+        "min",
+        "jtag_input",
+        "0.186668"
+      ],
+      [
+        "min",
+        "lf_input",
+        "0.156298"
+      ],
+      [
+        "min",
+        "hf_input",
+        "0.00420493"
+      ]
+    ],
+    "timing_pass": true,
+    "platform_ICG_count": 523,
+    "area_um2": {
+      "engine": 1059891.7564272385,
+      "added_interface": 22552.917249999617,
+      "shared_SRAM": 1475275.6249919995,
+      "cpu_platform": 1224718.2088963678
+    },
+    "accelerator_budget_mm2": 1.0824446736772382,
+    "full_SoC_mm2": 3.7824385075656055,
+    "leaf_inventory_sha256": "7ab9bff17e137247c463161ddeed9656cfd1d58c894231def8e3ba401859c50b",
+    "leaf_groups_sha256": "2d6ca6985a00f40c0873d8ea932f0164a3f997fdffd04b2031cc6e6ad9e44911",
+    "standalone_AI_sha256": "f6b8aa0e6c4ff3cd1b9509ed054b3c0fc9fffcc033669715d95bbb87136711eb",
+    "namespace_identity_sha256": "f2a519f02bc8a02a2920ab7c93af50261cadfff8c20cc6edc0cb31d13fafd299"
+  },
+  "mapping_path": "/home/user005/work/mx33_icg_opt_20261205/4b4c/ABCD/soc_map_ss"
+}

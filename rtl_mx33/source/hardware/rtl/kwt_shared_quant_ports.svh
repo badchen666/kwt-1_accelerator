@@ -1,0 +1,11 @@
+// Included inside a client module's port list with KWT_SHARED_QUANT_POOL defined.
+ output shared_reset_n,
+ output [1:0] shared_cmd_valid,input [1:0] shared_cmd_ready,
+ output [5:0] shared_cmd_length[0:1],output [31:0] shared_cmd_tag[0:1],
+ output [1:0] shared_s_valid,input [1:0] shared_s_ready,
+ output [31:0] shared_s_data_hi[0:1],
+ output [31:0] shared_s_data[0:1],output [1:0] shared_s_last,
+ input [1:0] shared_m_valid,output [1:0] shared_m_ready,
+ input [263:0] shared_m_data[0:1],input [31:0] shared_m_tag[0:1],
+ input [1:0] shared_status_valid,output [1:0] shared_status_ready,
+ input [1:0] shared_status_code[0:1],input [31:0] shared_status_tag[0:1],
