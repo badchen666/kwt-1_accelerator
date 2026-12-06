@@ -1,0 +1,1129 @@
+ 
+****************************************
+Report : timing
+        -path full
+        -delay max
+        -max_paths 10
+Design : k64_nice_bridge
+Version: O-2018.06-SP1
+Date   : Sun Dec  6 16:44:11 2026
+****************************************
+
+ # A fanout number of 1000 was used for high fanout net computations.
+
+Operating Conditions: ss_v0p99_125c   Library: scc40nll_vhsc40_rvt_ss_v0p99_125c_basic
+Wire Load Model Mode: top
+
+  Startpoint: engine/u_kse/u_ln/u_core/m0_gm_reg[1][5]
+              (rising edge-triggered flip-flop clocked by core_clk)
+  Endpoint: engine/u_kse/u_ln/u_core/m1_p_reg[1][47]
+            (rising edge-triggered flip-flop clocked by core_clk)
+  Path Group: core_clk
+  Path Type: max
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock core_clk (rise edge)                              0.00       0.00
+  clock network delay (ideal)                             0.00       0.00
+  engine/u_kse/u_ln/u_core/m0_gm_reg[1][5]/CK (DQV2_12TR40)
+                                                          0.00       0.00 r
+  engine/u_kse/u_ln/u_core/m0_gm_reg[1][5]/Q (DQV2_12TR40)
+                                                          0.26       0.26 r
+  engine/u_kse/u_ln/u_core/U1757/Z (BUFV2RD_12TR40)       0.25       0.51 r
+  engine/u_kse/u_ln/u_core/U1882/ZN (XNOR2V2_12TR40)      0.12       0.63 f
+  engine/u_kse/u_ln/u_core/U1447/ZN (NOR2CV0_12TR40)      0.12       0.75 r
+  engine/u_kse/u_ln/u_core/U1472/Z (BUFV2RD_12TR40)       0.17       0.92 r
+  engine/u_kse/u_ln/u_core/U2134/ZN (NAND2CV0_12TR40)     0.08       1.00 f
+  engine/u_kse/u_ln/u_core/U2135/ZN (OAI21V0_12TR40)      0.08       1.08 r
+  engine/u_kse/u_ln/u_core/U2136/Z (XOR2V0_12TR40)        0.11       1.19 r
+  engine/u_kse/u_ln/u_core/U2202/S (ADH1V2C_12TR40)       0.19       1.38 f
+  engine/u_kse/u_ln/u_core/U2210/S (AD1V2C_12TR40)        0.18       1.56 f
+  engine/u_kse/u_ln/u_core/U2155/Z (OR2V0_12TR40)         0.11       1.67 f
+  engine/u_kse/u_ln/u_core/U2196/ZN (AOI21V1_12TR40)      0.09       1.76 r
+  engine/u_kse/u_ln/u_core/U2213/ZN (OAI21V2_12TR40)      0.07       1.83 f
+  engine/u_kse/u_ln/u_core/U2231/ZN (AOI21V1_12TR40)      0.09       1.92 r
+  engine/u_kse/u_ln/u_core/U2250/ZN (OAI21V1_12TR40)      0.08       2.00 f
+  engine/u_kse/u_ln/u_core/U2273/ZN (AOI21V0_12TR40)      0.12       2.12 r
+  engine/u_kse/u_ln/u_core/U2296/ZN (OAI21V0_12TR40)      0.11       2.23 f
+  engine/u_kse/u_ln/u_core/U2319/ZN (AOI21V2_12TR40)      0.10       2.33 r
+  engine/u_kse/u_ln/u_core/U2341/ZN (OAI21V1_12TR40)      0.08       2.41 f
+  engine/u_kse/u_ln/u_core/U2361/ZN (AOI21V2_12TR40)      0.09       2.50 r
+  engine/u_kse/u_ln/u_core/U2379/ZN (OAI21V2_12TR40)      0.07       2.57 f
+  engine/u_kse/u_ln/u_core/U1778/ZN (AOI21V2_12TR40)      0.09       2.66 r
+  engine/u_kse/u_ln/u_core/U2405/ZN (OAI21V2_12TR40)      0.07       2.73 f
+  engine/u_kse/u_ln/u_core/U2411/ZN (AOI21V2_12TR40)      0.09       2.82 r
+  engine/u_kse/u_ln/u_core/U2416/ZN (OAI21V2_12TR40)      0.08       2.90 f
+  engine/u_kse/u_ln/u_core/U201/ZN (AOI21V3_12TR40)       0.07       2.97 r
+  engine/u_kse/u_ln/u_core/U2425/ZN (OAI21V2_12TR40)      0.06       3.03 f
+  engine/u_kse/u_ln/u_core/U2430/ZN (AOI21V2_12TR40)      0.09       3.12 r
+  engine/u_kse/u_ln/u_core/U2435/ZN (OAI21V2_12TR40)      0.08       3.19 f
+  engine/u_kse/u_ln/u_core/U198/ZN (AOI21V3_12TR40)       0.07       3.27 r
+  engine/u_kse/u_ln/u_core/U2446/ZN (OAI21V2_12TR40)      0.06       3.33 f
+  engine/u_kse/u_ln/u_core/U2451/ZN (AOI21V2_12TR40)      0.09       3.41 r
+  engine/u_kse/u_ln/u_core/U2454/ZN (OAI21V2_12TR40)      0.07       3.48 f
+  engine/u_kse/u_ln/u_core/U1791/CO (AD1V2C_12TR40)       0.16       3.64 f
+  engine/u_kse/u_ln/u_core/U5338/CO (AD1V2C_12TR40)       0.16       3.80 f
+  engine/u_kse/u_ln/u_core/U5340/CO (AD1V2C_12TR40)       0.16       3.97 f
+  engine/u_kse/u_ln/u_core/U189/CO (AD1V3C_12TR40)        0.15       4.11 f
+  engine/u_kse/u_ln/u_core/U5342/CO (AD1V2C_12TR40)       0.16       4.27 f
+  engine/u_kse/u_ln/u_core/U3273/CO (AD1V4C_12TR40)       0.14       4.41 f
+  engine/u_kse/u_ln/u_core/U5344/CO (AD1V2C_12TR40)       0.16       4.57 f
+  engine/u_kse/u_ln/u_core/U3339/CO (AD1V4C_12TR40)       0.14       4.71 f
+  engine/u_kse/u_ln/u_core/U5347/CO (AD1V2C_12TR40)       0.16       4.87 f
+  engine/u_kse/u_ln/u_core/U3366/CO (AD1V4C_12TR40)       0.14       5.01 f
+  engine/u_kse/u_ln/u_core/U5348/CO (AD1V2C_12TR40)       0.16       5.17 f
+  engine/u_kse/u_ln/u_core/U3435/CO (AD1V4C_12TR40)       0.14       5.31 f
+  engine/u_kse/u_ln/u_core/U5351/CO (AD1V2C_12TR40)       0.16       5.47 f
+  engine/u_kse/u_ln/u_core/U3469/CO (AD1V4C_12TR40)       0.14       5.61 f
+  engine/u_kse/u_ln/u_core/U5352/CO (AD1V2C_12TR40)       0.16       5.77 f
+  engine/u_kse/u_ln/u_core/U1792/CO (AD1V2C_12TR40)       0.16       5.93 f
+  engine/u_kse/u_ln/u_core/U7872/CO (AD1V2C_12TR40)       0.16       6.09 f
+  engine/u_kse/u_ln/u_core/U7877/CO (AD1V4C_12TR40)       0.14       6.23 f
+  engine/u_kse/u_ln/u_core/U7943/CO (AD1V2C_12TR40)       0.16       6.39 f
+  engine/u_kse/u_ln/u_core/U7942/S (AD1V2C_12TR40)        0.21       6.60 r
+  engine/u_kse/u_ln/u_core/m1_p_reg[1][47]/D (DQV0_12TR40)
+                                                          0.00       6.60 r
+  data arrival time                                                  6.60
+
+  clock core_clk (rise edge)                              6.67       6.67
+  clock network delay (ideal)                             0.00       6.67
+  clock uncertainty                                      -0.05       6.62
+  engine/u_kse/u_ln/u_core/m1_p_reg[1][47]/CK (DQV0_12TR40)
+                                                          0.00       6.62 r
+  library setup time                                     -0.01       6.60
+  data required time                                                 6.60
+  --------------------------------------------------------------------------
+  data required time                                                 6.60
+  data arrival time                                                 -6.60
+  --------------------------------------------------------------------------
+  slack (MET)                                                        0.00
+
+
+  Startpoint: engine/u_kse/u_ln/ash_q_reg[7]
+              (rising edge-triggered flip-flop clocked by core_clk)
+  Endpoint: engine/u_kse/u_ln/u_core/m2_a_reg[1][47]
+            (rising edge-triggered flip-flop clocked by core_clk)
+  Path Group: core_clk
+  Path Type: max
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock core_clk (rise edge)                              0.00       0.00
+  clock network delay (ideal)                             0.00       0.00
+  engine/u_kse/u_ln/ash_q_reg[7]/CK (DQV4_12TR40)         0.00       0.00 r
+  engine/u_kse/u_ln/ash_q_reg[7]/Q (DQV4_12TR40)          0.23       0.23 r
+  engine/u_kse/u_ln/u_core/ash[7] (kse_ln_core_LANES2_NB6)
+                                                          0.00       0.23 r
+  engine/u_kse/u_ln/u_core/g_aff[1].u_a/sh[7] (kse_shift_rne_IW49_OW49_LMAX0_0)
+                                                          0.00       0.23 r
+  engine/u_kse/u_ln/u_core/g_aff[1].u_a/U337/ZN (CLKINV2_12TR40)
+                                                          0.21       0.44 f
+  engine/u_kse/u_ln/u_core/g_aff[1].u_a/U352/ZN (AOAI211V2_12TR40)
+                                                          0.17       0.60 r
+  engine/u_kse/u_ln/u_core/g_aff[1].u_a/U234/ZN (AOI31V3_12TR40)
+                                                          0.09       0.69 f
+  engine/u_kse/u_ln/u_core/g_aff[1].u_a/U306/ZN (NOR2CV0_12TR40)
+                                                          0.20       0.90 r
+  engine/u_kse/u_ln/u_core/g_aff[1].u_a/U227/ZN (INV2SR_12TR40)
+                                                          0.13       1.03 f
+  engine/u_kse/u_ln/u_core/g_aff[1].u_a/U219/ZN (NOR2CV2_12TR40)
+                                                          0.07       1.10 r
+  engine/u_kse/u_ln/u_core/g_aff[1].u_a/U211/ZN (NAND2CV1_12TR40)
+                                                          0.09       1.19 f
+  engine/u_kse/u_ln/u_core/g_aff[1].u_a/U198/ZN (NOR2CV2_12TR40)
+                                                          0.11       1.30 r
+  engine/u_kse/u_ln/u_core/g_aff[1].u_a/U372/ZN (NAND2V2_12TR40)
+                                                          0.08       1.39 f
+  engine/u_kse/u_ln/u_core/g_aff[1].u_a/U382/ZN (NAND2CV0_12TR40)
+                                                          0.07       1.46 r
+  engine/u_kse/u_ln/u_core/g_aff[1].u_a/U383/ZN (CLKINV0_12TR40)
+                                                          0.08       1.53 f
+  engine/u_kse/u_ln/u_core/g_aff[1].u_a/U276/ZN (NOR2CV0_12TR40)
+                                                          0.10       1.63 r
+  engine/u_kse/u_ln/u_core/g_aff[1].u_a/U411/ZN (NAND2CV0_12TR40)
+                                                          0.12       1.75 f
+  engine/u_kse/u_ln/u_core/g_aff[1].u_a/U529/ZN (NOR2CV0_12TR40)
+                                                          0.15       1.90 r
+  engine/u_kse/u_ln/u_core/g_aff[1].u_a/U570/ZN (NAND2BV0_12TR40)
+                                                          0.14       2.04 r
+  engine/u_kse/u_ln/u_core/g_aff[1].u_a/U571/ZN (OAI21V0_12TR40)
+                                                          0.05       2.10 f
+  engine/u_kse/u_ln/u_core/g_aff[1].u_a/U576/ZN (OAOI211V0_12TR40)
+                                                          0.12       2.22 r
+  engine/u_kse/u_ln/u_core/g_aff[1].u_a/U583/ZN (OAOI211V0_12TR40)
+                                                          0.09       2.31 f
+  engine/u_kse/u_ln/u_core/g_aff[1].u_a/U43/ZN (OAI31V1_12TR40)
+                                                          0.10       2.41 r
+  engine/u_kse/u_ln/u_core/g_aff[1].u_a/U42/ZN (NAND4BBV1_12TR40)
+                                                          0.07       2.49 f
+  engine/u_kse/u_ln/u_core/g_aff[1].u_a/U307/ZN (OAOI211V2_12TR40)
+                                                          0.11       2.59 r
+  engine/u_kse/u_ln/u_core/g_aff[1].u_a/U41/ZN (OAOI211V1_12TR40)
+                                                          0.08       2.68 f
+  engine/u_kse/u_ln/u_core/g_aff[1].u_a/U40/ZN (NAND2XBV1_12TR40)
+                                                          0.05       2.73 r
+  engine/u_kse/u_ln/u_core/g_aff[1].u_a/U332/ZN (OAI31V2_12TR40)
+                                                          0.06       2.78 f
+  engine/u_kse/u_ln/u_core/g_aff[1].u_a/U651/CO (ADH1V2C_12TR40)
+                                                          0.10       2.88 f
+  engine/u_kse/u_ln/u_core/g_aff[1].u_a/U39/CO (ADH1V3_12TR40)
+                                                          0.07       2.95 f
+  engine/u_kse/u_ln/u_core/g_aff[1].u_a/U732/CO (ADH1V2C_12TR40)
+                                                          0.08       3.03 f
+  engine/u_kse/u_ln/u_core/g_aff[1].u_a/U38/CO (ADH1V3_12TR40)
+                                                          0.07       3.09 f
+  engine/u_kse/u_ln/u_core/g_aff[1].u_a/U773/CO (ADH1V2C_12TR40)
+                                                          0.08       3.17 f
+  engine/u_kse/u_ln/u_core/g_aff[1].u_a/U37/CO (ADH1V3_12TR40)
+                                                          0.07       3.24 f
+  engine/u_kse/u_ln/u_core/g_aff[1].u_a/U790/CO (ADH1V2C_12TR40)
+                                                          0.08       3.32 f
+  engine/u_kse/u_ln/u_core/g_aff[1].u_a/U36/CO (ADH1V3_12TR40)
+                                                          0.07       3.39 f
+  engine/u_kse/u_ln/u_core/g_aff[1].u_a/U810/CO (ADH1V2C_12TR40)
+                                                          0.08       3.46 f
+  engine/u_kse/u_ln/u_core/g_aff[1].u_a/U331/CO (ADH1V2C_12TR40)
+                                                          0.08       3.54 f
+  engine/u_kse/u_ln/u_core/g_aff[1].u_a/U824/CO (ADH1V2C_12TR40)
+                                                          0.08       3.62 f
+  engine/u_kse/u_ln/u_core/g_aff[1].u_a/U328/CO (ADH1V2C_12TR40)
+                                                          0.08       3.70 f
+  engine/u_kse/u_ln/u_core/g_aff[1].u_a/U843/CO (ADH1V2C_12TR40)
+                                                          0.08       3.78 f
+  engine/u_kse/u_ln/u_core/g_aff[1].u_a/U326/CO (ADH1V2C_12TR40)
+                                                          0.08       3.86 f
+  engine/u_kse/u_ln/u_core/g_aff[1].u_a/U861/CO (ADH1V2C_12TR40)
+                                                          0.08       3.94 f
+  engine/u_kse/u_ln/u_core/g_aff[1].u_a/U351/CO (ADH1V2C_12TR40)
+                                                          0.08       4.02 f
+  engine/u_kse/u_ln/u_core/g_aff[1].u_a/U875/CO (ADH1V2C_12TR40)
+                                                          0.08       4.10 f
+  engine/u_kse/u_ln/u_core/g_aff[1].u_a/U35/CO (ADH1V3_12TR40)
+                                                          0.07       4.17 f
+  engine/u_kse/u_ln/u_core/g_aff[1].u_a/U882/CO (ADH1V2C_12TR40)
+                                                          0.08       4.25 f
+  engine/u_kse/u_ln/u_core/g_aff[1].u_a/U886/CO (ADH1V4_12TR40)
+                                                          0.06       4.31 f
+  engine/u_kse/u_ln/u_core/g_aff[1].u_a/U890/CO (ADH1V2C_12TR40)
+                                                          0.08       4.39 f
+  engine/u_kse/u_ln/u_core/g_aff[1].u_a/U894/CO (ADH1V4_12TR40)
+                                                          0.06       4.45 f
+  engine/u_kse/u_ln/u_core/g_aff[1].u_a/U898/CO (ADH1V2C_12TR40)
+                                                          0.08       4.53 f
+  engine/u_kse/u_ln/u_core/g_aff[1].u_a/U902/CO (ADH1V4_12TR40)
+                                                          0.06       4.59 f
+  engine/u_kse/u_ln/u_core/g_aff[1].u_a/U906/CO (ADH1V2C_12TR40)
+                                                          0.08       4.67 f
+  engine/u_kse/u_ln/u_core/g_aff[1].u_a/U910/CO (ADH1V4_12TR40)
+                                                          0.06       4.74 f
+  engine/u_kse/u_ln/u_core/g_aff[1].u_a/U914/CO (ADH1V2C_12TR40)
+                                                          0.08       4.82 f
+  engine/u_kse/u_ln/u_core/g_aff[1].u_a/U918/CO (ADH1V4_12TR40)
+                                                          0.06       4.88 f
+  engine/u_kse/u_ln/u_core/g_aff[1].u_a/U922/CO (ADH1V2C_12TR40)
+                                                          0.08       4.95 f
+  engine/u_kse/u_ln/u_core/g_aff[1].u_a/U350/CO (ADH1V2C_12TR40)
+                                                          0.08       5.03 f
+  engine/u_kse/u_ln/u_core/g_aff[1].u_a/U929/CO (ADH1V2C_12TR40)
+                                                          0.08       5.12 f
+  engine/u_kse/u_ln/u_core/g_aff[1].u_a/U933/CO (ADH1V4_12TR40)
+                                                          0.06       5.18 f
+  engine/u_kse/u_ln/u_core/g_aff[1].u_a/U935/CO (ADH1V2C_12TR40)
+                                                          0.08       5.26 f
+  engine/u_kse/u_ln/u_core/g_aff[1].u_a/U937/CO (ADH1V4_12TR40)
+                                                          0.06       5.32 f
+  engine/u_kse/u_ln/u_core/g_aff[1].u_a/U940/CO (ADH1V2C_12TR40)
+                                                          0.08       5.40 f
+  engine/u_kse/u_ln/u_core/g_aff[1].u_a/U325/CO (ADH1V2C_12TR40)
+                                                          0.08       5.48 f
+  engine/u_kse/u_ln/u_core/g_aff[1].u_a/U943/CO (ADH1V2C_12TR40)
+                                                          0.08       5.56 f
+  engine/u_kse/u_ln/u_core/g_aff[1].u_a/U324/CO (ADH1V2C_12TR40)
+                                                          0.08       5.64 f
+  engine/u_kse/u_ln/u_core/g_aff[1].u_a/U944/CO (ADH1V2C_12TR40)
+                                                          0.08       5.72 f
+  engine/u_kse/u_ln/u_core/g_aff[1].u_a/U323/CO (ADH1V2C_12TR40)
+                                                          0.08       5.79 f
+  engine/u_kse/u_ln/u_core/g_aff[1].u_a/U945/CO (ADH1V2C_12TR40)
+                                                          0.08       5.87 f
+  engine/u_kse/u_ln/u_core/g_aff[1].u_a/U322/CO (ADH1V2C_12TR40)
+                                                          0.08       5.95 f
+  engine/u_kse/u_ln/u_core/g_aff[1].u_a/U946/CO (ADH1V2C_12TR40)
+                                                          0.08       6.03 f
+  engine/u_kse/u_ln/u_core/g_aff[1].u_a/U321/CO (ADH1V2C_12TR40)
+                                                          0.08       6.11 f
+  engine/u_kse/u_ln/u_core/g_aff[1].u_a/U947/CO (ADH1V2C_12TR40)
+                                                          0.08       6.19 f
+  engine/u_kse/u_ln/u_core/g_aff[1].u_a/U349/CO (ADH1V2C_12TR40)
+                                                          0.08       6.27 f
+  engine/u_kse/u_ln/u_core/g_aff[1].u_a/U950/CO (ADH1V2C_12TR40)
+                                                          0.08       6.35 f
+  engine/u_kse/u_ln/u_core/g_aff[1].u_a/U320/S (ADH1V2C_12TR40)
+                                                          0.13       6.49 r
+  engine/u_kse/u_ln/u_core/g_aff[1].u_a/U11/ZN (NAND2CV1_12TR40)
+                                                          0.04       6.52 f
+  engine/u_kse/u_ln/u_core/g_aff[1].u_a/U952/ZN (OAI21V2_12TR40)
+                                                          0.06       6.58 r
+  engine/u_kse/u_ln/u_core/g_aff[1].u_a/y[47] (kse_shift_rne_IW49_OW49_LMAX0_0)
+                                                          0.00       6.58 r
+  engine/u_kse/u_ln/u_core/m2_a_reg[1][47]/D (DQV0_12TR40)
+                                                          0.00       6.58 r
+  data arrival time                                                  6.58
+
+  clock core_clk (rise edge)                              6.67       6.67
+  clock network delay (ideal)                             0.00       6.67
+  clock uncertainty                                      -0.05       6.62
+  engine/u_kse/u_ln/u_core/m2_a_reg[1][47]/CK (DQV0_12TR40)
+                                                          0.00       6.62 r
+  library setup time                                     -0.03       6.59
+  data required time                                                 6.59
+  --------------------------------------------------------------------------
+  data required time                                                 6.59
+  data arrival time                                                 -6.58
+  --------------------------------------------------------------------------
+  slack (MET)                                                        0.01
+
+
+  Startpoint: engine/u_kse/u_ln/u_core/db_reg[0]
+              (rising edge-triggered flip-flop clocked by core_clk)
+  Endpoint: engine/u_kse/u_ln/u_core/g_div[1].mag_q_reg[37]
+            (rising edge-triggered flip-flop clocked by core_clk)
+  Path Group: core_clk
+  Path Type: max
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock core_clk (rise edge)                              0.00       0.00
+  clock network delay (ideal)                             0.00       0.00
+  engine/u_kse/u_ln/u_core/db_reg[0]/CK (DRNQV0_12TR40)
+                                                          0.00       0.00 r
+  engine/u_kse/u_ln/u_core/db_reg[0]/Q (DRNQV0_12TR40)
+                                                          0.34       0.34 r
+  engine/u_kse/u_ln/u_core/U1499/ZN (CLKINV2_12TR40)      0.09       0.43 f
+  engine/u_kse/u_ln/u_core/U3533/ZN (NAND2V2_12TR40)      0.05       0.49 r
+  engine/u_kse/u_ln/u_core/U1601/ZN (NOR2CV0_12TR40)      0.07       0.55 f
+  engine/u_kse/u_ln/u_core/U1238/ZN (CLKINV4_12TR40)      0.06       0.61 r
+  engine/u_kse/u_ln/u_core/U1609/ZN (NOR2CV0_12TR40)      0.11       0.72 f
+  engine/u_kse/u_ln/u_core/U23/Z (BUFV2RD_12TR40)         0.16       0.88 f
+  engine/u_kse/u_ln/u_core/U1610/Z (BUFV2RQ_12TR40)       0.22       1.11 f
+  engine/u_kse/u_ln/u_core/U1227/ZN (AOI22V0_12TR40)      0.10       1.21 r
+  engine/u_kse/u_ln/u_core/U460/ZN (NAND4CV0_12TR40)      0.09       1.29 f
+  engine/u_kse/u_ln/u_core/U358/ZN (OAI31V1_12TR40)       0.11       1.41 r
+  engine/u_kse/u_ln/u_core/U287/ZN (NAND4CV1_12TR40)      0.09       1.49 f
+  engine/u_kse/u_ln/u_core/U5306/Z (OR2V2_12TR40)         0.11       1.61 f
+  engine/u_kse/u_ln/u_core/U5318/CO (AD1V2C_12TR40)       0.17       1.78 f
+  engine/u_kse/u_ln/u_core/U5310/CO (AD1V2C_12TR40)       0.16       1.94 f
+  engine/u_kse/u_ln/u_core/U5312/CO (AD1V2C_12TR40)       0.16       2.10 f
+  engine/u_kse/u_ln/u_core/U5309/CO (AD1V2C_12TR40)       0.16       2.26 f
+  engine/u_kse/u_ln/u_core/U5311/CO (AD1V2C_12TR40)       0.16       2.42 f
+  engine/u_kse/u_ln/u_core/U5314/CO (AD1V2C_12TR40)       0.16       2.59 f
+  engine/u_kse/u_ln/u_core/U5315/S (AD1V2C_12TR40)        0.26       2.84 r
+  engine/u_kse/u_ln/u_core/g_div[1].u_n/x[12] (kse_shift_rne_IW16_OW39_LMAX23_0)
+                                                          0.00       2.84 r
+  engine/u_kse/u_ln/u_core/g_div[1].u_n/U122/ZN (INV0_12TR40)
+                                                          0.05       2.89 f
+  engine/u_kse/u_ln/u_core/g_div[1].u_n/U269/ZN (NOR2CV0_12TR40)
+                                                          0.10       2.99 r
+  engine/u_kse/u_ln/u_core/g_div[1].u_n/U105/ZN (OAI22V1_12TR40)
+                                                          0.09       3.08 f
+  engine/u_kse/u_ln/u_core/g_div[1].u_n/U97/ZN (NOR4CV2_12TR40)
+                                                          0.11       3.19 r
+  engine/u_kse/u_ln/u_core/g_div[1].u_n/U88/ZN (NAND4BBV1_12TR40)
+                                                          0.07       3.26 f
+  engine/u_kse/u_ln/u_core/g_div[1].u_n/U279/ZN (NOR2CV0_12TR40)
+                                                          0.07       3.33 r
+  engine/u_kse/u_ln/u_core/g_div[1].u_n/U280/ZN (NAND2CV0_12TR40)
+                                                          0.05       3.38 f
+  engine/u_kse/u_ln/u_core/g_div[1].u_n/U60/Z (OR2V0_12TR40)
+                                                          0.11       3.49 f
+  engine/u_kse/u_ln/u_core/g_div[1].u_n/U284/ZN (NOR2CV0_12TR40)
+                                                          0.06       3.55 r
+  engine/u_kse/u_ln/u_core/g_div[1].u_n/U57/ZN (NAND2CV1_12TR40)
+                                                          0.04       3.59 f
+  engine/u_kse/u_ln/u_core/g_div[1].u_n/U163/Z (AND2V0_12TR40)
+                                                          0.10       3.70 f
+  engine/u_kse/u_ln/u_core/g_div[1].u_n/U156/ZN (NOR2CV0_12TR40)
+                                                          0.10       3.80 r
+  engine/u_kse/u_ln/u_core/g_div[1].u_n/U56/ZN (NAND2CV1_12TR40)
+                                                          0.08       3.87 f
+  engine/u_kse/u_ln/u_core/g_div[1].u_n/U152/ZN (NOR2CV0_12TR40)
+                                                          0.11       3.98 r
+  engine/u_kse/u_ln/u_core/g_div[1].u_n/U55/ZN (NAND2CV1_12TR40)
+                                                          0.08       4.06 f
+  engine/u_kse/u_ln/u_core/g_div[1].u_n/U54/ZN (NOR2CV2_12TR40)
+                                                          0.08       4.14 r
+  engine/u_kse/u_ln/u_core/g_div[1].u_n/U53/ZN (NAND2CV1_12TR40)
+                                                          0.06       4.20 f
+  engine/u_kse/u_ln/u_core/g_div[1].u_n/U52/ZN (NOR2CV2_12TR40)
+                                                          0.07       4.28 r
+  engine/u_kse/u_ln/u_core/g_div[1].u_n/U51/ZN (NAND2CV1_12TR40)
+                                                          0.06       4.34 f
+  engine/u_kse/u_ln/u_core/g_div[1].u_n/U50/ZN (NOR2CV1_12TR40)
+                                                          0.09       4.44 r
+  engine/u_kse/u_ln/u_core/g_div[1].u_n/U47/ZN (NAND2CV1_12TR40)
+                                                          0.07       4.51 f
+  engine/u_kse/u_ln/u_core/g_div[1].u_n/U46/ZN (NOR2CV1_12TR40)
+                                                          0.09       4.60 r
+  engine/u_kse/u_ln/u_core/g_div[1].u_n/U44/ZN (NAND2CV1_12TR40)
+                                                          0.07       4.67 f
+  engine/u_kse/u_ln/u_core/g_div[1].u_n/U39/ZN (NOR2CV1_12TR40)
+                                                          0.10       4.77 r
+  engine/u_kse/u_ln/u_core/g_div[1].u_n/U37/Z (OR3V2RD_12TR40)
+                                                          0.16       4.93 r
+  engine/u_kse/u_ln/u_core/g_div[1].u_n/U32/ZN (INV0_12TR40)
+                                                          0.10       5.02 f
+  engine/u_kse/u_ln/u_core/g_div[1].u_n/U20/ZN (AOI31V1_12TR40)
+                                                          0.09       5.11 r
+  engine/u_kse/u_ln/u_core/g_div[1].u_n/U16/ZN (OAI21V1_12TR40)
+                                                          0.08       5.19 f
+  engine/u_kse/u_ln/u_core/g_div[1].u_n/y[19] (kse_shift_rne_IW16_OW39_LMAX23_0)
+                                                          0.00       5.19 f
+  engine/u_kse/u_ln/u_core/U1496/ZN (NOR2CV0_12TR40)      0.11       5.29 r
+  engine/u_kse/u_ln/u_core/U122/ZN (NAND2CV1_12TR40)      0.06       5.35 f
+  engine/u_kse/u_ln/u_core/U114/ZN (NOR2CV2_12TR40)       0.05       5.41 r
+  engine/u_kse/u_ln/u_core/U1599/Z (AND2V0_12TR40)        0.11       5.52 r
+  engine/u_kse/u_ln/u_core/U1543/CO (ADH1V2C_12TR40)      0.09       5.61 r
+  engine/u_kse/u_ln/u_core/U1545/CO (ADH1V2C_12TR40)      0.08       5.68 r
+  engine/u_kse/u_ln/u_core/U1546/CO (ADH1V2C_12TR40)      0.08       5.76 r
+  engine/u_kse/u_ln/u_core/U1547/CO (ADH1V2C_12TR40)      0.08       5.84 r
+  engine/u_kse/u_ln/u_core/U1548/CO (ADH1V2C_12TR40)      0.08       5.92 r
+  engine/u_kse/u_ln/u_core/U1549/CO (ADH1V2C_12TR40)      0.08       5.99 r
+  engine/u_kse/u_ln/u_core/U1550/CO (ADH1V2C_12TR40)      0.08       6.07 r
+  engine/u_kse/u_ln/u_core/U1551/CO (ADH1V2C_12TR40)      0.08       6.15 r
+  engine/u_kse/u_ln/u_core/U1552/CO (ADH1V2C_12TR40)      0.08       6.23 r
+  engine/u_kse/u_ln/u_core/U1553/CO (ADH1V2C_12TR40)      0.08       6.31 r
+  engine/u_kse/u_ln/u_core/U1554/CO (ADH1V2C_12TR40)      0.07       6.38 r
+  engine/u_kse/u_ln/u_core/U34/Z (XOR2V0_12TR40)          0.09       6.47 r
+  engine/u_kse/u_ln/u_core/U28/ZN (NAND2CV1_12TR40)       0.06       6.52 f
+  engine/u_kse/u_ln/u_core/U26/ZN (OAI21V1_12TR40)        0.06       6.58 r
+  engine/u_kse/u_ln/u_core/g_div[1].mag_q_reg[37]/D (DQV0_12TR40)
+                                                          0.00       6.58 r
+  data arrival time                                                  6.58
+
+  clock core_clk (rise edge)                              6.67       6.67
+  clock network delay (ideal)                             0.00       6.67
+  clock uncertainty                                      -0.05       6.62
+  engine/u_kse/u_ln/u_core/g_div[1].mag_q_reg[37]/CK (DQV0_12TR40)
+                                                          0.00       6.62 r
+  library setup time                                     -0.03       6.59
+  data required time                                                 6.59
+  --------------------------------------------------------------------------
+  data required time                                                 6.59
+  data arrival time                                                 -6.58
+  --------------------------------------------------------------------------
+  slack (MET)                                                        0.01
+
+
+  Startpoint: engine/u_kse/u_sm/u_core/db_reg[0]
+              (rising edge-triggered flip-flop clocked by core_clk)
+  Endpoint: engine/u_kse/u_sm/u_core/g_div[0].u_e/cidx_q_reg[8]
+            (rising edge-triggered flip-flop clocked by core_clk)
+  Path Group: core_clk
+  Path Type: max
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock core_clk (rise edge)                              0.00       0.00
+  clock network delay (ideal)                             0.00       0.00
+  engine/u_kse/u_sm/u_core/db_reg[0]/CK (DRNQV4_12TR40)
+                                                          0.00       0.00 r
+  engine/u_kse/u_sm/u_core/db_reg[0]/Q (DRNQV4_12TR40)
+                                                          0.29       0.29 r
+  engine/u_kse/u_sm/u_core/U1249/Z (BUFV2RD_12TR40)       0.26       0.54 r
+  engine/u_kse/u_sm/u_core/U921/ZN (INV0_12TR40)          0.10       0.65 f
+  engine/u_kse/u_sm/u_core/U931/ZN (CLKINV0_12TR40)       0.20       0.85 r
+  engine/u_kse/u_sm/u_core/U12/ZN (INV4SR_12TR40)         0.16       1.01 f
+  engine/u_kse/u_sm/u_core/U4867/Z (AO22V0_12TR40)        0.13       1.15 f
+  engine/u_kse/u_sm/u_core/U4869/ZN (AOI22V0_12TR40)      0.09       1.24 r
+  engine/u_kse/u_sm/u_core/U4879/ZN (NAND4CV0_12TR40)     0.11       1.34 f
+  engine/u_kse/u_sm/u_core/U4880/ZN (NOR4V2_12TR40)       0.16       1.50 r
+  engine/u_kse/u_sm/u_core/U4881/ZN (AOI22V2_12TR40)      0.07       1.58 f
+  engine/u_kse/u_sm/u_core/g_div[0].u_e/s[0] (kse_softmax_exp_1)
+                                                          0.00       1.58 f
+  engine/u_kse/u_sm/u_core/g_div[0].u_e/U58/ZN (NOR2CV0_12TR40)
+                                                          0.12       1.70 r
+  engine/u_kse/u_sm/u_core/g_div[0].u_e/U53/ZN (OAI21V2_12TR40)
+                                                          0.09       1.78 f
+  engine/u_kse/u_sm/u_core/g_div[0].u_e/U56/ZN (AOI21V2_12TR40)
+                                                          0.09       1.87 r
+  engine/u_kse/u_sm/u_core/g_div[0].u_e/U59/ZN (OAI21V2_12TR40)
+                                                          0.07       1.94 f
+  engine/u_kse/u_sm/u_core/g_div[0].u_e/U33/Z (AO21V1_12TR40)
+                                                          0.11       2.05 f
+  engine/u_kse/u_sm/u_core/g_div[0].u_e/U70/CO (AD1V2T_12TR40)
+                                                          0.12       2.18 f
+  engine/u_kse/u_sm/u_core/g_div[0].u_e/U73/CO (AD1V2C_12TR40)
+                                                          0.17       2.34 f
+  engine/u_kse/u_sm/u_core/g_div[0].u_e/U60/S (AD1V2C_12TR40)
+                                                          0.24       2.58 r
+  engine/u_kse/u_sm/u_core/g_div[0].u_e/u_q8/x[7] (kse_shift_rne_IW9_OW24_LMAX15_1)
+                                                          0.00       2.58 r
+  engine/u_kse/u_sm/u_core/g_div[0].u_e/u_q8/U157/ZN (CLKINV2_12TR40)
+                                                          0.06       2.64 f
+  engine/u_kse/u_sm/u_core/g_div[0].u_e/u_q8/U89/ZN (NOR2CV0_12TR40)
+                                                          0.09       2.73 r
+  engine/u_kse/u_sm/u_core/g_div[0].u_e/u_q8/U158/ZN (CLKINV2_12TR40)
+                                                          0.06       2.79 f
+  engine/u_kse/u_sm/u_core/g_div[0].u_e/u_q8/U161/ZN (NAND2BV0_12TR40)
+                                                          0.10       2.89 f
+  engine/u_kse/u_sm/u_core/g_div[0].u_e/u_q8/U162/ZN (CLKINV0_12TR40)
+                                                          0.04       2.93 r
+  engine/u_kse/u_sm/u_core/g_div[0].u_e/u_q8/U36/ZN (OAOI211V1_12TR40)
+                                                          0.04       2.97 f
+  engine/u_kse/u_sm/u_core/g_div[0].u_e/u_q8/U163/ZN (OAI21V0_12TR40)
+                                                          0.08       3.05 r
+  engine/u_kse/u_sm/u_core/g_div[0].u_e/u_q8/U173/ZN (NOR2CV0_12TR40)
+                                                          0.07       3.11 f
+  engine/u_kse/u_sm/u_core/g_div[0].u_e/u_q8/U102/ZN (NOR2CV0_12TR40)
+                                                          0.11       3.23 r
+  engine/u_kse/u_sm/u_core/g_div[0].u_e/u_q8/U35/ZN (NAND2CV1_12TR40)
+                                                          0.08       3.30 f
+  engine/u_kse/u_sm/u_core/g_div[0].u_e/u_q8/U97/ZN (NOR2CV0_12TR40)
+                                                          0.12       3.42 r
+  engine/u_kse/u_sm/u_core/g_div[0].u_e/u_q8/U34/ZN (NAND2CV1_12TR40)
+                                                          0.08       3.50 f
+  engine/u_kse/u_sm/u_core/g_div[0].u_e/u_q8/U95/ZN (NOR2CV0_12TR40)
+                                                          0.11       3.61 r
+  engine/u_kse/u_sm/u_core/g_div[0].u_e/u_q8/U176/ZN (OAI21V2_12TR40)
+                                                          0.08       3.69 f
+  engine/u_kse/u_sm/u_core/g_div[0].u_e/u_q8/U98/ZN (NOR2CV0_12TR40)
+                                                          0.12       3.81 r
+  engine/u_kse/u_sm/u_core/g_div[0].u_e/u_q8/U31/ZN (AOI211V1_12TR40)
+                                                          0.09       3.90 f
+  engine/u_kse/u_sm/u_core/g_div[0].u_e/u_q8/U20/ZN (OAI222V1_12TR40)
+                                                          0.09       3.99 r
+  engine/u_kse/u_sm/u_core/g_div[0].u_e/u_q8/y[7] (kse_shift_rne_IW9_OW24_LMAX15_1)
+                                                          0.00       3.99 r
+  engine/u_kse/u_sm/u_core/g_div[0].u_e/U81/ZN (CLKINV2_12TR40)
+                                                          0.08       4.07 f
+  engine/u_kse/u_sm/u_core/g_div[0].u_e/U121/CO (ADH1V2C_12TR40)
+                                                          0.10       4.16 f
+  engine/u_kse/u_sm/u_core/g_div[0].u_e/U17/CO (ADH1V3_12TR40)
+                                                          0.07       4.23 f
+  engine/u_kse/u_sm/u_core/g_div[0].u_e/U122/CO (ADH1V2C_12TR40)
+                                                          0.08       4.31 f
+  engine/u_kse/u_sm/u_core/g_div[0].u_e/U61/CO (ADH1V2C_12TR40)
+                                                          0.08       4.39 f
+  engine/u_kse/u_sm/u_core/g_div[0].u_e/U123/CO (ADH1V2C_12TR40)
+                                                          0.08       4.47 f
+  engine/u_kse/u_sm/u_core/g_div[0].u_e/U90/CO (ADH1V2C_12TR40)
+                                                          0.08       4.55 f
+  engine/u_kse/u_sm/u_core/g_div[0].u_e/U16/CO (ADH1V3_12TR40)
+                                                          0.07       4.62 f
+  engine/u_kse/u_sm/u_core/g_div[0].u_e/U85/CO (ADH1V2C_12TR40)
+                                                          0.08       4.69 f
+  engine/u_kse/u_sm/u_core/g_div[0].u_e/U83/CO (ADH1V2C_12TR40)
+                                                          0.08       4.77 f
+  engine/u_kse/u_sm/u_core/g_div[0].u_e/U15/CO (ADH1V3_12TR40)
+                                                          0.07       4.84 f
+  engine/u_kse/u_sm/u_core/g_div[0].u_e/U88/CO (ADH1V2C_12TR40)
+                                                          0.08       4.92 f
+  engine/u_kse/u_sm/u_core/g_div[0].u_e/U91/CO (ADH1V4_12TR40)
+                                                          0.06       4.98 f
+  engine/u_kse/u_sm/u_core/g_div[0].u_e/U87/CO (ADH1V2C_12TR40)
+                                                          0.08       5.06 f
+  engine/u_kse/u_sm/u_core/g_div[0].u_e/U66/CO (ADH1V2C_12TR40)
+                                                          0.08       5.14 f
+  engine/u_kse/u_sm/u_core/g_div[0].u_e/U86/CO (ADH1V2C_12TR40)
+                                                          0.08       5.22 f
+  engine/u_kse/u_sm/u_core/g_div[0].u_e/U89/CO (ADH1V2C_12TR40)
+                                                          0.08       5.30 f
+  engine/u_kse/u_sm/u_core/g_div[0].u_e/U84/ZN (XNOR2V2_12TR40)
+                                                          0.05       5.35 f
+  engine/u_kse/u_sm/u_core/g_div[0].u_e/U12/ZN (NOR4CV2_12TR40)
+                                                          0.10       5.45 r
+  engine/u_kse/u_sm/u_core/g_div[0].u_e/U62/ZN (NAND3CV2_12TR40)
+                                                          0.15       5.60 f
+  engine/u_kse/u_sm/u_core/g_div[0].u_e/U4/ZN (NOR2XBV2_12TR40)
+                                                          0.12       5.72 r
+  engine/u_kse/u_sm/u_core/g_div[0].u_e/u_c/x[3] (kse_shift_rne_IW14_OW14_LMAX0_1)
+                                                          0.00       5.72 r
+  engine/u_kse/u_sm/u_core/g_div[0].u_e/u_c/U20/ZN (NOR3BBV2_12TR40)
+                                                          0.14       5.87 r
+  engine/u_kse/u_sm/u_core/g_div[0].u_e/u_c/U12/ZN (NAND2CV1_12TR40)
+                                                          0.07       5.93 f
+  engine/u_kse/u_sm/u_core/g_div[0].u_e/u_c/U21/ZN (NOR2CV0_12TR40)
+                                                          0.12       6.06 r
+  engine/u_kse/u_sm/u_core/g_div[0].u_e/u_c/U10/ZN (NAND2CV1_12TR40)
+                                                          0.08       6.14 f
+  engine/u_kse/u_sm/u_core/g_div[0].u_e/u_c/U22/ZN (NOR2CV0_12TR40)
+                                                          0.13       6.26 r
+  engine/u_kse/u_sm/u_core/g_div[0].u_e/u_c/U6/ZN (NAND2CV1_12TR40)
+                                                          0.08       6.35 f
+  engine/u_kse/u_sm/u_core/g_div[0].u_e/u_c/U23/ZN (NOR2CV0_12TR40)
+                                                          0.11       6.46 r
+  engine/u_kse/u_sm/u_core/g_div[0].u_e/u_c/U4/Z (XOR2V0_12TR40)
+                                                          0.10       6.56 r
+  engine/u_kse/u_sm/u_core/g_div[0].u_e/u_c/y[8] (kse_shift_rne_IW14_OW14_LMAX0_1)
+                                                          0.00       6.56 r
+  engine/u_kse/u_sm/u_core/g_div[0].u_e/cidx_q_reg[8]/D (DQV0_12TR40)
+                                                          0.00       6.56 r
+  data arrival time                                                  6.56
+
+  clock core_clk (rise edge)                              6.67       6.67
+  clock network delay (ideal)                             0.00       6.67
+  clock uncertainty                                      -0.05       6.62
+  engine/u_kse/u_sm/u_core/g_div[0].u_e/cidx_q_reg[8]/CK (DQV0_12TR40)
+                                                          0.00       6.62 r
+  library setup time                                     -0.05       6.57
+  data required time                                                 6.57
+  --------------------------------------------------------------------------
+  data required time                                                 6.57
+  data arrival time                                                 -6.56
+  --------------------------------------------------------------------------
+  slack (MET)                                                        0.01
+
+
+  Startpoint: engine/u_kse/u_ln/u_core/m2_b_reg[1][1]
+              (rising edge-triggered flip-flop clocked by core_clk)
+  Endpoint: engine/u_kse/u_ln/u_core/m3_y_reg[1][5]
+            (rising edge-triggered flip-flop clocked by core_clk)
+  Path Group: core_clk
+  Path Type: max
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock core_clk (rise edge)                              0.00       0.00
+  clock network delay (ideal)                             0.00       0.00
+  engine/u_kse/u_ln/u_core/m2_b_reg[1][1]/CK (DQV0_12TR40)
+                                                          0.00       0.00 r
+  engine/u_kse/u_ln/u_core/m2_b_reg[1][1]/Q (DQV0_12TR40)
+                                                          0.26       0.26 f
+  engine/u_kse/u_ln/u_core/U1520/ZN (NOR2CV0_12TR40)      0.08       0.34 r
+  engine/u_kse/u_ln/u_core/U5367/ZN (OAI21V0_12TR40)      0.09       0.43 f
+  engine/u_kse/u_ln/u_core/U5371/ZN (AOI21V0_12TR40)      0.12       0.56 r
+  engine/u_kse/u_ln/u_core/U5374/ZN (OAI21V0_12TR40)      0.11       0.67 f
+  engine/u_kse/u_ln/u_core/U1235/ZN (AOI21V1_12TR40)      0.11       0.77 r
+  engine/u_kse/u_ln/u_core/U1234/ZN (OAI21V2_12TR40)      0.08       0.85 f
+  engine/u_kse/u_ln/u_core/U5383/ZN (AOI21V2_12TR40)      0.09       0.94 r
+  engine/u_kse/u_ln/u_core/U5385/ZN (OAI21V2_12TR40)      0.07       1.01 f
+  engine/u_kse/u_ln/u_core/U5386/ZN (AOI21V2_12TR40)      0.09       1.10 r
+  engine/u_kse/u_ln/u_core/U5387/ZN (OAI21V2_12TR40)      0.07       1.18 f
+  engine/u_kse/u_ln/u_core/U5388/ZN (AOI21V2_12TR40)      0.09       1.27 r
+  engine/u_kse/u_ln/u_core/U5389/ZN (OAI21V2_12TR40)      0.07       1.34 f
+  engine/u_kse/u_ln/u_core/U5390/ZN (AOI21V2_12TR40)      0.09       1.43 r
+  engine/u_kse/u_ln/u_core/U5391/ZN (OAI21V2_12TR40)      0.07       1.50 f
+  engine/u_kse/u_ln/u_core/U5392/ZN (AOI21V2_12TR40)      0.09       1.60 r
+  engine/u_kse/u_ln/u_core/U5393/ZN (OAI21V2_12TR40)      0.07       1.67 f
+  engine/u_kse/u_ln/u_core/U5394/ZN (AOI21V2_12TR40)      0.09       1.76 r
+  engine/u_kse/u_ln/u_core/U5395/ZN (OAI21V2_12TR40)      0.07       1.83 f
+  engine/u_kse/u_ln/u_core/U5396/ZN (AOI21V2_12TR40)      0.09       1.92 r
+  engine/u_kse/u_ln/u_core/U5397/ZN (OAI21V2_12TR40)      0.07       2.00 f
+  engine/u_kse/u_ln/u_core/U5398/ZN (AOI21V2_12TR40)      0.09       2.08 r
+  engine/u_kse/u_ln/u_core/U5399/ZN (OAI21V2_12TR40)      0.07       2.16 f
+  engine/u_kse/u_ln/u_core/U5400/ZN (AOI21V2_12TR40)      0.09       2.25 r
+  engine/u_kse/u_ln/u_core/U5401/ZN (OAI21V2_12TR40)      0.07       2.32 f
+  engine/u_kse/u_ln/u_core/U1662/Z (AO21V2_12TR40)        0.11       2.43 f
+  engine/u_kse/u_ln/u_core/U5402/CO (AD1V2C_12TR40)       0.15       2.58 f
+  engine/u_kse/u_ln/u_core/U5403/CO (AD1V2C_12TR40)       0.16       2.74 f
+  engine/u_kse/u_ln/u_core/U5404/CO (AD1V2C_12TR40)       0.16       2.90 f
+  engine/u_kse/u_ln/u_core/U5405/CO (AD1V2C_12TR40)       0.16       3.07 f
+  engine/u_kse/u_ln/u_core/U5406/CO (AD1V2C_12TR40)       0.16       3.23 f
+  engine/u_kse/u_ln/u_core/U5407/CO (AD1V2C_12TR40)       0.16       3.39 f
+  engine/u_kse/u_ln/u_core/U5408/CO (AD1V2C_12TR40)       0.16       3.55 f
+  engine/u_kse/u_ln/u_core/U5409/CO (AD1V2C_12TR40)       0.16       3.71 f
+  engine/u_kse/u_ln/u_core/U5410/CO (AD1V2C_12TR40)       0.16       3.88 f
+  engine/u_kse/u_ln/u_core/U5411/CO (AD1V2C_12TR40)       0.16       4.04 f
+  engine/u_kse/u_ln/u_core/U5412/CO (AD1V2C_12TR40)       0.16       4.20 f
+  engine/u_kse/u_ln/u_core/U5413/CO (AD1V2C_12TR40)       0.16       4.36 f
+  engine/u_kse/u_ln/u_core/U5414/CO (AD1V2C_12TR40)       0.16       4.52 f
+  engine/u_kse/u_ln/u_core/U5415/CO (AD1V2C_12TR40)       0.16       4.69 f
+  engine/u_kse/u_ln/u_core/U5416/CO (AD1V2C_12TR40)       0.16       4.85 f
+  engine/u_kse/u_ln/u_core/U5417/CO (AD1V2C_12TR40)       0.16       5.01 f
+  engine/u_kse/u_ln/u_core/U5418/CO (AD1V2C_12TR40)       0.16       5.17 f
+  engine/u_kse/u_ln/u_core/U5419/CO (AD1V2C_12TR40)       0.16       5.33 f
+  engine/u_kse/u_ln/u_core/U5420/CO (AD1V2C_12TR40)       0.16       5.49 f
+  engine/u_kse/u_ln/u_core/U5477/CO (AD1V2C_12TR40)       0.16       5.66 f
+  engine/u_kse/u_ln/u_core/U5479/CO (AD1V2C_12TR40)       0.16       5.82 f
+  engine/u_kse/u_ln/u_core/U6308/CO (AD1V2C_12TR40)       0.16       5.98 f
+  engine/u_kse/u_ln/u_core/U6310/CO (AD1V2C_12TR40)       0.16       6.14 f
+  engine/u_kse/u_ln/u_core/U8044/S (AD1V2C_12TR40)        0.22       6.36 r
+  engine/u_kse/u_ln/u_core/g_aff[1].u_s/x[48] (kse_sat_IW50_OW8_0)
+                                                          0.00       6.36 r
+  engine/u_kse/u_ln/u_core/g_aff[1].u_s/U17/Z (OA1B2V2_12TR40)
+                                                          0.10       6.46 r
+  engine/u_kse/u_ln/u_core/g_aff[1].u_s/U3/ZN (CLKINV2_12TR40)
+                                                          0.08       6.54 f
+  engine/u_kse/u_ln/u_core/g_aff[1].u_s/U9/Z (AO1B2V1_12TR40)
+                                                          0.05       6.59 r
+  engine/u_kse/u_ln/u_core/g_aff[1].u_s/y[5] (kse_sat_IW50_OW8_0)
+                                                          0.00       6.59 r
+  engine/u_kse/u_ln/u_core/m3_y_reg[1][5]/D (DQV0_12TR40)
+                                                          0.00       6.59 r
+  data arrival time                                                  6.59
+
+  clock core_clk (rise edge)                              6.67       6.67
+  clock network delay (ideal)                             0.00       6.67
+  clock uncertainty                                      -0.05       6.62
+  engine/u_kse/u_ln/u_core/m3_y_reg[1][5]/CK (DQV0_12TR40)
+                                                          0.00       6.62 r
+  library setup time                                     -0.02       6.60
+  data required time                                                 6.60
+  --------------------------------------------------------------------------
+  data required time                                                 6.60
+  data arrival time                                                 -6.59
+  --------------------------------------------------------------------------
+  slack (MET)                                                        0.01
+
+
+  Startpoint: engine/u_kse/u_ln/u_core/m2_b_reg[1][1]
+              (rising edge-triggered flip-flop clocked by core_clk)
+  Endpoint: engine/u_kse/u_ln/u_core/m3_y_reg[1][4]
+            (rising edge-triggered flip-flop clocked by core_clk)
+  Path Group: core_clk
+  Path Type: max
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock core_clk (rise edge)                              0.00       0.00
+  clock network delay (ideal)                             0.00       0.00
+  engine/u_kse/u_ln/u_core/m2_b_reg[1][1]/CK (DQV0_12TR40)
+                                                          0.00       0.00 r
+  engine/u_kse/u_ln/u_core/m2_b_reg[1][1]/Q (DQV0_12TR40)
+                                                          0.26       0.26 f
+  engine/u_kse/u_ln/u_core/U1520/ZN (NOR2CV0_12TR40)      0.08       0.34 r
+  engine/u_kse/u_ln/u_core/U5367/ZN (OAI21V0_12TR40)      0.09       0.43 f
+  engine/u_kse/u_ln/u_core/U5371/ZN (AOI21V0_12TR40)      0.12       0.56 r
+  engine/u_kse/u_ln/u_core/U5374/ZN (OAI21V0_12TR40)      0.11       0.67 f
+  engine/u_kse/u_ln/u_core/U1235/ZN (AOI21V1_12TR40)      0.11       0.77 r
+  engine/u_kse/u_ln/u_core/U1234/ZN (OAI21V2_12TR40)      0.08       0.85 f
+  engine/u_kse/u_ln/u_core/U5383/ZN (AOI21V2_12TR40)      0.09       0.94 r
+  engine/u_kse/u_ln/u_core/U5385/ZN (OAI21V2_12TR40)      0.07       1.01 f
+  engine/u_kse/u_ln/u_core/U5386/ZN (AOI21V2_12TR40)      0.09       1.10 r
+  engine/u_kse/u_ln/u_core/U5387/ZN (OAI21V2_12TR40)      0.07       1.18 f
+  engine/u_kse/u_ln/u_core/U5388/ZN (AOI21V2_12TR40)      0.09       1.27 r
+  engine/u_kse/u_ln/u_core/U5389/ZN (OAI21V2_12TR40)      0.07       1.34 f
+  engine/u_kse/u_ln/u_core/U5390/ZN (AOI21V2_12TR40)      0.09       1.43 r
+  engine/u_kse/u_ln/u_core/U5391/ZN (OAI21V2_12TR40)      0.07       1.50 f
+  engine/u_kse/u_ln/u_core/U5392/ZN (AOI21V2_12TR40)      0.09       1.60 r
+  engine/u_kse/u_ln/u_core/U5393/ZN (OAI21V2_12TR40)      0.07       1.67 f
+  engine/u_kse/u_ln/u_core/U5394/ZN (AOI21V2_12TR40)      0.09       1.76 r
+  engine/u_kse/u_ln/u_core/U5395/ZN (OAI21V2_12TR40)      0.07       1.83 f
+  engine/u_kse/u_ln/u_core/U5396/ZN (AOI21V2_12TR40)      0.09       1.92 r
+  engine/u_kse/u_ln/u_core/U5397/ZN (OAI21V2_12TR40)      0.07       2.00 f
+  engine/u_kse/u_ln/u_core/U5398/ZN (AOI21V2_12TR40)      0.09       2.08 r
+  engine/u_kse/u_ln/u_core/U5399/ZN (OAI21V2_12TR40)      0.07       2.16 f
+  engine/u_kse/u_ln/u_core/U5400/ZN (AOI21V2_12TR40)      0.09       2.25 r
+  engine/u_kse/u_ln/u_core/U5401/ZN (OAI21V2_12TR40)      0.07       2.32 f
+  engine/u_kse/u_ln/u_core/U1662/Z (AO21V2_12TR40)        0.11       2.43 f
+  engine/u_kse/u_ln/u_core/U5402/CO (AD1V2C_12TR40)       0.15       2.58 f
+  engine/u_kse/u_ln/u_core/U5403/CO (AD1V2C_12TR40)       0.16       2.74 f
+  engine/u_kse/u_ln/u_core/U5404/CO (AD1V2C_12TR40)       0.16       2.90 f
+  engine/u_kse/u_ln/u_core/U5405/CO (AD1V2C_12TR40)       0.16       3.07 f
+  engine/u_kse/u_ln/u_core/U5406/CO (AD1V2C_12TR40)       0.16       3.23 f
+  engine/u_kse/u_ln/u_core/U5407/CO (AD1V2C_12TR40)       0.16       3.39 f
+  engine/u_kse/u_ln/u_core/U5408/CO (AD1V2C_12TR40)       0.16       3.55 f
+  engine/u_kse/u_ln/u_core/U5409/CO (AD1V2C_12TR40)       0.16       3.71 f
+  engine/u_kse/u_ln/u_core/U5410/CO (AD1V2C_12TR40)       0.16       3.88 f
+  engine/u_kse/u_ln/u_core/U5411/CO (AD1V2C_12TR40)       0.16       4.04 f
+  engine/u_kse/u_ln/u_core/U5412/CO (AD1V2C_12TR40)       0.16       4.20 f
+  engine/u_kse/u_ln/u_core/U5413/CO (AD1V2C_12TR40)       0.16       4.36 f
+  engine/u_kse/u_ln/u_core/U5414/CO (AD1V2C_12TR40)       0.16       4.52 f
+  engine/u_kse/u_ln/u_core/U5415/CO (AD1V2C_12TR40)       0.16       4.69 f
+  engine/u_kse/u_ln/u_core/U5416/CO (AD1V2C_12TR40)       0.16       4.85 f
+  engine/u_kse/u_ln/u_core/U5417/CO (AD1V2C_12TR40)       0.16       5.01 f
+  engine/u_kse/u_ln/u_core/U5418/CO (AD1V2C_12TR40)       0.16       5.17 f
+  engine/u_kse/u_ln/u_core/U5419/CO (AD1V2C_12TR40)       0.16       5.33 f
+  engine/u_kse/u_ln/u_core/U5420/CO (AD1V2C_12TR40)       0.16       5.49 f
+  engine/u_kse/u_ln/u_core/U5477/CO (AD1V2C_12TR40)       0.16       5.66 f
+  engine/u_kse/u_ln/u_core/U5479/CO (AD1V2C_12TR40)       0.16       5.82 f
+  engine/u_kse/u_ln/u_core/U6308/CO (AD1V2C_12TR40)       0.16       5.98 f
+  engine/u_kse/u_ln/u_core/U6310/CO (AD1V2C_12TR40)       0.16       6.14 f
+  engine/u_kse/u_ln/u_core/U8044/S (AD1V2C_12TR40)        0.22       6.36 r
+  engine/u_kse/u_ln/u_core/g_aff[1].u_s/x[48] (kse_sat_IW50_OW8_0)
+                                                          0.00       6.36 r
+  engine/u_kse/u_ln/u_core/g_aff[1].u_s/U17/Z (OA1B2V2_12TR40)
+                                                          0.10       6.46 r
+  engine/u_kse/u_ln/u_core/g_aff[1].u_s/U3/ZN (CLKINV2_12TR40)
+                                                          0.08       6.54 f
+  engine/u_kse/u_ln/u_core/g_aff[1].u_s/U8/Z (AO1B2V1_12TR40)
+                                                          0.05       6.59 r
+  engine/u_kse/u_ln/u_core/g_aff[1].u_s/y[4] (kse_sat_IW50_OW8_0)
+                                                          0.00       6.59 r
+  engine/u_kse/u_ln/u_core/m3_y_reg[1][4]/D (DQV0_12TR40)
+                                                          0.00       6.59 r
+  data arrival time                                                  6.59
+
+  clock core_clk (rise edge)                              6.67       6.67
+  clock network delay (ideal)                             0.00       6.67
+  clock uncertainty                                      -0.05       6.62
+  engine/u_kse/u_ln/u_core/m3_y_reg[1][4]/CK (DQV0_12TR40)
+                                                          0.00       6.62 r
+  library setup time                                     -0.02       6.60
+  data required time                                                 6.60
+  --------------------------------------------------------------------------
+  data required time                                                 6.60
+  data arrival time                                                 -6.59
+  --------------------------------------------------------------------------
+  slack (MET)                                                        0.01
+
+
+  Startpoint: engine/u_kse/u_ln/u_core/m2_b_reg[1][1]
+              (rising edge-triggered flip-flop clocked by core_clk)
+  Endpoint: engine/u_kse/u_ln/u_core/m3_y_reg[1][3]
+            (rising edge-triggered flip-flop clocked by core_clk)
+  Path Group: core_clk
+  Path Type: max
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock core_clk (rise edge)                              0.00       0.00
+  clock network delay (ideal)                             0.00       0.00
+  engine/u_kse/u_ln/u_core/m2_b_reg[1][1]/CK (DQV0_12TR40)
+                                                          0.00       0.00 r
+  engine/u_kse/u_ln/u_core/m2_b_reg[1][1]/Q (DQV0_12TR40)
+                                                          0.26       0.26 f
+  engine/u_kse/u_ln/u_core/U1520/ZN (NOR2CV0_12TR40)      0.08       0.34 r
+  engine/u_kse/u_ln/u_core/U5367/ZN (OAI21V0_12TR40)      0.09       0.43 f
+  engine/u_kse/u_ln/u_core/U5371/ZN (AOI21V0_12TR40)      0.12       0.56 r
+  engine/u_kse/u_ln/u_core/U5374/ZN (OAI21V0_12TR40)      0.11       0.67 f
+  engine/u_kse/u_ln/u_core/U1235/ZN (AOI21V1_12TR40)      0.11       0.77 r
+  engine/u_kse/u_ln/u_core/U1234/ZN (OAI21V2_12TR40)      0.08       0.85 f
+  engine/u_kse/u_ln/u_core/U5383/ZN (AOI21V2_12TR40)      0.09       0.94 r
+  engine/u_kse/u_ln/u_core/U5385/ZN (OAI21V2_12TR40)      0.07       1.01 f
+  engine/u_kse/u_ln/u_core/U5386/ZN (AOI21V2_12TR40)      0.09       1.10 r
+  engine/u_kse/u_ln/u_core/U5387/ZN (OAI21V2_12TR40)      0.07       1.18 f
+  engine/u_kse/u_ln/u_core/U5388/ZN (AOI21V2_12TR40)      0.09       1.27 r
+  engine/u_kse/u_ln/u_core/U5389/ZN (OAI21V2_12TR40)      0.07       1.34 f
+  engine/u_kse/u_ln/u_core/U5390/ZN (AOI21V2_12TR40)      0.09       1.43 r
+  engine/u_kse/u_ln/u_core/U5391/ZN (OAI21V2_12TR40)      0.07       1.50 f
+  engine/u_kse/u_ln/u_core/U5392/ZN (AOI21V2_12TR40)      0.09       1.60 r
+  engine/u_kse/u_ln/u_core/U5393/ZN (OAI21V2_12TR40)      0.07       1.67 f
+  engine/u_kse/u_ln/u_core/U5394/ZN (AOI21V2_12TR40)      0.09       1.76 r
+  engine/u_kse/u_ln/u_core/U5395/ZN (OAI21V2_12TR40)      0.07       1.83 f
+  engine/u_kse/u_ln/u_core/U5396/ZN (AOI21V2_12TR40)      0.09       1.92 r
+  engine/u_kse/u_ln/u_core/U5397/ZN (OAI21V2_12TR40)      0.07       2.00 f
+  engine/u_kse/u_ln/u_core/U5398/ZN (AOI21V2_12TR40)      0.09       2.08 r
+  engine/u_kse/u_ln/u_core/U5399/ZN (OAI21V2_12TR40)      0.07       2.16 f
+  engine/u_kse/u_ln/u_core/U5400/ZN (AOI21V2_12TR40)      0.09       2.25 r
+  engine/u_kse/u_ln/u_core/U5401/ZN (OAI21V2_12TR40)      0.07       2.32 f
+  engine/u_kse/u_ln/u_core/U1662/Z (AO21V2_12TR40)        0.11       2.43 f
+  engine/u_kse/u_ln/u_core/U5402/CO (AD1V2C_12TR40)       0.15       2.58 f
+  engine/u_kse/u_ln/u_core/U5403/CO (AD1V2C_12TR40)       0.16       2.74 f
+  engine/u_kse/u_ln/u_core/U5404/CO (AD1V2C_12TR40)       0.16       2.90 f
+  engine/u_kse/u_ln/u_core/U5405/CO (AD1V2C_12TR40)       0.16       3.07 f
+  engine/u_kse/u_ln/u_core/U5406/CO (AD1V2C_12TR40)       0.16       3.23 f
+  engine/u_kse/u_ln/u_core/U5407/CO (AD1V2C_12TR40)       0.16       3.39 f
+  engine/u_kse/u_ln/u_core/U5408/CO (AD1V2C_12TR40)       0.16       3.55 f
+  engine/u_kse/u_ln/u_core/U5409/CO (AD1V2C_12TR40)       0.16       3.71 f
+  engine/u_kse/u_ln/u_core/U5410/CO (AD1V2C_12TR40)       0.16       3.88 f
+  engine/u_kse/u_ln/u_core/U5411/CO (AD1V2C_12TR40)       0.16       4.04 f
+  engine/u_kse/u_ln/u_core/U5412/CO (AD1V2C_12TR40)       0.16       4.20 f
+  engine/u_kse/u_ln/u_core/U5413/CO (AD1V2C_12TR40)       0.16       4.36 f
+  engine/u_kse/u_ln/u_core/U5414/CO (AD1V2C_12TR40)       0.16       4.52 f
+  engine/u_kse/u_ln/u_core/U5415/CO (AD1V2C_12TR40)       0.16       4.69 f
+  engine/u_kse/u_ln/u_core/U5416/CO (AD1V2C_12TR40)       0.16       4.85 f
+  engine/u_kse/u_ln/u_core/U5417/CO (AD1V2C_12TR40)       0.16       5.01 f
+  engine/u_kse/u_ln/u_core/U5418/CO (AD1V2C_12TR40)       0.16       5.17 f
+  engine/u_kse/u_ln/u_core/U5419/CO (AD1V2C_12TR40)       0.16       5.33 f
+  engine/u_kse/u_ln/u_core/U5420/CO (AD1V2C_12TR40)       0.16       5.49 f
+  engine/u_kse/u_ln/u_core/U5477/CO (AD1V2C_12TR40)       0.16       5.66 f
+  engine/u_kse/u_ln/u_core/U5479/CO (AD1V2C_12TR40)       0.16       5.82 f
+  engine/u_kse/u_ln/u_core/U6308/CO (AD1V2C_12TR40)       0.16       5.98 f
+  engine/u_kse/u_ln/u_core/U6310/CO (AD1V2C_12TR40)       0.16       6.14 f
+  engine/u_kse/u_ln/u_core/U8044/S (AD1V2C_12TR40)        0.22       6.36 r
+  engine/u_kse/u_ln/u_core/g_aff[1].u_s/x[48] (kse_sat_IW50_OW8_0)
+                                                          0.00       6.36 r
+  engine/u_kse/u_ln/u_core/g_aff[1].u_s/U17/Z (OA1B2V2_12TR40)
+                                                          0.10       6.46 r
+  engine/u_kse/u_ln/u_core/g_aff[1].u_s/U3/ZN (CLKINV2_12TR40)
+                                                          0.08       6.54 f
+  engine/u_kse/u_ln/u_core/g_aff[1].u_s/U6/Z (AO1B2V1_12TR40)
+                                                          0.05       6.59 r
+  engine/u_kse/u_ln/u_core/g_aff[1].u_s/y[3] (kse_sat_IW50_OW8_0)
+                                                          0.00       6.59 r
+  engine/u_kse/u_ln/u_core/m3_y_reg[1][3]/D (DQV0_12TR40)
+                                                          0.00       6.59 r
+  data arrival time                                                  6.59
+
+  clock core_clk (rise edge)                              6.67       6.67
+  clock network delay (ideal)                             0.00       6.67
+  clock uncertainty                                      -0.05       6.62
+  engine/u_kse/u_ln/u_core/m3_y_reg[1][3]/CK (DQV0_12TR40)
+                                                          0.00       6.62 r
+  library setup time                                     -0.02       6.60
+  data required time                                                 6.60
+  --------------------------------------------------------------------------
+  data required time                                                 6.60
+  data arrival time                                                 -6.59
+  --------------------------------------------------------------------------
+  slack (MET)                                                        0.01
+
+
+  Startpoint: engine/u_kse/u_ln/u_core/m2_b_reg[1][1]
+              (rising edge-triggered flip-flop clocked by core_clk)
+  Endpoint: engine/u_kse/u_ln/u_core/m3_y_reg[1][2]
+            (rising edge-triggered flip-flop clocked by core_clk)
+  Path Group: core_clk
+  Path Type: max
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock core_clk (rise edge)                              0.00       0.00
+  clock network delay (ideal)                             0.00       0.00
+  engine/u_kse/u_ln/u_core/m2_b_reg[1][1]/CK (DQV0_12TR40)
+                                                          0.00       0.00 r
+  engine/u_kse/u_ln/u_core/m2_b_reg[1][1]/Q (DQV0_12TR40)
+                                                          0.26       0.26 f
+  engine/u_kse/u_ln/u_core/U1520/ZN (NOR2CV0_12TR40)      0.08       0.34 r
+  engine/u_kse/u_ln/u_core/U5367/ZN (OAI21V0_12TR40)      0.09       0.43 f
+  engine/u_kse/u_ln/u_core/U5371/ZN (AOI21V0_12TR40)      0.12       0.56 r
+  engine/u_kse/u_ln/u_core/U5374/ZN (OAI21V0_12TR40)      0.11       0.67 f
+  engine/u_kse/u_ln/u_core/U1235/ZN (AOI21V1_12TR40)      0.11       0.77 r
+  engine/u_kse/u_ln/u_core/U1234/ZN (OAI21V2_12TR40)      0.08       0.85 f
+  engine/u_kse/u_ln/u_core/U5383/ZN (AOI21V2_12TR40)      0.09       0.94 r
+  engine/u_kse/u_ln/u_core/U5385/ZN (OAI21V2_12TR40)      0.07       1.01 f
+  engine/u_kse/u_ln/u_core/U5386/ZN (AOI21V2_12TR40)      0.09       1.10 r
+  engine/u_kse/u_ln/u_core/U5387/ZN (OAI21V2_12TR40)      0.07       1.18 f
+  engine/u_kse/u_ln/u_core/U5388/ZN (AOI21V2_12TR40)      0.09       1.27 r
+  engine/u_kse/u_ln/u_core/U5389/ZN (OAI21V2_12TR40)      0.07       1.34 f
+  engine/u_kse/u_ln/u_core/U5390/ZN (AOI21V2_12TR40)      0.09       1.43 r
+  engine/u_kse/u_ln/u_core/U5391/ZN (OAI21V2_12TR40)      0.07       1.50 f
+  engine/u_kse/u_ln/u_core/U5392/ZN (AOI21V2_12TR40)      0.09       1.60 r
+  engine/u_kse/u_ln/u_core/U5393/ZN (OAI21V2_12TR40)      0.07       1.67 f
+  engine/u_kse/u_ln/u_core/U5394/ZN (AOI21V2_12TR40)      0.09       1.76 r
+  engine/u_kse/u_ln/u_core/U5395/ZN (OAI21V2_12TR40)      0.07       1.83 f
+  engine/u_kse/u_ln/u_core/U5396/ZN (AOI21V2_12TR40)      0.09       1.92 r
+  engine/u_kse/u_ln/u_core/U5397/ZN (OAI21V2_12TR40)      0.07       2.00 f
+  engine/u_kse/u_ln/u_core/U5398/ZN (AOI21V2_12TR40)      0.09       2.08 r
+  engine/u_kse/u_ln/u_core/U5399/ZN (OAI21V2_12TR40)      0.07       2.16 f
+  engine/u_kse/u_ln/u_core/U5400/ZN (AOI21V2_12TR40)      0.09       2.25 r
+  engine/u_kse/u_ln/u_core/U5401/ZN (OAI21V2_12TR40)      0.07       2.32 f
+  engine/u_kse/u_ln/u_core/U1662/Z (AO21V2_12TR40)        0.11       2.43 f
+  engine/u_kse/u_ln/u_core/U5402/CO (AD1V2C_12TR40)       0.15       2.58 f
+  engine/u_kse/u_ln/u_core/U5403/CO (AD1V2C_12TR40)       0.16       2.74 f
+  engine/u_kse/u_ln/u_core/U5404/CO (AD1V2C_12TR40)       0.16       2.90 f
+  engine/u_kse/u_ln/u_core/U5405/CO (AD1V2C_12TR40)       0.16       3.07 f
+  engine/u_kse/u_ln/u_core/U5406/CO (AD1V2C_12TR40)       0.16       3.23 f
+  engine/u_kse/u_ln/u_core/U5407/CO (AD1V2C_12TR40)       0.16       3.39 f
+  engine/u_kse/u_ln/u_core/U5408/CO (AD1V2C_12TR40)       0.16       3.55 f
+  engine/u_kse/u_ln/u_core/U5409/CO (AD1V2C_12TR40)       0.16       3.71 f
+  engine/u_kse/u_ln/u_core/U5410/CO (AD1V2C_12TR40)       0.16       3.88 f
+  engine/u_kse/u_ln/u_core/U5411/CO (AD1V2C_12TR40)       0.16       4.04 f
+  engine/u_kse/u_ln/u_core/U5412/CO (AD1V2C_12TR40)       0.16       4.20 f
+  engine/u_kse/u_ln/u_core/U5413/CO (AD1V2C_12TR40)       0.16       4.36 f
+  engine/u_kse/u_ln/u_core/U5414/CO (AD1V2C_12TR40)       0.16       4.52 f
+  engine/u_kse/u_ln/u_core/U5415/CO (AD1V2C_12TR40)       0.16       4.69 f
+  engine/u_kse/u_ln/u_core/U5416/CO (AD1V2C_12TR40)       0.16       4.85 f
+  engine/u_kse/u_ln/u_core/U5417/CO (AD1V2C_12TR40)       0.16       5.01 f
+  engine/u_kse/u_ln/u_core/U5418/CO (AD1V2C_12TR40)       0.16       5.17 f
+  engine/u_kse/u_ln/u_core/U5419/CO (AD1V2C_12TR40)       0.16       5.33 f
+  engine/u_kse/u_ln/u_core/U5420/CO (AD1V2C_12TR40)       0.16       5.49 f
+  engine/u_kse/u_ln/u_core/U5477/CO (AD1V2C_12TR40)       0.16       5.66 f
+  engine/u_kse/u_ln/u_core/U5479/CO (AD1V2C_12TR40)       0.16       5.82 f
+  engine/u_kse/u_ln/u_core/U6308/CO (AD1V2C_12TR40)       0.16       5.98 f
+  engine/u_kse/u_ln/u_core/U6310/CO (AD1V2C_12TR40)       0.16       6.14 f
+  engine/u_kse/u_ln/u_core/U8044/S (AD1V2C_12TR40)        0.22       6.36 r
+  engine/u_kse/u_ln/u_core/g_aff[1].u_s/x[48] (kse_sat_IW50_OW8_0)
+                                                          0.00       6.36 r
+  engine/u_kse/u_ln/u_core/g_aff[1].u_s/U17/Z (OA1B2V2_12TR40)
+                                                          0.10       6.46 r
+  engine/u_kse/u_ln/u_core/g_aff[1].u_s/U3/ZN (CLKINV2_12TR40)
+                                                          0.08       6.54 f
+  engine/u_kse/u_ln/u_core/g_aff[1].u_s/U7/Z (AO1B2V1_12TR40)
+                                                          0.05       6.59 r
+  engine/u_kse/u_ln/u_core/g_aff[1].u_s/y[2] (kse_sat_IW50_OW8_0)
+                                                          0.00       6.59 r
+  engine/u_kse/u_ln/u_core/m3_y_reg[1][2]/D (DQV0_12TR40)
+                                                          0.00       6.59 r
+  data arrival time                                                  6.59
+
+  clock core_clk (rise edge)                              6.67       6.67
+  clock network delay (ideal)                             0.00       6.67
+  clock uncertainty                                      -0.05       6.62
+  engine/u_kse/u_ln/u_core/m3_y_reg[1][2]/CK (DQV0_12TR40)
+                                                          0.00       6.62 r
+  library setup time                                     -0.02       6.60
+  data required time                                                 6.60
+  --------------------------------------------------------------------------
+  data required time                                                 6.60
+  data arrival time                                                 -6.59
+  --------------------------------------------------------------------------
+  slack (MET)                                                        0.01
+
+
+  Startpoint: engine/u_kse/u_ln/u_core/m2_b_reg[1][1]
+              (rising edge-triggered flip-flop clocked by core_clk)
+  Endpoint: engine/u_kse/u_ln/u_core/m3_y_reg[1][1]
+            (rising edge-triggered flip-flop clocked by core_clk)
+  Path Group: core_clk
+  Path Type: max
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock core_clk (rise edge)                              0.00       0.00
+  clock network delay (ideal)                             0.00       0.00
+  engine/u_kse/u_ln/u_core/m2_b_reg[1][1]/CK (DQV0_12TR40)
+                                                          0.00       0.00 r
+  engine/u_kse/u_ln/u_core/m2_b_reg[1][1]/Q (DQV0_12TR40)
+                                                          0.26       0.26 f
+  engine/u_kse/u_ln/u_core/U1520/ZN (NOR2CV0_12TR40)      0.08       0.34 r
+  engine/u_kse/u_ln/u_core/U5367/ZN (OAI21V0_12TR40)      0.09       0.43 f
+  engine/u_kse/u_ln/u_core/U5371/ZN (AOI21V0_12TR40)      0.12       0.56 r
+  engine/u_kse/u_ln/u_core/U5374/ZN (OAI21V0_12TR40)      0.11       0.67 f
+  engine/u_kse/u_ln/u_core/U1235/ZN (AOI21V1_12TR40)      0.11       0.77 r
+  engine/u_kse/u_ln/u_core/U1234/ZN (OAI21V2_12TR40)      0.08       0.85 f
+  engine/u_kse/u_ln/u_core/U5383/ZN (AOI21V2_12TR40)      0.09       0.94 r
+  engine/u_kse/u_ln/u_core/U5385/ZN (OAI21V2_12TR40)      0.07       1.01 f
+  engine/u_kse/u_ln/u_core/U5386/ZN (AOI21V2_12TR40)      0.09       1.10 r
+  engine/u_kse/u_ln/u_core/U5387/ZN (OAI21V2_12TR40)      0.07       1.18 f
+  engine/u_kse/u_ln/u_core/U5388/ZN (AOI21V2_12TR40)      0.09       1.27 r
+  engine/u_kse/u_ln/u_core/U5389/ZN (OAI21V2_12TR40)      0.07       1.34 f
+  engine/u_kse/u_ln/u_core/U5390/ZN (AOI21V2_12TR40)      0.09       1.43 r
+  engine/u_kse/u_ln/u_core/U5391/ZN (OAI21V2_12TR40)      0.07       1.50 f
+  engine/u_kse/u_ln/u_core/U5392/ZN (AOI21V2_12TR40)      0.09       1.60 r
+  engine/u_kse/u_ln/u_core/U5393/ZN (OAI21V2_12TR40)      0.07       1.67 f
+  engine/u_kse/u_ln/u_core/U5394/ZN (AOI21V2_12TR40)      0.09       1.76 r
+  engine/u_kse/u_ln/u_core/U5395/ZN (OAI21V2_12TR40)      0.07       1.83 f
+  engine/u_kse/u_ln/u_core/U5396/ZN (AOI21V2_12TR40)      0.09       1.92 r
+  engine/u_kse/u_ln/u_core/U5397/ZN (OAI21V2_12TR40)      0.07       2.00 f
+  engine/u_kse/u_ln/u_core/U5398/ZN (AOI21V2_12TR40)      0.09       2.08 r
+  engine/u_kse/u_ln/u_core/U5399/ZN (OAI21V2_12TR40)      0.07       2.16 f
+  engine/u_kse/u_ln/u_core/U5400/ZN (AOI21V2_12TR40)      0.09       2.25 r
+  engine/u_kse/u_ln/u_core/U5401/ZN (OAI21V2_12TR40)      0.07       2.32 f
+  engine/u_kse/u_ln/u_core/U1662/Z (AO21V2_12TR40)        0.11       2.43 f
+  engine/u_kse/u_ln/u_core/U5402/CO (AD1V2C_12TR40)       0.15       2.58 f
+  engine/u_kse/u_ln/u_core/U5403/CO (AD1V2C_12TR40)       0.16       2.74 f
+  engine/u_kse/u_ln/u_core/U5404/CO (AD1V2C_12TR40)       0.16       2.90 f
+  engine/u_kse/u_ln/u_core/U5405/CO (AD1V2C_12TR40)       0.16       3.07 f
+  engine/u_kse/u_ln/u_core/U5406/CO (AD1V2C_12TR40)       0.16       3.23 f
+  engine/u_kse/u_ln/u_core/U5407/CO (AD1V2C_12TR40)       0.16       3.39 f
+  engine/u_kse/u_ln/u_core/U5408/CO (AD1V2C_12TR40)       0.16       3.55 f
+  engine/u_kse/u_ln/u_core/U5409/CO (AD1V2C_12TR40)       0.16       3.71 f
+  engine/u_kse/u_ln/u_core/U5410/CO (AD1V2C_12TR40)       0.16       3.88 f
+  engine/u_kse/u_ln/u_core/U5411/CO (AD1V2C_12TR40)       0.16       4.04 f
+  engine/u_kse/u_ln/u_core/U5412/CO (AD1V2C_12TR40)       0.16       4.20 f
+  engine/u_kse/u_ln/u_core/U5413/CO (AD1V2C_12TR40)       0.16       4.36 f
+  engine/u_kse/u_ln/u_core/U5414/CO (AD1V2C_12TR40)       0.16       4.52 f
+  engine/u_kse/u_ln/u_core/U5415/CO (AD1V2C_12TR40)       0.16       4.69 f
+  engine/u_kse/u_ln/u_core/U5416/CO (AD1V2C_12TR40)       0.16       4.85 f
+  engine/u_kse/u_ln/u_core/U5417/CO (AD1V2C_12TR40)       0.16       5.01 f
+  engine/u_kse/u_ln/u_core/U5418/CO (AD1V2C_12TR40)       0.16       5.17 f
+  engine/u_kse/u_ln/u_core/U5419/CO (AD1V2C_12TR40)       0.16       5.33 f
+  engine/u_kse/u_ln/u_core/U5420/CO (AD1V2C_12TR40)       0.16       5.49 f
+  engine/u_kse/u_ln/u_core/U5477/CO (AD1V2C_12TR40)       0.16       5.66 f
+  engine/u_kse/u_ln/u_core/U5479/CO (AD1V2C_12TR40)       0.16       5.82 f
+  engine/u_kse/u_ln/u_core/U6308/CO (AD1V2C_12TR40)       0.16       5.98 f
+  engine/u_kse/u_ln/u_core/U6310/CO (AD1V2C_12TR40)       0.16       6.14 f
+  engine/u_kse/u_ln/u_core/U8044/S (AD1V2C_12TR40)        0.22       6.36 r
+  engine/u_kse/u_ln/u_core/g_aff[1].u_s/x[48] (kse_sat_IW50_OW8_0)
+                                                          0.00       6.36 r
+  engine/u_kse/u_ln/u_core/g_aff[1].u_s/U17/Z (OA1B2V2_12TR40)
+                                                          0.10       6.46 r
+  engine/u_kse/u_ln/u_core/g_aff[1].u_s/U3/ZN (CLKINV2_12TR40)
+                                                          0.08       6.54 f
+  engine/u_kse/u_ln/u_core/g_aff[1].u_s/U4/Z (AO1B2V1_12TR40)
+                                                          0.05       6.59 r
+  engine/u_kse/u_ln/u_core/g_aff[1].u_s/y[1] (kse_sat_IW50_OW8_0)
+                                                          0.00       6.59 r
+  engine/u_kse/u_ln/u_core/m3_y_reg[1][1]/D (DQV0_12TR40)
+                                                          0.00       6.59 r
+  data arrival time                                                  6.59
+
+  clock core_clk (rise edge)                              6.67       6.67
+  clock network delay (ideal)                             0.00       6.67
+  clock uncertainty                                      -0.05       6.62
+  engine/u_kse/u_ln/u_core/m3_y_reg[1][1]/CK (DQV0_12TR40)
+                                                          0.00       6.62 r
+  library setup time                                     -0.02       6.60
+  data required time                                                 6.60
+  --------------------------------------------------------------------------
+  data required time                                                 6.60
+  data arrival time                                                 -6.59
+  --------------------------------------------------------------------------
+  slack (MET)                                                        0.01
+
+
+  Startpoint: engine/u_kse/u_ln/u_core/m2_b_reg[1][1]
+              (rising edge-triggered flip-flop clocked by core_clk)
+  Endpoint: engine/u_kse/u_ln/u_core/m3_y_reg[1][0]
+            (rising edge-triggered flip-flop clocked by core_clk)
+  Path Group: core_clk
+  Path Type: max
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock core_clk (rise edge)                              0.00       0.00
+  clock network delay (ideal)                             0.00       0.00
+  engine/u_kse/u_ln/u_core/m2_b_reg[1][1]/CK (DQV0_12TR40)
+                                                          0.00       0.00 r
+  engine/u_kse/u_ln/u_core/m2_b_reg[1][1]/Q (DQV0_12TR40)
+                                                          0.26       0.26 f
+  engine/u_kse/u_ln/u_core/U1520/ZN (NOR2CV0_12TR40)      0.08       0.34 r
+  engine/u_kse/u_ln/u_core/U5367/ZN (OAI21V0_12TR40)      0.09       0.43 f
+  engine/u_kse/u_ln/u_core/U5371/ZN (AOI21V0_12TR40)      0.12       0.56 r
+  engine/u_kse/u_ln/u_core/U5374/ZN (OAI21V0_12TR40)      0.11       0.67 f
+  engine/u_kse/u_ln/u_core/U1235/ZN (AOI21V1_12TR40)      0.11       0.77 r
+  engine/u_kse/u_ln/u_core/U1234/ZN (OAI21V2_12TR40)      0.08       0.85 f
+  engine/u_kse/u_ln/u_core/U5383/ZN (AOI21V2_12TR40)      0.09       0.94 r
+  engine/u_kse/u_ln/u_core/U5385/ZN (OAI21V2_12TR40)      0.07       1.01 f
+  engine/u_kse/u_ln/u_core/U5386/ZN (AOI21V2_12TR40)      0.09       1.10 r
+  engine/u_kse/u_ln/u_core/U5387/ZN (OAI21V2_12TR40)      0.07       1.18 f
+  engine/u_kse/u_ln/u_core/U5388/ZN (AOI21V2_12TR40)      0.09       1.27 r
+  engine/u_kse/u_ln/u_core/U5389/ZN (OAI21V2_12TR40)      0.07       1.34 f
+  engine/u_kse/u_ln/u_core/U5390/ZN (AOI21V2_12TR40)      0.09       1.43 r
+  engine/u_kse/u_ln/u_core/U5391/ZN (OAI21V2_12TR40)      0.07       1.50 f
+  engine/u_kse/u_ln/u_core/U5392/ZN (AOI21V2_12TR40)      0.09       1.60 r
+  engine/u_kse/u_ln/u_core/U5393/ZN (OAI21V2_12TR40)      0.07       1.67 f
+  engine/u_kse/u_ln/u_core/U5394/ZN (AOI21V2_12TR40)      0.09       1.76 r
+  engine/u_kse/u_ln/u_core/U5395/ZN (OAI21V2_12TR40)      0.07       1.83 f
+  engine/u_kse/u_ln/u_core/U5396/ZN (AOI21V2_12TR40)      0.09       1.92 r
+  engine/u_kse/u_ln/u_core/U5397/ZN (OAI21V2_12TR40)      0.07       2.00 f
+  engine/u_kse/u_ln/u_core/U5398/ZN (AOI21V2_12TR40)      0.09       2.08 r
+  engine/u_kse/u_ln/u_core/U5399/ZN (OAI21V2_12TR40)      0.07       2.16 f
+  engine/u_kse/u_ln/u_core/U5400/ZN (AOI21V2_12TR40)      0.09       2.25 r
+  engine/u_kse/u_ln/u_core/U5401/ZN (OAI21V2_12TR40)      0.07       2.32 f
+  engine/u_kse/u_ln/u_core/U1662/Z (AO21V2_12TR40)        0.11       2.43 f
+  engine/u_kse/u_ln/u_core/U5402/CO (AD1V2C_12TR40)       0.15       2.58 f
+  engine/u_kse/u_ln/u_core/U5403/CO (AD1V2C_12TR40)       0.16       2.74 f
+  engine/u_kse/u_ln/u_core/U5404/CO (AD1V2C_12TR40)       0.16       2.90 f
+  engine/u_kse/u_ln/u_core/U5405/CO (AD1V2C_12TR40)       0.16       3.07 f
+  engine/u_kse/u_ln/u_core/U5406/CO (AD1V2C_12TR40)       0.16       3.23 f
+  engine/u_kse/u_ln/u_core/U5407/CO (AD1V2C_12TR40)       0.16       3.39 f
+  engine/u_kse/u_ln/u_core/U5408/CO (AD1V2C_12TR40)       0.16       3.55 f
+  engine/u_kse/u_ln/u_core/U5409/CO (AD1V2C_12TR40)       0.16       3.71 f
+  engine/u_kse/u_ln/u_core/U5410/CO (AD1V2C_12TR40)       0.16       3.88 f
+  engine/u_kse/u_ln/u_core/U5411/CO (AD1V2C_12TR40)       0.16       4.04 f
+  engine/u_kse/u_ln/u_core/U5412/CO (AD1V2C_12TR40)       0.16       4.20 f
+  engine/u_kse/u_ln/u_core/U5413/CO (AD1V2C_12TR40)       0.16       4.36 f
+  engine/u_kse/u_ln/u_core/U5414/CO (AD1V2C_12TR40)       0.16       4.52 f
+  engine/u_kse/u_ln/u_core/U5415/CO (AD1V2C_12TR40)       0.16       4.69 f
+  engine/u_kse/u_ln/u_core/U5416/CO (AD1V2C_12TR40)       0.16       4.85 f
+  engine/u_kse/u_ln/u_core/U5417/CO (AD1V2C_12TR40)       0.16       5.01 f
+  engine/u_kse/u_ln/u_core/U5418/CO (AD1V2C_12TR40)       0.16       5.17 f
+  engine/u_kse/u_ln/u_core/U5419/CO (AD1V2C_12TR40)       0.16       5.33 f
+  engine/u_kse/u_ln/u_core/U5420/CO (AD1V2C_12TR40)       0.16       5.49 f
+  engine/u_kse/u_ln/u_core/U5477/CO (AD1V2C_12TR40)       0.16       5.66 f
+  engine/u_kse/u_ln/u_core/U5479/CO (AD1V2C_12TR40)       0.16       5.82 f
+  engine/u_kse/u_ln/u_core/U6308/CO (AD1V2C_12TR40)       0.16       5.98 f
+  engine/u_kse/u_ln/u_core/U6310/CO (AD1V2C_12TR40)       0.16       6.14 f
+  engine/u_kse/u_ln/u_core/U8044/S (AD1V2C_12TR40)        0.22       6.36 r
+  engine/u_kse/u_ln/u_core/g_aff[1].u_s/x[48] (kse_sat_IW50_OW8_0)
+                                                          0.00       6.36 r
+  engine/u_kse/u_ln/u_core/g_aff[1].u_s/U17/Z (OA1B2V2_12TR40)
+                                                          0.10       6.46 r
+  engine/u_kse/u_ln/u_core/g_aff[1].u_s/U3/ZN (CLKINV2_12TR40)
+                                                          0.08       6.54 f
+  engine/u_kse/u_ln/u_core/g_aff[1].u_s/U5/Z (AO1B2V1_12TR40)
+                                                          0.05       6.59 r
+  engine/u_kse/u_ln/u_core/g_aff[1].u_s/y[0] (kse_sat_IW50_OW8_0)
+                                                          0.00       6.59 r
+  engine/u_kse/u_ln/u_core/m3_y_reg[1][0]/D (DQV0_12TR40)
+                                                          0.00       6.59 r
+  data arrival time                                                  6.59
+
+  clock core_clk (rise edge)                              6.67       6.67
+  clock network delay (ideal)                             0.00       6.67
+  clock uncertainty                                      -0.05       6.62
+  engine/u_kse/u_ln/u_core/m3_y_reg[1][0]/CK (DQV0_12TR40)
+                                                          0.00       6.62 r
+  library setup time                                     -0.02       6.60
+  data required time                                                 6.60
+  --------------------------------------------------------------------------
+  data required time                                                 6.60
+  data arrival time                                                 -6.59
+  --------------------------------------------------------------------------
+  slack (MET)                                                        0.01
+
+
+1

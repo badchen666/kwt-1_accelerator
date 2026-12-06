@@ -1,0 +1,1367 @@
+ 
+****************************************
+Report : timing
+        -path full
+        -delay min
+        -max_paths 8
+Design : e203_soc_top
+Version: O-2018.06-SP1
+Date   : Sun Dec  6 17:07:54 2026
+****************************************
+
+ # A fanout number of 1000 was used for high fanout net computations.
+
+Operating Conditions: ss_v0p99_125c   Library: scc40nll_vhsc40_rvt_ss_v0p99_125c_basic
+Wire Load Model Mode: top
+
+  Startpoint: u_k64_bridge/engine/u_kse/u_mm/u_arr/u_weights/wr_data_reg[2]
+              (rising edge-triggered flip-flop clocked by hf_ai)
+  Endpoint: u_k64_bridge/engine/u_kse/u_mm/u_arr/u_weights/u_primary/g_bank[0].g_macro[0].u_ram
+            (rising edge-triggered flip-flop clocked by hf_ai)
+  Path Group: hf_ai
+  Path Type: min
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock hf_ai (rise edge)                             0.00000000 0.00000000
+  clock network delay (ideal)                         0.00000000 0.00000000
+  u_k64_bridge/engine/u_kse/u_mm/u_arr/u_weights/wr_data_reg[2]/CK (DQV0_12TR40)
+                                                      0.00000000 0.00000000 r
+  u_k64_bridge/engine/u_kse/u_mm/u_arr/u_weights/wr_data_reg[2]/Q (DQV0_12TR40)
+                                                      0.29090267 0.29090267 f
+  u_k64_bridge/engine/u_kse/u_mm/u_arr/u_weights/u_primary/wr_data[2] (k64_skew_plane_4_3_0_0)
+                                                      0.00000000 0.29090267 f
+  u_k64_bridge/engine/u_kse/u_mm/u_arr/u_weights/u_primary/U974/ZN (AOI22V0_12TR40)
+                                                      0.10120782 0.39211050 r
+  u_k64_bridge/engine/u_kse/u_mm/u_arr/u_weights/u_primary/U975/ZN (NAND2CV0_12TR40)
+                                                      0.07495478 0.46706527 f
+  u_k64_bridge/engine/u_kse/u_mm/u_arr/u_weights/u_primary/g_bank[0].g_macro[0].u_ram/D[10] (RAMSP128X16)
+                                                      0.00000000 0.46706527 f
+  data arrival time                                              0.46706527
+
+  clock hf_ai (rise edge)                             0.00000000 0.00000000
+  clock network delay (ideal)                         0.00000000 0.00000000
+  clock uncertainty                                   0.05000000 0.05000000
+  u_k64_bridge/engine/u_kse/u_mm/u_arr/u_weights/u_primary/g_bank[0].g_macro[0].u_ram/CLK (RAMSP128X16)
+                                                      0.00000000 0.05000000 r
+  library hold time                                   0.41575554 0.46575555
+  data required time                                             0.46575555
+  --------------------------------------------------------------------------
+  data required time                                             0.46575555
+  data arrival time                                              -0.46706527
+  --------------------------------------------------------------------------
+  slack (MET)                                                    0.00130972
+
+
+  Startpoint: u_k64_bridge/engine/u_kse/u_mm/u_arr/u_weights/wr_data_reg[3]
+              (rising edge-triggered flip-flop clocked by hf_ai)
+  Endpoint: u_k64_bridge/engine/u_kse/u_mm/u_arr/u_weights/u_primary/g_bank[0].g_macro[0].u_ram
+            (rising edge-triggered flip-flop clocked by hf_ai)
+  Path Group: hf_ai
+  Path Type: min
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock hf_ai (rise edge)                             0.00000000 0.00000000
+  clock network delay (ideal)                         0.00000000 0.00000000
+  u_k64_bridge/engine/u_kse/u_mm/u_arr/u_weights/wr_data_reg[3]/CK (DQV0_12TR40)
+                                                      0.00000000 0.00000000 r
+  u_k64_bridge/engine/u_kse/u_mm/u_arr/u_weights/wr_data_reg[3]/Q (DQV0_12TR40)
+                                                      0.29090267 0.29090267 f
+  u_k64_bridge/engine/u_kse/u_mm/u_arr/u_weights/u_primary/wr_data[3] (k64_skew_plane_4_3_0_0)
+                                                      0.00000000 0.29090267 f
+  u_k64_bridge/engine/u_kse/u_mm/u_arr/u_weights/u_primary/U1730/ZN (AOI22V0_12TR40)
+                                                      0.10120782 0.39211050 r
+  u_k64_bridge/engine/u_kse/u_mm/u_arr/u_weights/u_primary/U1731/ZN (NAND2CV0_12TR40)
+                                                      0.07495478 0.46706527 f
+  u_k64_bridge/engine/u_kse/u_mm/u_arr/u_weights/u_primary/g_bank[0].g_macro[0].u_ram/D[11] (RAMSP128X16)
+                                                      0.00000000 0.46706527 f
+  data arrival time                                              0.46706527
+
+  clock hf_ai (rise edge)                             0.00000000 0.00000000
+  clock network delay (ideal)                         0.00000000 0.00000000
+  clock uncertainty                                   0.05000000 0.05000000
+  u_k64_bridge/engine/u_kse/u_mm/u_arr/u_weights/u_primary/g_bank[0].g_macro[0].u_ram/CLK (RAMSP128X16)
+                                                      0.00000000 0.05000000 r
+  library hold time                                   0.41575554 0.46575555
+  data required time                                             0.46575555
+  --------------------------------------------------------------------------
+  data required time                                             0.46575555
+  data arrival time                                              -0.46706527
+  --------------------------------------------------------------------------
+  slack (MET)                                                    0.00130972
+
+
+  Startpoint: u_k64_bridge/engine/u_kse/u_mm/u_arr/u_weights/wr_data_reg[1]
+              (rising edge-triggered flip-flop clocked by hf_ai)
+  Endpoint: u_k64_bridge/engine/u_kse/u_mm/u_arr/u_weights/u_primary/g_bank[0].g_macro[0].u_ram
+            (rising edge-triggered flip-flop clocked by hf_ai)
+  Path Group: hf_ai
+  Path Type: min
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock hf_ai (rise edge)                             0.00000000 0.00000000
+  clock network delay (ideal)                         0.00000000 0.00000000
+  u_k64_bridge/engine/u_kse/u_mm/u_arr/u_weights/wr_data_reg[1]/CK (DQV0_12TR40)
+                                                      0.00000000 0.00000000 r
+  u_k64_bridge/engine/u_kse/u_mm/u_arr/u_weights/wr_data_reg[1]/Q (DQV0_12TR40)
+                                                      0.29090267 0.29090267 f
+  u_k64_bridge/engine/u_kse/u_mm/u_arr/u_weights/u_primary/wr_data[1] (k64_skew_plane_4_3_0_0)
+                                                      0.00000000 0.29090267 f
+  u_k64_bridge/engine/u_kse/u_mm/u_arr/u_weights/u_primary/U1085/ZN (AOI22V0_12TR40)
+                                                      0.10120782 0.39211050 r
+  u_k64_bridge/engine/u_kse/u_mm/u_arr/u_weights/u_primary/U1189/ZN (NAND2CV0_12TR40)
+                                                      0.07495478 0.46706527 f
+  u_k64_bridge/engine/u_kse/u_mm/u_arr/u_weights/u_primary/g_bank[0].g_macro[0].u_ram/D[1] (RAMSP128X16)
+                                                      0.00000000 0.46706527 f
+  data arrival time                                              0.46706527
+
+  clock hf_ai (rise edge)                             0.00000000 0.00000000
+  clock network delay (ideal)                         0.00000000 0.00000000
+  clock uncertainty                                   0.05000000 0.05000000
+  u_k64_bridge/engine/u_kse/u_mm/u_arr/u_weights/u_primary/g_bank[0].g_macro[0].u_ram/CLK (RAMSP128X16)
+                                                      0.00000000 0.05000000 r
+  library hold time                                   0.41575554 0.46575555
+  data required time                                             0.46575555
+  --------------------------------------------------------------------------
+  data required time                                             0.46575555
+  data arrival time                                              -0.46706527
+  --------------------------------------------------------------------------
+  slack (MET)                                                    0.00130972
+
+
+  Startpoint: u_k64_bridge/engine/u_kse/u_mm/u_arr/u_weights/wr_data_reg[2]
+              (rising edge-triggered flip-flop clocked by hf_ai)
+  Endpoint: u_k64_bridge/engine/u_kse/u_mm/u_arr/u_weights/u_primary/g_bank[0].g_macro[0].u_ram
+            (rising edge-triggered flip-flop clocked by hf_ai)
+  Path Group: hf_ai
+  Path Type: min
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock hf_ai (rise edge)                             0.00000000 0.00000000
+  clock network delay (ideal)                         0.00000000 0.00000000
+  u_k64_bridge/engine/u_kse/u_mm/u_arr/u_weights/wr_data_reg[2]/CK (DQV0_12TR40)
+                                                      0.00000000 0.00000000 r
+  u_k64_bridge/engine/u_kse/u_mm/u_arr/u_weights/wr_data_reg[2]/Q (DQV0_12TR40)
+                                                      0.29090267 0.29090267 f
+  u_k64_bridge/engine/u_kse/u_mm/u_arr/u_weights/u_primary/wr_data[2] (k64_skew_plane_4_3_0_0)
+                                                      0.00000000 0.29090267 f
+  u_k64_bridge/engine/u_kse/u_mm/u_arr/u_weights/u_primary/U974/ZN (AOI22V0_12TR40)
+                                                      0.10120782 0.39211050 r
+  u_k64_bridge/engine/u_kse/u_mm/u_arr/u_weights/u_primary/U1518/ZN (NAND2CV0_12TR40)
+                                                      0.07495478 0.46706527 f
+  u_k64_bridge/engine/u_kse/u_mm/u_arr/u_weights/u_primary/g_bank[0].g_macro[0].u_ram/D[2] (RAMSP128X16)
+                                                      0.00000000 0.46706527 f
+  data arrival time                                              0.46706527
+
+  clock hf_ai (rise edge)                             0.00000000 0.00000000
+  clock network delay (ideal)                         0.00000000 0.00000000
+  clock uncertainty                                   0.05000000 0.05000000
+  u_k64_bridge/engine/u_kse/u_mm/u_arr/u_weights/u_primary/g_bank[0].g_macro[0].u_ram/CLK (RAMSP128X16)
+                                                      0.00000000 0.05000000 r
+  library hold time                                   0.41575554 0.46575555
+  data required time                                             0.46575555
+  --------------------------------------------------------------------------
+  data required time                                             0.46575555
+  data arrival time                                              -0.46706527
+  --------------------------------------------------------------------------
+  slack (MET)                                                    0.00130972
+
+
+  Startpoint: u_k64_bridge/engine/u_kse/u_mm/u_arr/u_weights/wr_data_reg[3]
+              (rising edge-triggered flip-flop clocked by hf_ai)
+  Endpoint: u_k64_bridge/engine/u_kse/u_mm/u_arr/u_weights/u_primary/g_bank[0].g_macro[0].u_ram
+            (rising edge-triggered flip-flop clocked by hf_ai)
+  Path Group: hf_ai
+  Path Type: min
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock hf_ai (rise edge)                             0.00000000 0.00000000
+  clock network delay (ideal)                         0.00000000 0.00000000
+  u_k64_bridge/engine/u_kse/u_mm/u_arr/u_weights/wr_data_reg[3]/CK (DQV0_12TR40)
+                                                      0.00000000 0.00000000 r
+  u_k64_bridge/engine/u_kse/u_mm/u_arr/u_weights/wr_data_reg[3]/Q (DQV0_12TR40)
+                                                      0.29090267 0.29090267 f
+  u_k64_bridge/engine/u_kse/u_mm/u_arr/u_weights/u_primary/wr_data[3] (k64_skew_plane_4_3_0_0)
+                                                      0.00000000 0.29090267 f
+  u_k64_bridge/engine/u_kse/u_mm/u_arr/u_weights/u_primary/U1730/ZN (AOI22V0_12TR40)
+                                                      0.10120782 0.39211050 r
+  u_k64_bridge/engine/u_kse/u_mm/u_arr/u_weights/u_primary/U1967/ZN (NAND2CV0_12TR40)
+                                                      0.07495478 0.46706527 f
+  u_k64_bridge/engine/u_kse/u_mm/u_arr/u_weights/u_primary/g_bank[0].g_macro[0].u_ram/D[3] (RAMSP128X16)
+                                                      0.00000000 0.46706527 f
+  data arrival time                                              0.46706527
+
+  clock hf_ai (rise edge)                             0.00000000 0.00000000
+  clock network delay (ideal)                         0.00000000 0.00000000
+  clock uncertainty                                   0.05000000 0.05000000
+  u_k64_bridge/engine/u_kse/u_mm/u_arr/u_weights/u_primary/g_bank[0].g_macro[0].u_ram/CLK (RAMSP128X16)
+                                                      0.00000000 0.05000000 r
+  library hold time                                   0.41575554 0.46575555
+  data required time                                             0.46575555
+  --------------------------------------------------------------------------
+  data required time                                             0.46575555
+  data arrival time                                              -0.46706527
+  --------------------------------------------------------------------------
+  slack (MET)                                                    0.00130972
+
+
+  Startpoint: u_k64_bridge/engine/u_kse/u_mm/u_arr/u_weights/wr_data_reg[1]
+              (rising edge-triggered flip-flop clocked by hf_ai)
+  Endpoint: u_k64_bridge/engine/u_kse/u_mm/u_arr/u_weights/u_primary/g_bank[0].g_macro[0].u_ram
+            (rising edge-triggered flip-flop clocked by hf_ai)
+  Path Group: hf_ai
+  Path Type: min
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock hf_ai (rise edge)                             0.00000000 0.00000000
+  clock network delay (ideal)                         0.00000000 0.00000000
+  u_k64_bridge/engine/u_kse/u_mm/u_arr/u_weights/wr_data_reg[1]/CK (DQV0_12TR40)
+                                                      0.00000000 0.00000000 r
+  u_k64_bridge/engine/u_kse/u_mm/u_arr/u_weights/wr_data_reg[1]/Q (DQV0_12TR40)
+                                                      0.29090267 0.29090267 f
+  u_k64_bridge/engine/u_kse/u_mm/u_arr/u_weights/u_primary/wr_data[1] (k64_skew_plane_4_3_0_0)
+                                                      0.00000000 0.29090267 f
+  u_k64_bridge/engine/u_kse/u_mm/u_arr/u_weights/u_primary/U1085/ZN (AOI22V0_12TR40)
+                                                      0.10120782 0.39211050 r
+  u_k64_bridge/engine/u_kse/u_mm/u_arr/u_weights/u_primary/U1086/ZN (NAND2CV0_12TR40)
+                                                      0.07495478 0.46706527 f
+  u_k64_bridge/engine/u_kse/u_mm/u_arr/u_weights/u_primary/g_bank[0].g_macro[0].u_ram/D[9] (RAMSP128X16)
+                                                      0.00000000 0.46706527 f
+  data arrival time                                              0.46706527
+
+  clock hf_ai (rise edge)                             0.00000000 0.00000000
+  clock network delay (ideal)                         0.00000000 0.00000000
+  clock uncertainty                                   0.05000000 0.05000000
+  u_k64_bridge/engine/u_kse/u_mm/u_arr/u_weights/u_primary/g_bank[0].g_macro[0].u_ram/CLK (RAMSP128X16)
+                                                      0.00000000 0.05000000 r
+  library hold time                                   0.41575554 0.46575555
+  data required time                                             0.46575555
+  --------------------------------------------------------------------------
+  data required time                                             0.46575555
+  data arrival time                                              -0.46706527
+  --------------------------------------------------------------------------
+  slack (MET)                                                    0.00130972
+
+
+  Startpoint: u_k64_bridge/engine/u_kse/u_mm/u_arr/u_weights/wr_data_reg[68]
+              (rising edge-triggered flip-flop clocked by hf_ai)
+  Endpoint: u_k64_bridge/engine/u_kse/u_mm/u_arr/u_weights/g_side.u_side/g_bank[0].g_macro[1].u_ram
+            (rising edge-triggered flip-flop clocked by hf_ai)
+  Path Group: hf_ai
+  Path Type: min
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock hf_ai (rise edge)                             0.00000000 0.00000000
+  clock network delay (ideal)                         0.00000000 0.00000000
+  u_k64_bridge/engine/u_kse/u_mm/u_arr/u_weights/wr_data_reg[68]/CK (DQV0_12TR40)
+                                                      0.00000000 0.00000000 r
+  u_k64_bridge/engine/u_kse/u_mm/u_arr/u_weights/wr_data_reg[68]/Q (DQV0_12TR40)
+                                                      0.28659695 0.28659695 f
+  u_k64_bridge/engine/u_kse/u_mm/u_arr/u_weights/g_side.u_side/wr_data[68] (k64_skew_plane_2_2_12_0)
+                                                      0.00000000 0.28659695 f
+  u_k64_bridge/engine/u_kse/u_mm/u_arr/u_weights/g_side.u_side/U257/ZN (AOI21V0_12TR40)
+                                                      0.10909140 0.39568835 r
+  u_k64_bridge/engine/u_kse/u_mm/u_arr/u_weights/g_side.u_side/U390/ZN (OAI211V0_12TR40)
+                                                      0.07176498 0.46745333 f
+  u_k64_bridge/engine/u_kse/u_mm/u_arr/u_weights/g_side.u_side/g_bank[0].g_macro[1].u_ram/D[12] (RAMSP128X16)
+                                                      0.00000000 0.46745333 f
+  data arrival time                                              0.46745333
+
+  clock hf_ai (rise edge)                             0.00000000 0.00000000
+  clock network delay (ideal)                         0.00000000 0.00000000
+  clock uncertainty                                   0.05000000 0.05000000
+  u_k64_bridge/engine/u_kse/u_mm/u_arr/u_weights/g_side.u_side/g_bank[0].g_macro[1].u_ram/CLK (RAMSP128X16)
+                                                      0.00000000 0.05000000 r
+  library hold time                                   0.41581482 0.46581483
+  data required time                                             0.46581483
+  --------------------------------------------------------------------------
+  data required time                                             0.46581483
+  data arrival time                                              -0.46745333
+  --------------------------------------------------------------------------
+  slack (MET)                                                    0.00163850
+
+
+  Startpoint: u_k64_bridge/engine/u_kse/u_mm/u_arr/u_weights/wr_data_reg[68]
+              (rising edge-triggered flip-flop clocked by hf_ai)
+  Endpoint: u_k64_bridge/engine/u_kse/u_mm/u_arr/u_weights/g_side.u_side/g_bank[0].g_macro[1].u_ram
+            (rising edge-triggered flip-flop clocked by hf_ai)
+  Path Group: hf_ai
+  Path Type: min
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock hf_ai (rise edge)                             0.00000000 0.00000000
+  clock network delay (ideal)                         0.00000000 0.00000000
+  u_k64_bridge/engine/u_kse/u_mm/u_arr/u_weights/wr_data_reg[68]/CK (DQV0_12TR40)
+                                                      0.00000000 0.00000000 r
+  u_k64_bridge/engine/u_kse/u_mm/u_arr/u_weights/wr_data_reg[68]/Q (DQV0_12TR40)
+                                                      0.28659695 0.28659695 f
+  u_k64_bridge/engine/u_kse/u_mm/u_arr/u_weights/g_side.u_side/wr_data[68] (k64_skew_plane_2_2_12_0)
+                                                      0.00000000 0.28659695 f
+  u_k64_bridge/engine/u_kse/u_mm/u_arr/u_weights/g_side.u_side/U257/ZN (AOI21V0_12TR40)
+                                                      0.10909140 0.39568835 r
+  u_k64_bridge/engine/u_kse/u_mm/u_arr/u_weights/g_side.u_side/U264/ZN (OAI211V0_12TR40)
+                                                      0.07176498 0.46745333 f
+  u_k64_bridge/engine/u_kse/u_mm/u_arr/u_weights/g_side.u_side/g_bank[0].g_macro[1].u_ram/D[4] (RAMSP128X16)
+                                                      0.00000000 0.46745333 f
+  data arrival time                                              0.46745333
+
+  clock hf_ai (rise edge)                             0.00000000 0.00000000
+  clock network delay (ideal)                         0.00000000 0.00000000
+  clock uncertainty                                   0.05000000 0.05000000
+  u_k64_bridge/engine/u_kse/u_mm/u_arr/u_weights/g_side.u_side/g_bank[0].g_macro[1].u_ram/CLK (RAMSP128X16)
+                                                      0.00000000 0.05000000 r
+  library hold time                                   0.41581482 0.46581483
+  data required time                                             0.46581483
+  --------------------------------------------------------------------------
+  data required time                                             0.46581483
+  data arrival time                                              -0.46745333
+  --------------------------------------------------------------------------
+  slack (MET)                                                    0.00163850
+
+
+  Startpoint: u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_byp_icb_cmd_buf/u_bypbuf_fifo/dp_gt0.fifo_rf[0].fifo_rf_dffl/qout_r_reg[2]
+              (rising edge-triggered flip-flop clocked by hf_input)
+  Endpoint: u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_srams/u_e203_dtcm_ram/u_sram_wrap_64KX32/banks[0].full_source_and_activation.ram
+            (rising edge-triggered flip-flop clocked by hf_input)
+  Path Group: hf_input
+  Path Type: min
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock hf_input (rise edge)                          0.00000000 0.00000000
+  clock network delay (ideal)                         0.00000000 0.00000000
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_byp_icb_cmd_buf/u_bypbuf_fifo/dp_gt0.fifo_rf[0].fifo_rf_dffl/qout_r_reg[2]/CK (DQV0_12TR40)
+                                                      0.00000000 0.00000000 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_byp_icb_cmd_buf/u_bypbuf_fifo/dp_gt0.fifo_rf[0].fifo_rf_dffl/qout_r_reg[2]/Q (DQV0_12TR40)
+                                                      0.26376668 0.26376668 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_byp_icb_cmd_buf/u_bypbuf_fifo/dp_gt0.fifo_rf[0].fifo_rf_dffl/qout[2] (sirv_gnrl_dffl_DW57_1)
+                                                      0.00000000 0.26376668 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_byp_icb_cmd_buf/u_bypbuf_fifo/o_dat[2] (sirv_gnrl_fifo_CUT_READY1_DP1_DW57_1)
+                                                      0.00000000 0.26376668 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_byp_icb_cmd_buf/U107/Z (AO21BV1_12TR40)
+                                                      0.08444831 0.34821498 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_byp_icb_cmd_buf/o_dat[2] (sirv_gnrl_bypbuf_DP1_DW57_1)
+                                                      0.00000000 0.34821498 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_sirv_1cyc_sram_ctrl/uop_cmd_wmask[0] (sirv_1cyc_sram_ctrl_DW32_MW4_AW18_AW_LSB2_USR_W2_1)
+                                                      0.00000000 0.34821498 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_sirv_1cyc_sram_ctrl/U55/Z (BUFV2RD_12TR40)
+                                                      0.07911897 0.42733395 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_sirv_1cyc_sram_ctrl/ram_wem[0] (sirv_1cyc_sram_ctrl_DW32_MW4_AW18_AW_LSB2_USR_W2_1)
+                                                      0.00000000 0.42733395 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/ram_wem[0] (sirv_sram_icb_ctrl_DW32_MW4_AW18_AW_LSB2_USR_W2_1)
+                                                      0.00000000 0.42733395 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/dtcm_ram_wem[0] (e203_dtcm_ctrl_1)
+                                                      0.00000000 0.42733395 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/dtcm_ram_wem[0] (e203_cpu_MASTER1_1)
+                                                      0.00000000 0.42733395 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_srams/dtcm_ram_wem[0] (e203_srams_1)
+                                                      0.00000000 0.42733395 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_srams/u_e203_dtcm_ram/wem[0] (e203_dtcm_ram_1)
+                                                      0.00000000 0.42733395 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_srams/u_e203_dtcm_ram/u_sram_wrap_64KX32/WEM[0] (sram_wrap_64KX32_1)
+                                                      0.00000000 0.42733395 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_srams/u_e203_dtcm_ram/u_sram_wrap_64KX32/U6/ZN (INV10SR_12TR40)
+                                                      0.11776751 0.54510146 f
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_srams/u_e203_dtcm_ram/u_sram_wrap_64KX32/banks[0].full_source_and_activation.ram/WEN[0] (RAMSP8KX32)
+                                                      0.00000000 0.54510146 f
+  data arrival time                                              0.54510146
+
+  clock hf_input (rise edge)                          0.00000000 0.00000000
+  clock network delay (ideal)                         0.00000000 0.00000000
+  clock uncertainty                                   0.05000000 0.05000000
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_srams/u_e203_dtcm_ram/u_sram_wrap_64KX32/banks[0].full_source_and_activation.ram/CLK (RAMSP8KX32)
+                                                      0.00000000 0.05000000 r
+  library hold time                                   0.49317685 0.54317683
+  data required time                                             0.54317683
+  --------------------------------------------------------------------------
+  data required time                                             0.54317683
+  data arrival time                                              -0.54510146
+  --------------------------------------------------------------------------
+  slack (MET)                                                    0.00192463
+
+
+  Startpoint: u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_byp_icb_cmd_buf/u_bypbuf_fifo/dp_gt0.fifo_rf[0].fifo_rf_dffl/qout_r_reg[2]
+              (rising edge-triggered flip-flop clocked by hf_input)
+  Endpoint: u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_srams/u_e203_dtcm_ram/u_sram_wrap_64KX32/banks[0].full_source_and_activation.ram
+            (rising edge-triggered flip-flop clocked by hf_input)
+  Path Group: hf_input
+  Path Type: min
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock hf_input (rise edge)                          0.00000000 0.00000000
+  clock network delay (ideal)                         0.00000000 0.00000000
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_byp_icb_cmd_buf/u_bypbuf_fifo/dp_gt0.fifo_rf[0].fifo_rf_dffl/qout_r_reg[2]/CK (DQV0_12TR40)
+                                                      0.00000000 0.00000000 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_byp_icb_cmd_buf/u_bypbuf_fifo/dp_gt0.fifo_rf[0].fifo_rf_dffl/qout_r_reg[2]/Q (DQV0_12TR40)
+                                                      0.26376668 0.26376668 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_byp_icb_cmd_buf/u_bypbuf_fifo/dp_gt0.fifo_rf[0].fifo_rf_dffl/qout[2] (sirv_gnrl_dffl_DW57_1)
+                                                      0.00000000 0.26376668 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_byp_icb_cmd_buf/u_bypbuf_fifo/o_dat[2] (sirv_gnrl_fifo_CUT_READY1_DP1_DW57_1)
+                                                      0.00000000 0.26376668 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_byp_icb_cmd_buf/U107/Z (AO21BV1_12TR40)
+                                                      0.08444831 0.34821498 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_byp_icb_cmd_buf/o_dat[2] (sirv_gnrl_bypbuf_DP1_DW57_1)
+                                                      0.00000000 0.34821498 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_sirv_1cyc_sram_ctrl/uop_cmd_wmask[0] (sirv_1cyc_sram_ctrl_DW32_MW4_AW18_AW_LSB2_USR_W2_1)
+                                                      0.00000000 0.34821498 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_sirv_1cyc_sram_ctrl/U55/Z (BUFV2RD_12TR40)
+                                                      0.07911897 0.42733395 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_sirv_1cyc_sram_ctrl/ram_wem[0] (sirv_1cyc_sram_ctrl_DW32_MW4_AW18_AW_LSB2_USR_W2_1)
+                                                      0.00000000 0.42733395 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/ram_wem[0] (sirv_sram_icb_ctrl_DW32_MW4_AW18_AW_LSB2_USR_W2_1)
+                                                      0.00000000 0.42733395 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/dtcm_ram_wem[0] (e203_dtcm_ctrl_1)
+                                                      0.00000000 0.42733395 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/dtcm_ram_wem[0] (e203_cpu_MASTER1_1)
+                                                      0.00000000 0.42733395 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_srams/dtcm_ram_wem[0] (e203_srams_1)
+                                                      0.00000000 0.42733395 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_srams/u_e203_dtcm_ram/wem[0] (e203_dtcm_ram_1)
+                                                      0.00000000 0.42733395 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_srams/u_e203_dtcm_ram/u_sram_wrap_64KX32/WEM[0] (sram_wrap_64KX32_1)
+                                                      0.00000000 0.42733395 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_srams/u_e203_dtcm_ram/u_sram_wrap_64KX32/U6/ZN (INV10SR_12TR40)
+                                                      0.11776751 0.54510146 f
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_srams/u_e203_dtcm_ram/u_sram_wrap_64KX32/banks[0].full_source_and_activation.ram/WEN[1] (RAMSP8KX32)
+                                                      0.00000000 0.54510146 f
+  data arrival time                                              0.54510146
+
+  clock hf_input (rise edge)                          0.00000000 0.00000000
+  clock network delay (ideal)                         0.00000000 0.00000000
+  clock uncertainty                                   0.05000000 0.05000000
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_srams/u_e203_dtcm_ram/u_sram_wrap_64KX32/banks[0].full_source_and_activation.ram/CLK (RAMSP8KX32)
+                                                      0.00000000 0.05000000 r
+  library hold time                                   0.49317685 0.54317683
+  data required time                                             0.54317683
+  --------------------------------------------------------------------------
+  data required time                                             0.54317683
+  data arrival time                                              -0.54510146
+  --------------------------------------------------------------------------
+  slack (MET)                                                    0.00192463
+
+
+  Startpoint: u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_byp_icb_cmd_buf/u_bypbuf_fifo/dp_gt0.fifo_rf[0].fifo_rf_dffl/qout_r_reg[2]
+              (rising edge-triggered flip-flop clocked by hf_input)
+  Endpoint: u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_srams/u_e203_dtcm_ram/u_sram_wrap_64KX32/banks[0].full_source_and_activation.ram
+            (rising edge-triggered flip-flop clocked by hf_input)
+  Path Group: hf_input
+  Path Type: min
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock hf_input (rise edge)                          0.00000000 0.00000000
+  clock network delay (ideal)                         0.00000000 0.00000000
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_byp_icb_cmd_buf/u_bypbuf_fifo/dp_gt0.fifo_rf[0].fifo_rf_dffl/qout_r_reg[2]/CK (DQV0_12TR40)
+                                                      0.00000000 0.00000000 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_byp_icb_cmd_buf/u_bypbuf_fifo/dp_gt0.fifo_rf[0].fifo_rf_dffl/qout_r_reg[2]/Q (DQV0_12TR40)
+                                                      0.26376668 0.26376668 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_byp_icb_cmd_buf/u_bypbuf_fifo/dp_gt0.fifo_rf[0].fifo_rf_dffl/qout[2] (sirv_gnrl_dffl_DW57_1)
+                                                      0.00000000 0.26376668 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_byp_icb_cmd_buf/u_bypbuf_fifo/o_dat[2] (sirv_gnrl_fifo_CUT_READY1_DP1_DW57_1)
+                                                      0.00000000 0.26376668 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_byp_icb_cmd_buf/U107/Z (AO21BV1_12TR40)
+                                                      0.08444831 0.34821498 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_byp_icb_cmd_buf/o_dat[2] (sirv_gnrl_bypbuf_DP1_DW57_1)
+                                                      0.00000000 0.34821498 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_sirv_1cyc_sram_ctrl/uop_cmd_wmask[0] (sirv_1cyc_sram_ctrl_DW32_MW4_AW18_AW_LSB2_USR_W2_1)
+                                                      0.00000000 0.34821498 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_sirv_1cyc_sram_ctrl/U55/Z (BUFV2RD_12TR40)
+                                                      0.07911897 0.42733395 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_sirv_1cyc_sram_ctrl/ram_wem[0] (sirv_1cyc_sram_ctrl_DW32_MW4_AW18_AW_LSB2_USR_W2_1)
+                                                      0.00000000 0.42733395 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/ram_wem[0] (sirv_sram_icb_ctrl_DW32_MW4_AW18_AW_LSB2_USR_W2_1)
+                                                      0.00000000 0.42733395 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/dtcm_ram_wem[0] (e203_dtcm_ctrl_1)
+                                                      0.00000000 0.42733395 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/dtcm_ram_wem[0] (e203_cpu_MASTER1_1)
+                                                      0.00000000 0.42733395 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_srams/dtcm_ram_wem[0] (e203_srams_1)
+                                                      0.00000000 0.42733395 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_srams/u_e203_dtcm_ram/wem[0] (e203_dtcm_ram_1)
+                                                      0.00000000 0.42733395 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_srams/u_e203_dtcm_ram/u_sram_wrap_64KX32/WEM[0] (sram_wrap_64KX32_1)
+                                                      0.00000000 0.42733395 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_srams/u_e203_dtcm_ram/u_sram_wrap_64KX32/U6/ZN (INV10SR_12TR40)
+                                                      0.11776751 0.54510146 f
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_srams/u_e203_dtcm_ram/u_sram_wrap_64KX32/banks[0].full_source_and_activation.ram/WEN[2] (RAMSP8KX32)
+                                                      0.00000000 0.54510146 f
+  data arrival time                                              0.54510146
+
+  clock hf_input (rise edge)                          0.00000000 0.00000000
+  clock network delay (ideal)                         0.00000000 0.00000000
+  clock uncertainty                                   0.05000000 0.05000000
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_srams/u_e203_dtcm_ram/u_sram_wrap_64KX32/banks[0].full_source_and_activation.ram/CLK (RAMSP8KX32)
+                                                      0.00000000 0.05000000 r
+  library hold time                                   0.49317685 0.54317683
+  data required time                                             0.54317683
+  --------------------------------------------------------------------------
+  data required time                                             0.54317683
+  data arrival time                                              -0.54510146
+  --------------------------------------------------------------------------
+  slack (MET)                                                    0.00192463
+
+
+  Startpoint: u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_byp_icb_cmd_buf/u_bypbuf_fifo/dp_gt0.fifo_rf[0].fifo_rf_dffl/qout_r_reg[2]
+              (rising edge-triggered flip-flop clocked by hf_input)
+  Endpoint: u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_srams/u_e203_dtcm_ram/u_sram_wrap_64KX32/banks[0].full_source_and_activation.ram
+            (rising edge-triggered flip-flop clocked by hf_input)
+  Path Group: hf_input
+  Path Type: min
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock hf_input (rise edge)                          0.00000000 0.00000000
+  clock network delay (ideal)                         0.00000000 0.00000000
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_byp_icb_cmd_buf/u_bypbuf_fifo/dp_gt0.fifo_rf[0].fifo_rf_dffl/qout_r_reg[2]/CK (DQV0_12TR40)
+                                                      0.00000000 0.00000000 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_byp_icb_cmd_buf/u_bypbuf_fifo/dp_gt0.fifo_rf[0].fifo_rf_dffl/qout_r_reg[2]/Q (DQV0_12TR40)
+                                                      0.26376668 0.26376668 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_byp_icb_cmd_buf/u_bypbuf_fifo/dp_gt0.fifo_rf[0].fifo_rf_dffl/qout[2] (sirv_gnrl_dffl_DW57_1)
+                                                      0.00000000 0.26376668 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_byp_icb_cmd_buf/u_bypbuf_fifo/o_dat[2] (sirv_gnrl_fifo_CUT_READY1_DP1_DW57_1)
+                                                      0.00000000 0.26376668 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_byp_icb_cmd_buf/U107/Z (AO21BV1_12TR40)
+                                                      0.08444831 0.34821498 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_byp_icb_cmd_buf/o_dat[2] (sirv_gnrl_bypbuf_DP1_DW57_1)
+                                                      0.00000000 0.34821498 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_sirv_1cyc_sram_ctrl/uop_cmd_wmask[0] (sirv_1cyc_sram_ctrl_DW32_MW4_AW18_AW_LSB2_USR_W2_1)
+                                                      0.00000000 0.34821498 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_sirv_1cyc_sram_ctrl/U55/Z (BUFV2RD_12TR40)
+                                                      0.07911897 0.42733395 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_sirv_1cyc_sram_ctrl/ram_wem[0] (sirv_1cyc_sram_ctrl_DW32_MW4_AW18_AW_LSB2_USR_W2_1)
+                                                      0.00000000 0.42733395 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/ram_wem[0] (sirv_sram_icb_ctrl_DW32_MW4_AW18_AW_LSB2_USR_W2_1)
+                                                      0.00000000 0.42733395 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/dtcm_ram_wem[0] (e203_dtcm_ctrl_1)
+                                                      0.00000000 0.42733395 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/dtcm_ram_wem[0] (e203_cpu_MASTER1_1)
+                                                      0.00000000 0.42733395 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_srams/dtcm_ram_wem[0] (e203_srams_1)
+                                                      0.00000000 0.42733395 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_srams/u_e203_dtcm_ram/wem[0] (e203_dtcm_ram_1)
+                                                      0.00000000 0.42733395 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_srams/u_e203_dtcm_ram/u_sram_wrap_64KX32/WEM[0] (sram_wrap_64KX32_1)
+                                                      0.00000000 0.42733395 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_srams/u_e203_dtcm_ram/u_sram_wrap_64KX32/U6/ZN (INV10SR_12TR40)
+                                                      0.11776751 0.54510146 f
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_srams/u_e203_dtcm_ram/u_sram_wrap_64KX32/banks[0].full_source_and_activation.ram/WEN[3] (RAMSP8KX32)
+                                                      0.00000000 0.54510146 f
+  data arrival time                                              0.54510146
+
+  clock hf_input (rise edge)                          0.00000000 0.00000000
+  clock network delay (ideal)                         0.00000000 0.00000000
+  clock uncertainty                                   0.05000000 0.05000000
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_srams/u_e203_dtcm_ram/u_sram_wrap_64KX32/banks[0].full_source_and_activation.ram/CLK (RAMSP8KX32)
+                                                      0.00000000 0.05000000 r
+  library hold time                                   0.49317685 0.54317683
+  data required time                                             0.54317683
+  --------------------------------------------------------------------------
+  data required time                                             0.54317683
+  data arrival time                                              -0.54510146
+  --------------------------------------------------------------------------
+  slack (MET)                                                    0.00192463
+
+
+  Startpoint: u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_byp_icb_cmd_buf/u_bypbuf_fifo/dp_gt0.fifo_rf[0].fifo_rf_dffl/qout_r_reg[2]
+              (rising edge-triggered flip-flop clocked by hf_input)
+  Endpoint: u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_srams/u_e203_dtcm_ram/u_sram_wrap_64KX32/banks[0].full_source_and_activation.ram
+            (rising edge-triggered flip-flop clocked by hf_input)
+  Path Group: hf_input
+  Path Type: min
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock hf_input (rise edge)                          0.00000000 0.00000000
+  clock network delay (ideal)                         0.00000000 0.00000000
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_byp_icb_cmd_buf/u_bypbuf_fifo/dp_gt0.fifo_rf[0].fifo_rf_dffl/qout_r_reg[2]/CK (DQV0_12TR40)
+                                                      0.00000000 0.00000000 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_byp_icb_cmd_buf/u_bypbuf_fifo/dp_gt0.fifo_rf[0].fifo_rf_dffl/qout_r_reg[2]/Q (DQV0_12TR40)
+                                                      0.26376668 0.26376668 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_byp_icb_cmd_buf/u_bypbuf_fifo/dp_gt0.fifo_rf[0].fifo_rf_dffl/qout[2] (sirv_gnrl_dffl_DW57_1)
+                                                      0.00000000 0.26376668 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_byp_icb_cmd_buf/u_bypbuf_fifo/o_dat[2] (sirv_gnrl_fifo_CUT_READY1_DP1_DW57_1)
+                                                      0.00000000 0.26376668 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_byp_icb_cmd_buf/U107/Z (AO21BV1_12TR40)
+                                                      0.08444831 0.34821498 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_byp_icb_cmd_buf/o_dat[2] (sirv_gnrl_bypbuf_DP1_DW57_1)
+                                                      0.00000000 0.34821498 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_sirv_1cyc_sram_ctrl/uop_cmd_wmask[0] (sirv_1cyc_sram_ctrl_DW32_MW4_AW18_AW_LSB2_USR_W2_1)
+                                                      0.00000000 0.34821498 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_sirv_1cyc_sram_ctrl/U55/Z (BUFV2RD_12TR40)
+                                                      0.07911897 0.42733395 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_sirv_1cyc_sram_ctrl/ram_wem[0] (sirv_1cyc_sram_ctrl_DW32_MW4_AW18_AW_LSB2_USR_W2_1)
+                                                      0.00000000 0.42733395 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/ram_wem[0] (sirv_sram_icb_ctrl_DW32_MW4_AW18_AW_LSB2_USR_W2_1)
+                                                      0.00000000 0.42733395 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/dtcm_ram_wem[0] (e203_dtcm_ctrl_1)
+                                                      0.00000000 0.42733395 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/dtcm_ram_wem[0] (e203_cpu_MASTER1_1)
+                                                      0.00000000 0.42733395 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_srams/dtcm_ram_wem[0] (e203_srams_1)
+                                                      0.00000000 0.42733395 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_srams/u_e203_dtcm_ram/wem[0] (e203_dtcm_ram_1)
+                                                      0.00000000 0.42733395 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_srams/u_e203_dtcm_ram/u_sram_wrap_64KX32/WEM[0] (sram_wrap_64KX32_1)
+                                                      0.00000000 0.42733395 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_srams/u_e203_dtcm_ram/u_sram_wrap_64KX32/U6/ZN (INV10SR_12TR40)
+                                                      0.11776751 0.54510146 f
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_srams/u_e203_dtcm_ram/u_sram_wrap_64KX32/banks[0].full_source_and_activation.ram/WEN[4] (RAMSP8KX32)
+                                                      0.00000000 0.54510146 f
+  data arrival time                                              0.54510146
+
+  clock hf_input (rise edge)                          0.00000000 0.00000000
+  clock network delay (ideal)                         0.00000000 0.00000000
+  clock uncertainty                                   0.05000000 0.05000000
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_srams/u_e203_dtcm_ram/u_sram_wrap_64KX32/banks[0].full_source_and_activation.ram/CLK (RAMSP8KX32)
+                                                      0.00000000 0.05000000 r
+  library hold time                                   0.49317685 0.54317683
+  data required time                                             0.54317683
+  --------------------------------------------------------------------------
+  data required time                                             0.54317683
+  data arrival time                                              -0.54510146
+  --------------------------------------------------------------------------
+  slack (MET)                                                    0.00192463
+
+
+  Startpoint: u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_byp_icb_cmd_buf/u_bypbuf_fifo/dp_gt0.fifo_rf[0].fifo_rf_dffl/qout_r_reg[2]
+              (rising edge-triggered flip-flop clocked by hf_input)
+  Endpoint: u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_srams/u_e203_dtcm_ram/u_sram_wrap_64KX32/banks[0].full_source_and_activation.ram
+            (rising edge-triggered flip-flop clocked by hf_input)
+  Path Group: hf_input
+  Path Type: min
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock hf_input (rise edge)                          0.00000000 0.00000000
+  clock network delay (ideal)                         0.00000000 0.00000000
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_byp_icb_cmd_buf/u_bypbuf_fifo/dp_gt0.fifo_rf[0].fifo_rf_dffl/qout_r_reg[2]/CK (DQV0_12TR40)
+                                                      0.00000000 0.00000000 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_byp_icb_cmd_buf/u_bypbuf_fifo/dp_gt0.fifo_rf[0].fifo_rf_dffl/qout_r_reg[2]/Q (DQV0_12TR40)
+                                                      0.26376668 0.26376668 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_byp_icb_cmd_buf/u_bypbuf_fifo/dp_gt0.fifo_rf[0].fifo_rf_dffl/qout[2] (sirv_gnrl_dffl_DW57_1)
+                                                      0.00000000 0.26376668 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_byp_icb_cmd_buf/u_bypbuf_fifo/o_dat[2] (sirv_gnrl_fifo_CUT_READY1_DP1_DW57_1)
+                                                      0.00000000 0.26376668 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_byp_icb_cmd_buf/U107/Z (AO21BV1_12TR40)
+                                                      0.08444831 0.34821498 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_byp_icb_cmd_buf/o_dat[2] (sirv_gnrl_bypbuf_DP1_DW57_1)
+                                                      0.00000000 0.34821498 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_sirv_1cyc_sram_ctrl/uop_cmd_wmask[0] (sirv_1cyc_sram_ctrl_DW32_MW4_AW18_AW_LSB2_USR_W2_1)
+                                                      0.00000000 0.34821498 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_sirv_1cyc_sram_ctrl/U55/Z (BUFV2RD_12TR40)
+                                                      0.07911897 0.42733395 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_sirv_1cyc_sram_ctrl/ram_wem[0] (sirv_1cyc_sram_ctrl_DW32_MW4_AW18_AW_LSB2_USR_W2_1)
+                                                      0.00000000 0.42733395 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/ram_wem[0] (sirv_sram_icb_ctrl_DW32_MW4_AW18_AW_LSB2_USR_W2_1)
+                                                      0.00000000 0.42733395 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/dtcm_ram_wem[0] (e203_dtcm_ctrl_1)
+                                                      0.00000000 0.42733395 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/dtcm_ram_wem[0] (e203_cpu_MASTER1_1)
+                                                      0.00000000 0.42733395 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_srams/dtcm_ram_wem[0] (e203_srams_1)
+                                                      0.00000000 0.42733395 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_srams/u_e203_dtcm_ram/wem[0] (e203_dtcm_ram_1)
+                                                      0.00000000 0.42733395 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_srams/u_e203_dtcm_ram/u_sram_wrap_64KX32/WEM[0] (sram_wrap_64KX32_1)
+                                                      0.00000000 0.42733395 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_srams/u_e203_dtcm_ram/u_sram_wrap_64KX32/U6/ZN (INV10SR_12TR40)
+                                                      0.11776751 0.54510146 f
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_srams/u_e203_dtcm_ram/u_sram_wrap_64KX32/banks[0].full_source_and_activation.ram/WEN[5] (RAMSP8KX32)
+                                                      0.00000000 0.54510146 f
+  data arrival time                                              0.54510146
+
+  clock hf_input (rise edge)                          0.00000000 0.00000000
+  clock network delay (ideal)                         0.00000000 0.00000000
+  clock uncertainty                                   0.05000000 0.05000000
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_srams/u_e203_dtcm_ram/u_sram_wrap_64KX32/banks[0].full_source_and_activation.ram/CLK (RAMSP8KX32)
+                                                      0.00000000 0.05000000 r
+  library hold time                                   0.49317685 0.54317683
+  data required time                                             0.54317683
+  --------------------------------------------------------------------------
+  data required time                                             0.54317683
+  data arrival time                                              -0.54510146
+  --------------------------------------------------------------------------
+  slack (MET)                                                    0.00192463
+
+
+  Startpoint: u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_byp_icb_cmd_buf/u_bypbuf_fifo/dp_gt0.fifo_rf[0].fifo_rf_dffl/qout_r_reg[2]
+              (rising edge-triggered flip-flop clocked by hf_input)
+  Endpoint: u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_srams/u_e203_dtcm_ram/u_sram_wrap_64KX32/banks[0].full_source_and_activation.ram
+            (rising edge-triggered flip-flop clocked by hf_input)
+  Path Group: hf_input
+  Path Type: min
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock hf_input (rise edge)                          0.00000000 0.00000000
+  clock network delay (ideal)                         0.00000000 0.00000000
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_byp_icb_cmd_buf/u_bypbuf_fifo/dp_gt0.fifo_rf[0].fifo_rf_dffl/qout_r_reg[2]/CK (DQV0_12TR40)
+                                                      0.00000000 0.00000000 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_byp_icb_cmd_buf/u_bypbuf_fifo/dp_gt0.fifo_rf[0].fifo_rf_dffl/qout_r_reg[2]/Q (DQV0_12TR40)
+                                                      0.26376668 0.26376668 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_byp_icb_cmd_buf/u_bypbuf_fifo/dp_gt0.fifo_rf[0].fifo_rf_dffl/qout[2] (sirv_gnrl_dffl_DW57_1)
+                                                      0.00000000 0.26376668 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_byp_icb_cmd_buf/u_bypbuf_fifo/o_dat[2] (sirv_gnrl_fifo_CUT_READY1_DP1_DW57_1)
+                                                      0.00000000 0.26376668 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_byp_icb_cmd_buf/U107/Z (AO21BV1_12TR40)
+                                                      0.08444831 0.34821498 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_byp_icb_cmd_buf/o_dat[2] (sirv_gnrl_bypbuf_DP1_DW57_1)
+                                                      0.00000000 0.34821498 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_sirv_1cyc_sram_ctrl/uop_cmd_wmask[0] (sirv_1cyc_sram_ctrl_DW32_MW4_AW18_AW_LSB2_USR_W2_1)
+                                                      0.00000000 0.34821498 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_sirv_1cyc_sram_ctrl/U55/Z (BUFV2RD_12TR40)
+                                                      0.07911897 0.42733395 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_sirv_1cyc_sram_ctrl/ram_wem[0] (sirv_1cyc_sram_ctrl_DW32_MW4_AW18_AW_LSB2_USR_W2_1)
+                                                      0.00000000 0.42733395 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/ram_wem[0] (sirv_sram_icb_ctrl_DW32_MW4_AW18_AW_LSB2_USR_W2_1)
+                                                      0.00000000 0.42733395 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/dtcm_ram_wem[0] (e203_dtcm_ctrl_1)
+                                                      0.00000000 0.42733395 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/dtcm_ram_wem[0] (e203_cpu_MASTER1_1)
+                                                      0.00000000 0.42733395 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_srams/dtcm_ram_wem[0] (e203_srams_1)
+                                                      0.00000000 0.42733395 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_srams/u_e203_dtcm_ram/wem[0] (e203_dtcm_ram_1)
+                                                      0.00000000 0.42733395 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_srams/u_e203_dtcm_ram/u_sram_wrap_64KX32/WEM[0] (sram_wrap_64KX32_1)
+                                                      0.00000000 0.42733395 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_srams/u_e203_dtcm_ram/u_sram_wrap_64KX32/U6/ZN (INV10SR_12TR40)
+                                                      0.11776751 0.54510146 f
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_srams/u_e203_dtcm_ram/u_sram_wrap_64KX32/banks[0].full_source_and_activation.ram/WEN[6] (RAMSP8KX32)
+                                                      0.00000000 0.54510146 f
+  data arrival time                                              0.54510146
+
+  clock hf_input (rise edge)                          0.00000000 0.00000000
+  clock network delay (ideal)                         0.00000000 0.00000000
+  clock uncertainty                                   0.05000000 0.05000000
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_srams/u_e203_dtcm_ram/u_sram_wrap_64KX32/banks[0].full_source_and_activation.ram/CLK (RAMSP8KX32)
+                                                      0.00000000 0.05000000 r
+  library hold time                                   0.49317685 0.54317683
+  data required time                                             0.54317683
+  --------------------------------------------------------------------------
+  data required time                                             0.54317683
+  data arrival time                                              -0.54510146
+  --------------------------------------------------------------------------
+  slack (MET)                                                    0.00192463
+
+
+  Startpoint: u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_byp_icb_cmd_buf/u_bypbuf_fifo/dp_gt0.fifo_rf[0].fifo_rf_dffl/qout_r_reg[2]
+              (rising edge-triggered flip-flop clocked by hf_input)
+  Endpoint: u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_srams/u_e203_dtcm_ram/u_sram_wrap_64KX32/banks[0].full_source_and_activation.ram
+            (rising edge-triggered flip-flop clocked by hf_input)
+  Path Group: hf_input
+  Path Type: min
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock hf_input (rise edge)                          0.00000000 0.00000000
+  clock network delay (ideal)                         0.00000000 0.00000000
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_byp_icb_cmd_buf/u_bypbuf_fifo/dp_gt0.fifo_rf[0].fifo_rf_dffl/qout_r_reg[2]/CK (DQV0_12TR40)
+                                                      0.00000000 0.00000000 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_byp_icb_cmd_buf/u_bypbuf_fifo/dp_gt0.fifo_rf[0].fifo_rf_dffl/qout_r_reg[2]/Q (DQV0_12TR40)
+                                                      0.26376668 0.26376668 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_byp_icb_cmd_buf/u_bypbuf_fifo/dp_gt0.fifo_rf[0].fifo_rf_dffl/qout[2] (sirv_gnrl_dffl_DW57_1)
+                                                      0.00000000 0.26376668 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_byp_icb_cmd_buf/u_bypbuf_fifo/o_dat[2] (sirv_gnrl_fifo_CUT_READY1_DP1_DW57_1)
+                                                      0.00000000 0.26376668 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_byp_icb_cmd_buf/U107/Z (AO21BV1_12TR40)
+                                                      0.08444831 0.34821498 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_byp_icb_cmd_buf/o_dat[2] (sirv_gnrl_bypbuf_DP1_DW57_1)
+                                                      0.00000000 0.34821498 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_sirv_1cyc_sram_ctrl/uop_cmd_wmask[0] (sirv_1cyc_sram_ctrl_DW32_MW4_AW18_AW_LSB2_USR_W2_1)
+                                                      0.00000000 0.34821498 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_sirv_1cyc_sram_ctrl/U55/Z (BUFV2RD_12TR40)
+                                                      0.07911897 0.42733395 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/u_sirv_1cyc_sram_ctrl/ram_wem[0] (sirv_1cyc_sram_ctrl_DW32_MW4_AW18_AW_LSB2_USR_W2_1)
+                                                      0.00000000 0.42733395 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/u_sram_icb_ctrl/ram_wem[0] (sirv_sram_icb_ctrl_DW32_MW4_AW18_AW_LSB2_USR_W2_1)
+                                                      0.00000000 0.42733395 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/u_e203_dtcm_ctrl/dtcm_ram_wem[0] (e203_dtcm_ctrl_1)
+                                                      0.00000000 0.42733395 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_cpu/dtcm_ram_wem[0] (e203_cpu_MASTER1_1)
+                                                      0.00000000 0.42733395 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_srams/dtcm_ram_wem[0] (e203_srams_1)
+                                                      0.00000000 0.42733395 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_srams/u_e203_dtcm_ram/wem[0] (e203_dtcm_ram_1)
+                                                      0.00000000 0.42733395 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_srams/u_e203_dtcm_ram/u_sram_wrap_64KX32/WEM[0] (sram_wrap_64KX32_1)
+                                                      0.00000000 0.42733395 r
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_srams/u_e203_dtcm_ram/u_sram_wrap_64KX32/U6/ZN (INV10SR_12TR40)
+                                                      0.11776751 0.54510146 f
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_srams/u_e203_dtcm_ram/u_sram_wrap_64KX32/banks[0].full_source_and_activation.ram/WEN[7] (RAMSP8KX32)
+                                                      0.00000000 0.54510146 f
+  data arrival time                                              0.54510146
+
+  clock hf_input (rise edge)                          0.00000000 0.00000000
+  clock network delay (ideal)                         0.00000000 0.00000000
+  clock uncertainty                                   0.05000000 0.05000000
+  u_e203_subsys_top/u_e203_subsys_main/u_e203_cpu_top/u_e203_srams/u_e203_dtcm_ram/u_sram_wrap_64KX32/banks[0].full_source_and_activation.ram/CLK (RAMSP8KX32)
+                                                      0.00000000 0.05000000 r
+  library hold time                                   0.49317685 0.54317683
+  data required time                                             0.54317683
+  --------------------------------------------------------------------------
+  data required time                                             0.54317683
+  data arrival time                                              -0.54510146
+  --------------------------------------------------------------------------
+  slack (MET)                                                    0.00192463
+
+
+  Startpoint: u_e203_subsys_top/u_sirv_debug_module/jtag_dtm_gen.u_sirv_jtag_dtm/shiftReg_reg[3]
+              (rising edge-triggered flip-flop clocked by jtag_input)
+  Endpoint: u_e203_subsys_top/u_sirv_debug_module/jtag_dtm_gen.u_sirv_jtag_dtm/shiftReg_reg[2]
+            (rising edge-triggered flip-flop clocked by jtag_input)
+  Path Group: jtag_input
+  Path Type: min
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock jtag_input (rise edge)                        0.00000000 0.00000000
+  clock network delay (ideal)                         0.00000000 0.00000000
+  u_e203_subsys_top/u_sirv_debug_module/jtag_dtm_gen.u_sirv_jtag_dtm/shiftReg_reg[3]/CK (DGRNQNV2_12TR40)
+                                                      0.00000000 0.00000000 r
+  u_e203_subsys_top/u_sirv_debug_module/jtag_dtm_gen.u_sirv_jtag_dtm/shiftReg_reg[3]/QN (DGRNQNV2_12TR40)
+                                                      0.21689512 0.21689512 r
+  u_e203_subsys_top/u_sirv_debug_module/jtag_dtm_gen.u_sirv_jtag_dtm/U176/ZN (AOI22V0_12TR40)
+                                                      0.04223387 0.25912899 f
+  u_e203_subsys_top/u_sirv_debug_module/jtag_dtm_gen.u_sirv_jtag_dtm/shiftReg_reg[2]/D (DGRNQNV2_12TR40)
+                                                      0.00000000 0.25912899 f
+  data arrival time                                              0.25912899
+
+  clock jtag_input (rise edge)                        0.00000000 0.00000000
+  clock network delay (ideal)                         0.00000000 0.00000000
+  clock uncertainty                                   0.05000000 0.05000000
+  u_e203_subsys_top/u_sirv_debug_module/jtag_dtm_gen.u_sirv_jtag_dtm/shiftReg_reg[2]/CK (DGRNQNV2_12TR40)
+                                                      0.00000000 0.05000000 r
+  library hold time                                   0.04522298 0.09522298
+  data required time                                             0.09522298
+  --------------------------------------------------------------------------
+  data required time                                             0.09522298
+  data arrival time                                              -0.25912899
+  --------------------------------------------------------------------------
+  slack (MET)                                                    0.16390601
+
+
+  Startpoint: u_e203_subsys_top/u_sirv_debug_module/jtag_dtm_gen.u_sirv_jtag_dtm/shiftReg_reg[11]
+              (rising edge-triggered flip-flop clocked by jtag_input)
+  Endpoint: u_e203_subsys_top/u_sirv_debug_module/jtag_dtm_gen.u_sirv_jtag_dtm/shiftReg_reg[10]
+            (rising edge-triggered flip-flop clocked by jtag_input)
+  Path Group: jtag_input
+  Path Type: min
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock jtag_input (rise edge)                        0.00000000 0.00000000
+  clock network delay (ideal)                         0.00000000 0.00000000
+  u_e203_subsys_top/u_sirv_debug_module/jtag_dtm_gen.u_sirv_jtag_dtm/shiftReg_reg[11]/CK (DGRNQNV2_12TR40)
+                                                      0.00000000 0.00000000 r
+  u_e203_subsys_top/u_sirv_debug_module/jtag_dtm_gen.u_sirv_jtag_dtm/shiftReg_reg[11]/QN (DGRNQNV2_12TR40)
+                                                      0.21021676 0.21021676 r
+  u_e203_subsys_top/u_sirv_debug_module/jtag_dtm_gen.u_sirv_jtag_dtm/U146/ZN (AOI22V0_12TR40)
+                                                      0.05084220 0.26105896 f
+  u_e203_subsys_top/u_sirv_debug_module/jtag_dtm_gen.u_sirv_jtag_dtm/shiftReg_reg[10]/D (DGRNQNV2_12TR40)
+                                                      0.00000000 0.26105896 f
+  data arrival time                                              0.26105896
+
+  clock jtag_input (rise edge)                        0.00000000 0.00000000
+  clock network delay (ideal)                         0.00000000 0.00000000
+  clock uncertainty                                   0.05000000 0.05000000
+  u_e203_subsys_top/u_sirv_debug_module/jtag_dtm_gen.u_sirv_jtag_dtm/shiftReg_reg[10]/CK (DGRNQNV2_12TR40)
+                                                      0.00000000 0.05000000 r
+  library hold time                                   0.04614941 0.09614941
+  data required time                                             0.09614941
+  --------------------------------------------------------------------------
+  data required time                                             0.09614941
+  data arrival time                                              -0.26105896
+  --------------------------------------------------------------------------
+  slack (MET)                                                    0.16490954
+
+
+  Startpoint: u_e203_subsys_top/u_sirv_debug_module/jtag_dtm_gen.u_sirv_jtag_dtm/shiftReg_reg[28]
+              (rising edge-triggered flip-flop clocked by jtag_input)
+  Endpoint: u_e203_subsys_top/u_sirv_debug_module/jtag_dtm_gen.u_sirv_jtag_dtm/shiftReg_reg[27]
+            (rising edge-triggered flip-flop clocked by jtag_input)
+  Path Group: jtag_input
+  Path Type: min
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock jtag_input (rise edge)                        0.00000000 0.00000000
+  clock network delay (ideal)                         0.00000000 0.00000000
+  u_e203_subsys_top/u_sirv_debug_module/jtag_dtm_gen.u_sirv_jtag_dtm/shiftReg_reg[28]/CK (DGRNQNV2_12TR40)
+                                                      0.00000000 0.00000000 r
+  u_e203_subsys_top/u_sirv_debug_module/jtag_dtm_gen.u_sirv_jtag_dtm/shiftReg_reg[28]/QN (DGRNQNV2_12TR40)
+                                                      0.21021676 0.21021676 r
+  u_e203_subsys_top/u_sirv_debug_module/jtag_dtm_gen.u_sirv_jtag_dtm/U147/ZN (AOI22V0_12TR40)
+                                                      0.05084220 0.26105896 f
+  u_e203_subsys_top/u_sirv_debug_module/jtag_dtm_gen.u_sirv_jtag_dtm/shiftReg_reg[27]/D (DGRNQNV2_12TR40)
+                                                      0.00000000 0.26105896 f
+  data arrival time                                              0.26105896
+
+  clock jtag_input (rise edge)                        0.00000000 0.00000000
+  clock network delay (ideal)                         0.00000000 0.00000000
+  clock uncertainty                                   0.05000000 0.05000000
+  u_e203_subsys_top/u_sirv_debug_module/jtag_dtm_gen.u_sirv_jtag_dtm/shiftReg_reg[27]/CK (DGRNQNV2_12TR40)
+                                                      0.00000000 0.05000000 r
+  library hold time                                   0.04614941 0.09614941
+  data required time                                             0.09614941
+  --------------------------------------------------------------------------
+  data required time                                             0.09614941
+  data arrival time                                              -0.26105896
+  --------------------------------------------------------------------------
+  slack (MET)                                                    0.16490954
+
+
+  Startpoint: u_e203_subsys_top/u_sirv_debug_module/jtag_dtm_gen.u_sirv_jtag_dtm/shiftReg_reg[27]
+              (rising edge-triggered flip-flop clocked by jtag_input)
+  Endpoint: u_e203_subsys_top/u_sirv_debug_module/jtag_dtm_gen.u_sirv_jtag_dtm/shiftReg_reg[26]
+            (rising edge-triggered flip-flop clocked by jtag_input)
+  Path Group: jtag_input
+  Path Type: min
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock jtag_input (rise edge)                        0.00000000 0.00000000
+  clock network delay (ideal)                         0.00000000 0.00000000
+  u_e203_subsys_top/u_sirv_debug_module/jtag_dtm_gen.u_sirv_jtag_dtm/shiftReg_reg[27]/CK (DGRNQNV2_12TR40)
+                                                      0.00000000 0.00000000 r
+  u_e203_subsys_top/u_sirv_debug_module/jtag_dtm_gen.u_sirv_jtag_dtm/shiftReg_reg[27]/QN (DGRNQNV2_12TR40)
+                                                      0.21021676 0.21021676 r
+  u_e203_subsys_top/u_sirv_debug_module/jtag_dtm_gen.u_sirv_jtag_dtm/U140/ZN (AOI22V0_12TR40)
+                                                      0.05084220 0.26105896 f
+  u_e203_subsys_top/u_sirv_debug_module/jtag_dtm_gen.u_sirv_jtag_dtm/shiftReg_reg[26]/D (DGRNQNV2_12TR40)
+                                                      0.00000000 0.26105896 f
+  data arrival time                                              0.26105896
+
+  clock jtag_input (rise edge)                        0.00000000 0.00000000
+  clock network delay (ideal)                         0.00000000 0.00000000
+  clock uncertainty                                   0.05000000 0.05000000
+  u_e203_subsys_top/u_sirv_debug_module/jtag_dtm_gen.u_sirv_jtag_dtm/shiftReg_reg[26]/CK (DGRNQNV2_12TR40)
+                                                      0.00000000 0.05000000 r
+  library hold time                                   0.04614941 0.09614941
+  data required time                                             0.09614941
+  --------------------------------------------------------------------------
+  data required time                                             0.09614941
+  data arrival time                                              -0.26105896
+  --------------------------------------------------------------------------
+  slack (MET)                                                    0.16490954
+
+
+  Startpoint: u_e203_subsys_top/u_sirv_debug_module/jtag_dtm_gen.u_sirv_jtag_dtm/shiftReg_reg[26]
+              (rising edge-triggered flip-flop clocked by jtag_input)
+  Endpoint: u_e203_subsys_top/u_sirv_debug_module/jtag_dtm_gen.u_sirv_jtag_dtm/shiftReg_reg[25]
+            (rising edge-triggered flip-flop clocked by jtag_input)
+  Path Group: jtag_input
+  Path Type: min
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock jtag_input (rise edge)                        0.00000000 0.00000000
+  clock network delay (ideal)                         0.00000000 0.00000000
+  u_e203_subsys_top/u_sirv_debug_module/jtag_dtm_gen.u_sirv_jtag_dtm/shiftReg_reg[26]/CK (DGRNQNV2_12TR40)
+                                                      0.00000000 0.00000000 r
+  u_e203_subsys_top/u_sirv_debug_module/jtag_dtm_gen.u_sirv_jtag_dtm/shiftReg_reg[26]/QN (DGRNQNV2_12TR40)
+                                                      0.21021676 0.21021676 r
+  u_e203_subsys_top/u_sirv_debug_module/jtag_dtm_gen.u_sirv_jtag_dtm/U143/ZN (AOI22V0_12TR40)
+                                                      0.05084220 0.26105896 f
+  u_e203_subsys_top/u_sirv_debug_module/jtag_dtm_gen.u_sirv_jtag_dtm/shiftReg_reg[25]/D (DGRNQNV2_12TR40)
+                                                      0.00000000 0.26105896 f
+  data arrival time                                              0.26105896
+
+  clock jtag_input (rise edge)                        0.00000000 0.00000000
+  clock network delay (ideal)                         0.00000000 0.00000000
+  clock uncertainty                                   0.05000000 0.05000000
+  u_e203_subsys_top/u_sirv_debug_module/jtag_dtm_gen.u_sirv_jtag_dtm/shiftReg_reg[25]/CK (DGRNQNV2_12TR40)
+                                                      0.00000000 0.05000000 r
+  library hold time                                   0.04614941 0.09614941
+  data required time                                             0.09614941
+  --------------------------------------------------------------------------
+  data required time                                             0.09614941
+  data arrival time                                              -0.26105896
+  --------------------------------------------------------------------------
+  slack (MET)                                                    0.16490954
+
+
+  Startpoint: u_e203_subsys_top/u_sirv_debug_module/jtag_dtm_gen.u_sirv_jtag_dtm/shiftReg_reg[12]
+              (rising edge-triggered flip-flop clocked by jtag_input)
+  Endpoint: u_e203_subsys_top/u_sirv_debug_module/jtag_dtm_gen.u_sirv_jtag_dtm/shiftReg_reg[11]
+            (rising edge-triggered flip-flop clocked by jtag_input)
+  Path Group: jtag_input
+  Path Type: min
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock jtag_input (rise edge)                        0.00000000 0.00000000
+  clock network delay (ideal)                         0.00000000 0.00000000
+  u_e203_subsys_top/u_sirv_debug_module/jtag_dtm_gen.u_sirv_jtag_dtm/shiftReg_reg[12]/CK (DGRNQNV2_12TR40)
+                                                      0.00000000 0.00000000 r
+  u_e203_subsys_top/u_sirv_debug_module/jtag_dtm_gen.u_sirv_jtag_dtm/shiftReg_reg[12]/QN (DGRNQNV2_12TR40)
+                                                      0.21021676 0.21021676 r
+  u_e203_subsys_top/u_sirv_debug_module/jtag_dtm_gen.u_sirv_jtag_dtm/U144/ZN (AOI22V0_12TR40)
+                                                      0.05084220 0.26105896 f
+  u_e203_subsys_top/u_sirv_debug_module/jtag_dtm_gen.u_sirv_jtag_dtm/shiftReg_reg[11]/D (DGRNQNV2_12TR40)
+                                                      0.00000000 0.26105896 f
+  data arrival time                                              0.26105896
+
+  clock jtag_input (rise edge)                        0.00000000 0.00000000
+  clock network delay (ideal)                         0.00000000 0.00000000
+  clock uncertainty                                   0.05000000 0.05000000
+  u_e203_subsys_top/u_sirv_debug_module/jtag_dtm_gen.u_sirv_jtag_dtm/shiftReg_reg[11]/CK (DGRNQNV2_12TR40)
+                                                      0.00000000 0.05000000 r
+  library hold time                                   0.04614941 0.09614941
+  data required time                                             0.09614941
+  --------------------------------------------------------------------------
+  data required time                                             0.09614941
+  data arrival time                                              -0.26105896
+  --------------------------------------------------------------------------
+  slack (MET)                                                    0.16490954
+
+
+  Startpoint: u_e203_subsys_top/u_sirv_debug_module/jtag_dtm_gen.u_sirv_jtag_dtm/shiftReg_reg[10]
+              (rising edge-triggered flip-flop clocked by jtag_input)
+  Endpoint: u_e203_subsys_top/u_sirv_debug_module/jtag_dtm_gen.u_sirv_jtag_dtm/shiftReg_reg[9]
+            (rising edge-triggered flip-flop clocked by jtag_input)
+  Path Group: jtag_input
+  Path Type: min
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock jtag_input (rise edge)                        0.00000000 0.00000000
+  clock network delay (ideal)                         0.00000000 0.00000000
+  u_e203_subsys_top/u_sirv_debug_module/jtag_dtm_gen.u_sirv_jtag_dtm/shiftReg_reg[10]/CK (DGRNQNV2_12TR40)
+                                                      0.00000000 0.00000000 r
+  u_e203_subsys_top/u_sirv_debug_module/jtag_dtm_gen.u_sirv_jtag_dtm/shiftReg_reg[10]/QN (DGRNQNV2_12TR40)
+                                                      0.21021676 0.21021676 r
+  u_e203_subsys_top/u_sirv_debug_module/jtag_dtm_gen.u_sirv_jtag_dtm/U148/ZN (AOI22V0_12TR40)
+                                                      0.05084220 0.26105896 f
+  u_e203_subsys_top/u_sirv_debug_module/jtag_dtm_gen.u_sirv_jtag_dtm/shiftReg_reg[9]/D (DGRNQNV2_12TR40)
+                                                      0.00000000 0.26105896 f
+  data arrival time                                              0.26105896
+
+  clock jtag_input (rise edge)                        0.00000000 0.00000000
+  clock network delay (ideal)                         0.00000000 0.00000000
+  clock uncertainty                                   0.05000000 0.05000000
+  u_e203_subsys_top/u_sirv_debug_module/jtag_dtm_gen.u_sirv_jtag_dtm/shiftReg_reg[9]/CK (DGRNQNV2_12TR40)
+                                                      0.00000000 0.05000000 r
+  library hold time                                   0.04614941 0.09614941
+  data required time                                             0.09614941
+  --------------------------------------------------------------------------
+  data required time                                             0.09614941
+  data arrival time                                              -0.26105896
+  --------------------------------------------------------------------------
+  slack (MET)                                                    0.16490954
+
+
+  Startpoint: u_e203_subsys_top/u_sirv_debug_module/jtag_dtm_gen.u_sirv_jtag_dtm/u_jtag2debug_cdc_rx/u_i_vld_sync/sync_gen[0].i_is_0.sync_dffr/qout_r_reg[0]
+              (rising edge-triggered flip-flop clocked by jtag_input)
+  Endpoint: u_e203_subsys_top/u_sirv_debug_module/jtag_dtm_gen.u_sirv_jtag_dtm/u_jtag2debug_cdc_rx/u_i_vld_sync/sync_gen[1].i_is_not_0.sync_dffr/qout_r_reg[0]
+            (rising edge-triggered flip-flop clocked by jtag_input)
+  Path Group: jtag_input
+  Path Type: min
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock jtag_input (rise edge)                        0.00000000 0.00000000
+  clock network delay (ideal)                         0.00000000 0.00000000
+  u_e203_subsys_top/u_sirv_debug_module/jtag_dtm_gen.u_sirv_jtag_dtm/u_jtag2debug_cdc_rx/u_i_vld_sync/sync_gen[0].i_is_0.sync_dffr/qout_r_reg[0]/CK (DRNQV0_12TR40)
+                                                      0.00000000 0.00000000 r
+  u_e203_subsys_top/u_sirv_debug_module/jtag_dtm_gen.u_sirv_jtag_dtm/u_jtag2debug_cdc_rx/u_i_vld_sync/sync_gen[0].i_is_0.sync_dffr/qout_r_reg[0]/Q (DRNQV0_12TR40)
+                                                      0.26817542 0.26817542 f
+  u_e203_subsys_top/u_sirv_debug_module/jtag_dtm_gen.u_sirv_jtag_dtm/u_jtag2debug_cdc_rx/u_i_vld_sync/sync_gen[0].i_is_0.sync_dffr/qout[0] (sirv_gnrl_dffr_DW1_3)
+                                                      0.00000000 0.26817542 f
+  u_e203_subsys_top/u_sirv_debug_module/jtag_dtm_gen.u_sirv_jtag_dtm/u_jtag2debug_cdc_rx/u_i_vld_sync/sync_gen[1].i_is_not_0.sync_dffr/dnxt[0] (sirv_gnrl_dffr_DW1_2)
+                                                      0.00000000 0.26817542 f
+  u_e203_subsys_top/u_sirv_debug_module/jtag_dtm_gen.u_sirv_jtag_dtm/u_jtag2debug_cdc_rx/u_i_vld_sync/sync_gen[1].i_is_not_0.sync_dffr/qout_r_reg[0]/D (DRNQV0_12TR40)
+                                                      0.00000000 0.26817542 f
+  data arrival time                                              0.26817542
+
+  clock jtag_input (rise edge)                        0.00000000 0.00000000
+  clock network delay (ideal)                         0.00000000 0.00000000
+  clock uncertainty                                   0.05000000 0.05000000
+  u_e203_subsys_top/u_sirv_debug_module/jtag_dtm_gen.u_sirv_jtag_dtm/u_jtag2debug_cdc_rx/u_i_vld_sync/sync_gen[1].i_is_not_0.sync_dffr/qout_r_reg[0]/CK (DRNQV0_12TR40)
+                                                      0.00000000 0.05000000 r
+  library hold time                                   0.03150764 0.08150764
+  data required time                                             0.08150764
+  --------------------------------------------------------------------------
+  data required time                                             0.08150764
+  data arrival time                                              -0.26817542
+  --------------------------------------------------------------------------
+  slack (MET)                                                    0.18666779
+
+
+  Startpoint: u_e203_subsys_top/u_sirv_aon_top/u_sirv_aon_wrapper/bootrom_deglitch/T_8_reg/CK
+              (internal path startpoint clocked by lf_input)
+  Endpoint: u_e203_subsys_top/u_sirv_aon_top/u_sirv_aon_wrapper/bootrom_deglitch/T_9_reg
+            (rising edge-triggered flip-flop clocked by lf_input)
+  Path Group: lf_input
+  Path Type: min
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock lf_input (rise edge)                          0.00000000 0.00000000
+  clock network delay (ideal)                         0.00000000 0.00000000
+  input external delay                                0.00000000 0.00000000 r
+  u_e203_subsys_top/u_sirv_aon_top/u_sirv_aon_wrapper/bootrom_deglitch/T_8_reg/CK (DQV0_12TR40)
+                                                      0.00000000 0.00000000 r
+  u_e203_subsys_top/u_sirv_aon_top/u_sirv_aon_wrapper/bootrom_deglitch/T_8_reg/Q (DQV0_12TR40)
+                                                      0.25257188 0.25257188 f
+  u_e203_subsys_top/u_sirv_aon_top/u_sirv_aon_wrapper/bootrom_deglitch/T_9_reg/D (DQV0_12TR40)
+                                                      0.00000000 0.25257188 f
+  data arrival time                                              0.25257188
+
+  clock lf_input (rise edge)                          0.00000000 0.00000000
+  clock network delay (ideal)                         0.00000000 0.00000000
+  clock uncertainty                                   0.05000000 0.05000000
+  u_e203_subsys_top/u_sirv_aon_top/u_sirv_aon_wrapper/bootrom_deglitch/T_9_reg/CK (DQV0_12TR40)
+                                                      0.00000000 0.05000000 r
+  library hold time                                   0.02804853 0.07804853
+  data required time                                             0.07804853
+  --------------------------------------------------------------------------
+  data required time                                             0.07804853
+  data arrival time                                              -0.25257188
+  --------------------------------------------------------------------------
+  slack (MET)                                                    0.17452335
+
+
+  Startpoint: u_e203_subsys_top/u_sirv_aon_top/u_sirv_aon_wrapper/bootrom_deglitch/T_9_reg
+              (rising edge-triggered flip-flop clocked by lf_input)
+  Endpoint: u_e203_subsys_top/u_sirv_aon_top/u_sirv_aon_wrapper/bootrom_deglitch/sync_reg
+            (rising edge-triggered flip-flop clocked by lf_input)
+  Path Group: lf_input
+  Path Type: min
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock lf_input (rise edge)                          0.00000000 0.00000000
+  clock network delay (ideal)                         0.00000000 0.00000000
+  u_e203_subsys_top/u_sirv_aon_top/u_sirv_aon_wrapper/bootrom_deglitch/T_9_reg/CK (DQV0_12TR40)
+                                                      0.00000000 0.00000000 r
+  u_e203_subsys_top/u_sirv_aon_top/u_sirv_aon_wrapper/bootrom_deglitch/T_9_reg/Q (DQV0_12TR40)
+                                                      0.25257188 0.25257188 f
+  u_e203_subsys_top/u_sirv_aon_top/u_sirv_aon_wrapper/bootrom_deglitch/sync_reg/D (DQV0_12TR40)
+                                                      0.00000000 0.25257188 f
+  data arrival time                                              0.25257188
+
+  clock lf_input (rise edge)                          0.00000000 0.00000000
+  clock network delay (ideal)                         0.00000000 0.00000000
+  clock uncertainty                                   0.05000000 0.05000000
+  u_e203_subsys_top/u_sirv_aon_top/u_sirv_aon_wrapper/bootrom_deglitch/sync_reg/CK (DQV0_12TR40)
+                                                      0.00000000 0.05000000 r
+  library hold time                                   0.02804853 0.07804853
+  data required time                                             0.07804853
+  --------------------------------------------------------------------------
+  data required time                                             0.07804853
+  data arrival time                                              -0.25257188
+  --------------------------------------------------------------------------
+  slack (MET)                                                    0.17452335
+
+
+  Startpoint: u_e203_subsys_top/u_sirv_aon_top/u_sirv_aon_wrapper/dwakeup_deglitch/T_8_reg
+              (rising edge-triggered flip-flop clocked by lf_input)
+  Endpoint: u_e203_subsys_top/u_sirv_aon_top/u_sirv_aon_wrapper/dwakeup_deglitch/T_9_reg
+            (rising edge-triggered flip-flop clocked by lf_input)
+  Path Group: lf_input
+  Path Type: min
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock lf_input (rise edge)                          0.00000000 0.00000000
+  clock network delay (ideal)                         0.00000000 0.00000000
+  u_e203_subsys_top/u_sirv_aon_top/u_sirv_aon_wrapper/dwakeup_deglitch/T_8_reg/CK (DQV0_12TR40)
+                                                      0.00000000 0.00000000 r
+  u_e203_subsys_top/u_sirv_aon_top/u_sirv_aon_wrapper/dwakeup_deglitch/T_8_reg/Q (DQV0_12TR40)
+                                                      0.25257188 0.25257188 f
+  u_e203_subsys_top/u_sirv_aon_top/u_sirv_aon_wrapper/dwakeup_deglitch/T_9_reg/D (DQV0_12TR40)
+                                                      0.00000000 0.25257188 f
+  data arrival time                                              0.25257188
+
+  clock lf_input (rise edge)                          0.00000000 0.00000000
+  clock network delay (ideal)                         0.00000000 0.00000000
+  clock uncertainty                                   0.05000000 0.05000000
+  u_e203_subsys_top/u_sirv_aon_top/u_sirv_aon_wrapper/dwakeup_deglitch/T_9_reg/CK (DQV0_12TR40)
+                                                      0.00000000 0.05000000 r
+  library hold time                                   0.02804853 0.07804853
+  data required time                                             0.07804853
+  --------------------------------------------------------------------------
+  data required time                                             0.07804853
+  data arrival time                                              -0.25257188
+  --------------------------------------------------------------------------
+  slack (MET)                                                    0.17452335
+
+
+  Startpoint: u_e203_subsys_top/u_sirv_aon_top/u_sirv_aon_wrapper/dwakeup_deglitch/T_9_reg
+              (rising edge-triggered flip-flop clocked by lf_input)
+  Endpoint: u_e203_subsys_top/u_sirv_aon_top/u_sirv_aon_wrapper/dwakeup_deglitch/sync_reg
+            (rising edge-triggered flip-flop clocked by lf_input)
+  Path Group: lf_input
+  Path Type: min
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock lf_input (rise edge)                          0.00000000 0.00000000
+  clock network delay (ideal)                         0.00000000 0.00000000
+  u_e203_subsys_top/u_sirv_aon_top/u_sirv_aon_wrapper/dwakeup_deglitch/T_9_reg/CK (DQV0_12TR40)
+                                                      0.00000000 0.00000000 r
+  u_e203_subsys_top/u_sirv_aon_top/u_sirv_aon_wrapper/dwakeup_deglitch/T_9_reg/Q (DQV0_12TR40)
+                                                      0.25257188 0.25257188 f
+  u_e203_subsys_top/u_sirv_aon_top/u_sirv_aon_wrapper/dwakeup_deglitch/sync_reg/D (DQV0_12TR40)
+                                                      0.00000000 0.25257188 f
+  data arrival time                                              0.25257188
+
+  clock lf_input (rise edge)                          0.00000000 0.00000000
+  clock network delay (ideal)                         0.00000000 0.00000000
+  clock uncertainty                                   0.05000000 0.05000000
+  u_e203_subsys_top/u_sirv_aon_top/u_sirv_aon_wrapper/dwakeup_deglitch/sync_reg/CK (DQV0_12TR40)
+                                                      0.00000000 0.05000000 r
+  library hold time                                   0.02804853 0.07804853
+  data required time                                             0.07804853
+  --------------------------------------------------------------------------
+  data required time                                             0.07804853
+  data arrival time                                              -0.25257188
+  --------------------------------------------------------------------------
+  slack (MET)                                                    0.17452335
+
+
+  Startpoint: u_e203_subsys_top/u_sirv_aon_top/u_sirv_aon_wrapper/u_sirv_aon/u_sirv_pmu/erst_reset_r_reg/CK
+              (internal path startpoint clocked by lf_input)
+  Endpoint: u_e203_subsys_top/u_sirv_aon_top/u_sirv_aon_wrapper/u_sirv_aon/u_sirv_pmu/erst_reset_r_r_reg
+            (rising edge-triggered flip-flop clocked by lf_input)
+  Path Group: lf_input
+  Path Type: min
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock lf_input (rise edge)                          0.00000000 0.00000000
+  clock network delay (ideal)                         0.00000000 0.00000000
+  input external delay                                0.00000000 0.00000000 r
+  u_e203_subsys_top/u_sirv_aon_top/u_sirv_aon_wrapper/u_sirv_aon/u_sirv_pmu/erst_reset_r_reg/CK (DSNQV0_12TR40)
+                                                      0.00000000 0.00000000 r
+  u_e203_subsys_top/u_sirv_aon_top/u_sirv_aon_wrapper/u_sirv_aon/u_sirv_pmu/erst_reset_r_reg/Q (DSNQV0_12TR40)
+                                                      0.27078757 0.27078757 f
+  u_e203_subsys_top/u_sirv_aon_top/u_sirv_aon_wrapper/u_sirv_aon/u_sirv_pmu/erst_reset_r_r_reg/D (DSNQV0_12TR40)
+                                                      0.00000000 0.27078757 f
+  data arrival time                                              0.27078757
+
+  clock lf_input (rise edge)                          0.00000000 0.00000000
+  clock network delay (ideal)                         0.00000000 0.00000000
+  clock uncertainty                                   0.05000000 0.05000000
+  u_e203_subsys_top/u_sirv_aon_top/u_sirv_aon_wrapper/u_sirv_aon/u_sirv_pmu/erst_reset_r_r_reg/CK (DSNQV0_12TR40)
+                                                      0.00000000 0.05000000 r
+  library hold time                                   0.04390558 0.09390558
+  data required time                                             0.09390558
+  --------------------------------------------------------------------------
+  data required time                                             0.09390558
+  data arrival time                                              -0.27078757
+  --------------------------------------------------------------------------
+  slack (MET)                                                    0.17688198
+
+
+  Startpoint: u_e203_subsys_top/u_sirv_aon_top/u_sirv_aon_wrapper/u_sirv_aon/u_sirv_pmu/wdog_reset_r_reg/CK
+              (internal path startpoint clocked by lf_input)
+  Endpoint: u_e203_subsys_top/u_sirv_aon_top/u_sirv_aon_wrapper/u_sirv_aon/u_sirv_pmu/wdog_reset_r_r_reg
+            (rising edge-triggered flip-flop clocked by lf_input)
+  Path Group: lf_input
+  Path Type: min
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock lf_input (rise edge)                          0.00000000 0.00000000
+  clock network delay (ideal)                         0.00000000 0.00000000
+  input external delay                                0.00000000 0.00000000 r
+  u_e203_subsys_top/u_sirv_aon_top/u_sirv_aon_wrapper/u_sirv_aon/u_sirv_pmu/wdog_reset_r_reg/CK (DSNQV0_12TR40)
+                                                      0.00000000 0.00000000 r
+  u_e203_subsys_top/u_sirv_aon_top/u_sirv_aon_wrapper/u_sirv_aon/u_sirv_pmu/wdog_reset_r_reg/Q (DSNQV0_12TR40)
+                                                      0.27078757 0.27078757 f
+  u_e203_subsys_top/u_sirv_aon_top/u_sirv_aon_wrapper/u_sirv_aon/u_sirv_pmu/wdog_reset_r_r_reg/D (DSNQV0_12TR40)
+                                                      0.00000000 0.27078757 f
+  data arrival time                                              0.27078757
+
+  clock lf_input (rise edge)                          0.00000000 0.00000000
+  clock network delay (ideal)                         0.00000000 0.00000000
+  clock uncertainty                                   0.05000000 0.05000000
+  u_e203_subsys_top/u_sirv_aon_top/u_sirv_aon_wrapper/u_sirv_aon/u_sirv_pmu/wdog_reset_r_r_reg/CK (DSNQV0_12TR40)
+                                                      0.00000000 0.05000000 r
+  library hold time                                   0.04390558 0.09390558
+  data required time                                             0.09390558
+  --------------------------------------------------------------------------
+  data required time                                             0.09390558
+  data arrival time                                              -0.27078757
+  --------------------------------------------------------------------------
+  slack (MET)                                                    0.17688198
+
+
+  Startpoint: u_e203_subsys_top/u_sirv_aon_top/u_sirv_aon_wrapper/u_sirv_aon/u_sirv_pmu/T_355_reg/CK
+              (internal path startpoint clocked by lf_input)
+  Endpoint: u_e203_subsys_top/u_sirv_aon_top/u_sirv_aon_wrapper/u_sirv_aon/u_sirv_pmu/T_356_reg
+            (rising edge-triggered flip-flop clocked by lf_input)
+  Path Group: lf_input
+  Path Type: min
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock lf_input (rise edge)                          0.00000000 0.00000000
+  clock network delay (ideal)                         0.00000000 0.00000000
+  input external delay                                0.00000000 0.00000000 r
+  u_e203_subsys_top/u_sirv_aon_top/u_sirv_aon_wrapper/u_sirv_aon/u_sirv_pmu/T_355_reg/CK (DSNQV0_12TR40)
+                                                      0.00000000 0.00000000 r
+  u_e203_subsys_top/u_sirv_aon_top/u_sirv_aon_wrapper/u_sirv_aon/u_sirv_pmu/T_355_reg/Q (DSNQV0_12TR40)
+                                                      0.27078757 0.27078757 f
+  u_e203_subsys_top/u_sirv_aon_top/u_sirv_aon_wrapper/u_sirv_aon/u_sirv_pmu/T_356_reg/D (DSNQV0_12TR40)
+                                                      0.00000000 0.27078757 f
+  data arrival time                                              0.27078757
+
+  clock lf_input (rise edge)                          0.00000000 0.00000000
+  clock network delay (ideal)                         0.00000000 0.00000000
+  clock uncertainty                                   0.05000000 0.05000000
+  u_e203_subsys_top/u_sirv_aon_top/u_sirv_aon_wrapper/u_sirv_aon/u_sirv_pmu/T_356_reg/CK (DSNQV0_12TR40)
+                                                      0.00000000 0.05000000 r
+  library hold time                                   0.04390558 0.09390558
+  data required time                                             0.09390558
+  --------------------------------------------------------------------------
+  data required time                                             0.09390558
+  data arrival time                                              -0.27078757
+  --------------------------------------------------------------------------
+  slack (MET)                                                    0.17688198
+
+
+  Startpoint: u_e203_subsys_top/u_sirv_aon_top/u_sirv_aon_wrapper/bootrom_deglitch/sync_reg
+              (rising edge-triggered flip-flop clocked by lf_input)
+  Endpoint: u_e203_subsys_top/u_sirv_aon_top/u_sirv_aon_wrapper/bootrom_deglitch/last_reg
+            (rising edge-triggered flip-flop clocked by lf_input)
+  Path Group: lf_input
+  Path Type: min
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock lf_input (rise edge)                          0.00000000 0.00000000
+  clock network delay (ideal)                         0.00000000 0.00000000
+  u_e203_subsys_top/u_sirv_aon_top/u_sirv_aon_wrapper/bootrom_deglitch/sync_reg/CK (DQV0_12TR40)
+                                                      0.00000000 0.00000000 r
+  u_e203_subsys_top/u_sirv_aon_top/u_sirv_aon_wrapper/bootrom_deglitch/sync_reg/Q (DQV0_12TR40)
+                                                      0.25871456 0.25871456 f
+  u_e203_subsys_top/u_sirv_aon_top/u_sirv_aon_wrapper/bootrom_deglitch/last_reg/D (DQV0_12TR40)
+                                                      0.00000000 0.25871456 f
+  data arrival time                                              0.25871456
+
+  clock lf_input (rise edge)                          0.00000000 0.00000000
+  clock network delay (ideal)                         0.00000000 0.00000000
+  clock uncertainty                                   0.05000000 0.05000000
+  u_e203_subsys_top/u_sirv_aon_top/u_sirv_aon_wrapper/bootrom_deglitch/last_reg/CK (DQV0_12TR40)
+                                                      0.00000000 0.05000000 r
+  library hold time                                   0.02543072 0.07543072
+  data required time                                             0.07543072
+  --------------------------------------------------------------------------
+  data required time                                             0.07543072
+  data arrival time                                              -0.25871456
+  --------------------------------------------------------------------------
+  slack (MET)                                                    0.18328384
+
+
+1

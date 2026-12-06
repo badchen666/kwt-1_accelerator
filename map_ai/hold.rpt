@@ -1,0 +1,407 @@
+ 
+****************************************
+Report : timing
+        -path full
+        -delay min
+        -max_paths 10
+Design : k64_nice_bridge
+Version: O-2018.06-SP1
+Date   : Sun Dec  6 16:44:12 2026
+****************************************
+
+ # A fanout number of 1000 was used for high fanout net computations.
+
+Operating Conditions: ss_v0p99_125c   Library: scc40nll_vhsc40_rvt_ss_v0p99_125c_basic
+Wire Load Model Mode: top
+
+  Startpoint: engine/u_kse/u_mm/u_arr/u_weights/wr_data_reg[2]
+              (rising edge-triggered flip-flop clocked by core_clk)
+  Endpoint: engine/u_kse/u_mm/u_arr/u_weights/u_primary/g_bank[0].g_macro[0].u_ram
+            (rising edge-triggered flip-flop clocked by core_clk)
+  Path Group: core_clk
+  Path Type: min
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock core_clk (rise edge)                              0.00       0.00
+  clock network delay (ideal)                             0.00       0.00
+  engine/u_kse/u_mm/u_arr/u_weights/wr_data_reg[2]/CK (DQV0_12TR40)
+                                                          0.00       0.00 r
+  engine/u_kse/u_mm/u_arr/u_weights/wr_data_reg[2]/Q (DQV0_12TR40)
+                                                          0.29       0.29 f
+  engine/u_kse/u_mm/u_arr/u_weights/u_primary/wr_data[2] (k64_skew_plane_4_3_0_0)
+                                                          0.00       0.29 f
+  engine/u_kse/u_mm/u_arr/u_weights/u_primary/U974/ZN (AOI22V0_12TR40)
+                                                          0.10       0.39 r
+  engine/u_kse/u_mm/u_arr/u_weights/u_primary/U975/ZN (NAND2CV0_12TR40)
+                                                          0.07       0.47 f
+  engine/u_kse/u_mm/u_arr/u_weights/u_primary/g_bank[0].g_macro[0].u_ram/D[10] (RAMSP128X16)
+                                                          0.00       0.47 f
+  data arrival time                                                  0.47
+
+  clock core_clk (rise edge)                              0.00       0.00
+  clock network delay (ideal)                             0.00       0.00
+  clock uncertainty                                       0.05       0.05
+  engine/u_kse/u_mm/u_arr/u_weights/u_primary/g_bank[0].g_macro[0].u_ram/CLK (RAMSP128X16)
+                                                          0.00       0.05 r
+  library hold time                                       0.42       0.47
+  data required time                                                 0.47
+  --------------------------------------------------------------------------
+  data required time                                                 0.47
+  data arrival time                                                 -0.47
+  --------------------------------------------------------------------------
+  slack (MET)                                                        0.00
+
+
+  Startpoint: engine/u_kse/u_mm/u_arr/u_weights/wr_data_reg[3]
+              (rising edge-triggered flip-flop clocked by core_clk)
+  Endpoint: engine/u_kse/u_mm/u_arr/u_weights/u_primary/g_bank[0].g_macro[0].u_ram
+            (rising edge-triggered flip-flop clocked by core_clk)
+  Path Group: core_clk
+  Path Type: min
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock core_clk (rise edge)                              0.00       0.00
+  clock network delay (ideal)                             0.00       0.00
+  engine/u_kse/u_mm/u_arr/u_weights/wr_data_reg[3]/CK (DQV0_12TR40)
+                                                          0.00       0.00 r
+  engine/u_kse/u_mm/u_arr/u_weights/wr_data_reg[3]/Q (DQV0_12TR40)
+                                                          0.29       0.29 f
+  engine/u_kse/u_mm/u_arr/u_weights/u_primary/wr_data[3] (k64_skew_plane_4_3_0_0)
+                                                          0.00       0.29 f
+  engine/u_kse/u_mm/u_arr/u_weights/u_primary/U1730/ZN (AOI22V0_12TR40)
+                                                          0.10       0.39 r
+  engine/u_kse/u_mm/u_arr/u_weights/u_primary/U1731/ZN (NAND2CV0_12TR40)
+                                                          0.07       0.47 f
+  engine/u_kse/u_mm/u_arr/u_weights/u_primary/g_bank[0].g_macro[0].u_ram/D[11] (RAMSP128X16)
+                                                          0.00       0.47 f
+  data arrival time                                                  0.47
+
+  clock core_clk (rise edge)                              0.00       0.00
+  clock network delay (ideal)                             0.00       0.00
+  clock uncertainty                                       0.05       0.05
+  engine/u_kse/u_mm/u_arr/u_weights/u_primary/g_bank[0].g_macro[0].u_ram/CLK (RAMSP128X16)
+                                                          0.00       0.05 r
+  library hold time                                       0.42       0.47
+  data required time                                                 0.47
+  --------------------------------------------------------------------------
+  data required time                                                 0.47
+  data arrival time                                                 -0.47
+  --------------------------------------------------------------------------
+  slack (MET)                                                        0.00
+
+
+  Startpoint: engine/u_kse/u_mm/u_arr/u_weights/wr_data_reg[1]
+              (rising edge-triggered flip-flop clocked by core_clk)
+  Endpoint: engine/u_kse/u_mm/u_arr/u_weights/u_primary/g_bank[0].g_macro[0].u_ram
+            (rising edge-triggered flip-flop clocked by core_clk)
+  Path Group: core_clk
+  Path Type: min
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock core_clk (rise edge)                              0.00       0.00
+  clock network delay (ideal)                             0.00       0.00
+  engine/u_kse/u_mm/u_arr/u_weights/wr_data_reg[1]/CK (DQV0_12TR40)
+                                                          0.00       0.00 r
+  engine/u_kse/u_mm/u_arr/u_weights/wr_data_reg[1]/Q (DQV0_12TR40)
+                                                          0.29       0.29 f
+  engine/u_kse/u_mm/u_arr/u_weights/u_primary/wr_data[1] (k64_skew_plane_4_3_0_0)
+                                                          0.00       0.29 f
+  engine/u_kse/u_mm/u_arr/u_weights/u_primary/U1085/ZN (AOI22V0_12TR40)
+                                                          0.10       0.39 r
+  engine/u_kse/u_mm/u_arr/u_weights/u_primary/U1189/ZN (NAND2CV0_12TR40)
+                                                          0.07       0.47 f
+  engine/u_kse/u_mm/u_arr/u_weights/u_primary/g_bank[0].g_macro[0].u_ram/D[1] (RAMSP128X16)
+                                                          0.00       0.47 f
+  data arrival time                                                  0.47
+
+  clock core_clk (rise edge)                              0.00       0.00
+  clock network delay (ideal)                             0.00       0.00
+  clock uncertainty                                       0.05       0.05
+  engine/u_kse/u_mm/u_arr/u_weights/u_primary/g_bank[0].g_macro[0].u_ram/CLK (RAMSP128X16)
+                                                          0.00       0.05 r
+  library hold time                                       0.42       0.47
+  data required time                                                 0.47
+  --------------------------------------------------------------------------
+  data required time                                                 0.47
+  data arrival time                                                 -0.47
+  --------------------------------------------------------------------------
+  slack (MET)                                                        0.00
+
+
+  Startpoint: engine/u_kse/u_mm/u_arr/u_weights/wr_data_reg[2]
+              (rising edge-triggered flip-flop clocked by core_clk)
+  Endpoint: engine/u_kse/u_mm/u_arr/u_weights/u_primary/g_bank[0].g_macro[0].u_ram
+            (rising edge-triggered flip-flop clocked by core_clk)
+  Path Group: core_clk
+  Path Type: min
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock core_clk (rise edge)                              0.00       0.00
+  clock network delay (ideal)                             0.00       0.00
+  engine/u_kse/u_mm/u_arr/u_weights/wr_data_reg[2]/CK (DQV0_12TR40)
+                                                          0.00       0.00 r
+  engine/u_kse/u_mm/u_arr/u_weights/wr_data_reg[2]/Q (DQV0_12TR40)
+                                                          0.29       0.29 f
+  engine/u_kse/u_mm/u_arr/u_weights/u_primary/wr_data[2] (k64_skew_plane_4_3_0_0)
+                                                          0.00       0.29 f
+  engine/u_kse/u_mm/u_arr/u_weights/u_primary/U974/ZN (AOI22V0_12TR40)
+                                                          0.10       0.39 r
+  engine/u_kse/u_mm/u_arr/u_weights/u_primary/U1518/ZN (NAND2CV0_12TR40)
+                                                          0.07       0.47 f
+  engine/u_kse/u_mm/u_arr/u_weights/u_primary/g_bank[0].g_macro[0].u_ram/D[2] (RAMSP128X16)
+                                                          0.00       0.47 f
+  data arrival time                                                  0.47
+
+  clock core_clk (rise edge)                              0.00       0.00
+  clock network delay (ideal)                             0.00       0.00
+  clock uncertainty                                       0.05       0.05
+  engine/u_kse/u_mm/u_arr/u_weights/u_primary/g_bank[0].g_macro[0].u_ram/CLK (RAMSP128X16)
+                                                          0.00       0.05 r
+  library hold time                                       0.42       0.47
+  data required time                                                 0.47
+  --------------------------------------------------------------------------
+  data required time                                                 0.47
+  data arrival time                                                 -0.47
+  --------------------------------------------------------------------------
+  slack (MET)                                                        0.00
+
+
+  Startpoint: engine/u_kse/u_mm/u_arr/u_weights/wr_data_reg[3]
+              (rising edge-triggered flip-flop clocked by core_clk)
+  Endpoint: engine/u_kse/u_mm/u_arr/u_weights/u_primary/g_bank[0].g_macro[0].u_ram
+            (rising edge-triggered flip-flop clocked by core_clk)
+  Path Group: core_clk
+  Path Type: min
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock core_clk (rise edge)                              0.00       0.00
+  clock network delay (ideal)                             0.00       0.00
+  engine/u_kse/u_mm/u_arr/u_weights/wr_data_reg[3]/CK (DQV0_12TR40)
+                                                          0.00       0.00 r
+  engine/u_kse/u_mm/u_arr/u_weights/wr_data_reg[3]/Q (DQV0_12TR40)
+                                                          0.29       0.29 f
+  engine/u_kse/u_mm/u_arr/u_weights/u_primary/wr_data[3] (k64_skew_plane_4_3_0_0)
+                                                          0.00       0.29 f
+  engine/u_kse/u_mm/u_arr/u_weights/u_primary/U1730/ZN (AOI22V0_12TR40)
+                                                          0.10       0.39 r
+  engine/u_kse/u_mm/u_arr/u_weights/u_primary/U1967/ZN (NAND2CV0_12TR40)
+                                                          0.07       0.47 f
+  engine/u_kse/u_mm/u_arr/u_weights/u_primary/g_bank[0].g_macro[0].u_ram/D[3] (RAMSP128X16)
+                                                          0.00       0.47 f
+  data arrival time                                                  0.47
+
+  clock core_clk (rise edge)                              0.00       0.00
+  clock network delay (ideal)                             0.00       0.00
+  clock uncertainty                                       0.05       0.05
+  engine/u_kse/u_mm/u_arr/u_weights/u_primary/g_bank[0].g_macro[0].u_ram/CLK (RAMSP128X16)
+                                                          0.00       0.05 r
+  library hold time                                       0.42       0.47
+  data required time                                                 0.47
+  --------------------------------------------------------------------------
+  data required time                                                 0.47
+  data arrival time                                                 -0.47
+  --------------------------------------------------------------------------
+  slack (MET)                                                        0.00
+
+
+  Startpoint: engine/u_kse/u_mm/u_arr/u_weights/wr_data_reg[1]
+              (rising edge-triggered flip-flop clocked by core_clk)
+  Endpoint: engine/u_kse/u_mm/u_arr/u_weights/u_primary/g_bank[0].g_macro[0].u_ram
+            (rising edge-triggered flip-flop clocked by core_clk)
+  Path Group: core_clk
+  Path Type: min
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock core_clk (rise edge)                              0.00       0.00
+  clock network delay (ideal)                             0.00       0.00
+  engine/u_kse/u_mm/u_arr/u_weights/wr_data_reg[1]/CK (DQV0_12TR40)
+                                                          0.00       0.00 r
+  engine/u_kse/u_mm/u_arr/u_weights/wr_data_reg[1]/Q (DQV0_12TR40)
+                                                          0.29       0.29 f
+  engine/u_kse/u_mm/u_arr/u_weights/u_primary/wr_data[1] (k64_skew_plane_4_3_0_0)
+                                                          0.00       0.29 f
+  engine/u_kse/u_mm/u_arr/u_weights/u_primary/U1085/ZN (AOI22V0_12TR40)
+                                                          0.10       0.39 r
+  engine/u_kse/u_mm/u_arr/u_weights/u_primary/U1086/ZN (NAND2CV0_12TR40)
+                                                          0.07       0.47 f
+  engine/u_kse/u_mm/u_arr/u_weights/u_primary/g_bank[0].g_macro[0].u_ram/D[9] (RAMSP128X16)
+                                                          0.00       0.47 f
+  data arrival time                                                  0.47
+
+  clock core_clk (rise edge)                              0.00       0.00
+  clock network delay (ideal)                             0.00       0.00
+  clock uncertainty                                       0.05       0.05
+  engine/u_kse/u_mm/u_arr/u_weights/u_primary/g_bank[0].g_macro[0].u_ram/CLK (RAMSP128X16)
+                                                          0.00       0.05 r
+  library hold time                                       0.42       0.47
+  data required time                                                 0.47
+  --------------------------------------------------------------------------
+  data required time                                                 0.47
+  data arrival time                                                 -0.47
+  --------------------------------------------------------------------------
+  slack (MET)                                                        0.00
+
+
+  Startpoint: engine/u_kse/u_mm/u_arr/u_weights/wr_data_reg[68]
+              (rising edge-triggered flip-flop clocked by core_clk)
+  Endpoint: engine/u_kse/u_mm/u_arr/u_weights/g_side.u_side/g_bank[0].g_macro[1].u_ram
+            (rising edge-triggered flip-flop clocked by core_clk)
+  Path Group: core_clk
+  Path Type: min
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock core_clk (rise edge)                              0.00       0.00
+  clock network delay (ideal)                             0.00       0.00
+  engine/u_kse/u_mm/u_arr/u_weights/wr_data_reg[68]/CK (DQV0_12TR40)
+                                                          0.00       0.00 r
+  engine/u_kse/u_mm/u_arr/u_weights/wr_data_reg[68]/Q (DQV0_12TR40)
+                                                          0.29       0.29 f
+  engine/u_kse/u_mm/u_arr/u_weights/g_side.u_side/wr_data[68] (k64_skew_plane_2_2_12_0)
+                                                          0.00       0.29 f
+  engine/u_kse/u_mm/u_arr/u_weights/g_side.u_side/U257/ZN (AOI21V0_12TR40)
+                                                          0.11       0.40 r
+  engine/u_kse/u_mm/u_arr/u_weights/g_side.u_side/U390/ZN (OAI211V0_12TR40)
+                                                          0.07       0.47 f
+  engine/u_kse/u_mm/u_arr/u_weights/g_side.u_side/g_bank[0].g_macro[1].u_ram/D[12] (RAMSP128X16)
+                                                          0.00       0.47 f
+  data arrival time                                                  0.47
+
+  clock core_clk (rise edge)                              0.00       0.00
+  clock network delay (ideal)                             0.00       0.00
+  clock uncertainty                                       0.05       0.05
+  engine/u_kse/u_mm/u_arr/u_weights/g_side.u_side/g_bank[0].g_macro[1].u_ram/CLK (RAMSP128X16)
+                                                          0.00       0.05 r
+  library hold time                                       0.42       0.47
+  data required time                                                 0.47
+  --------------------------------------------------------------------------
+  data required time                                                 0.47
+  data arrival time                                                 -0.47
+  --------------------------------------------------------------------------
+  slack (MET)                                                        0.00
+
+
+  Startpoint: engine/u_kse/u_mm/u_arr/u_weights/wr_data_reg[68]
+              (rising edge-triggered flip-flop clocked by core_clk)
+  Endpoint: engine/u_kse/u_mm/u_arr/u_weights/g_side.u_side/g_bank[0].g_macro[1].u_ram
+            (rising edge-triggered flip-flop clocked by core_clk)
+  Path Group: core_clk
+  Path Type: min
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock core_clk (rise edge)                              0.00       0.00
+  clock network delay (ideal)                             0.00       0.00
+  engine/u_kse/u_mm/u_arr/u_weights/wr_data_reg[68]/CK (DQV0_12TR40)
+                                                          0.00       0.00 r
+  engine/u_kse/u_mm/u_arr/u_weights/wr_data_reg[68]/Q (DQV0_12TR40)
+                                                          0.29       0.29 f
+  engine/u_kse/u_mm/u_arr/u_weights/g_side.u_side/wr_data[68] (k64_skew_plane_2_2_12_0)
+                                                          0.00       0.29 f
+  engine/u_kse/u_mm/u_arr/u_weights/g_side.u_side/U257/ZN (AOI21V0_12TR40)
+                                                          0.11       0.40 r
+  engine/u_kse/u_mm/u_arr/u_weights/g_side.u_side/U264/ZN (OAI211V0_12TR40)
+                                                          0.07       0.47 f
+  engine/u_kse/u_mm/u_arr/u_weights/g_side.u_side/g_bank[0].g_macro[1].u_ram/D[4] (RAMSP128X16)
+                                                          0.00       0.47 f
+  data arrival time                                                  0.47
+
+  clock core_clk (rise edge)                              0.00       0.00
+  clock network delay (ideal)                             0.00       0.00
+  clock uncertainty                                       0.05       0.05
+  engine/u_kse/u_mm/u_arr/u_weights/g_side.u_side/g_bank[0].g_macro[1].u_ram/CLK (RAMSP128X16)
+                                                          0.00       0.05 r
+  library hold time                                       0.42       0.47
+  data required time                                                 0.47
+  --------------------------------------------------------------------------
+  data required time                                                 0.47
+  data arrival time                                                 -0.47
+  --------------------------------------------------------------------------
+  slack (MET)                                                        0.00
+
+
+  Startpoint: engine/u_kse/u_mm/u_arr/u_weights/wr_data_reg[148]
+              (rising edge-triggered flip-flop clocked by core_clk)
+  Endpoint: engine/u_kse/u_mm/u_arr/u_weights/u_primary/g_bank[2].g_macro[0].u_ram
+            (rising edge-triggered flip-flop clocked by core_clk)
+  Path Group: core_clk
+  Path Type: min
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock core_clk (rise edge)                              0.00       0.00
+  clock network delay (ideal)                             0.00       0.00
+  engine/u_kse/u_mm/u_arr/u_weights/wr_data_reg[148]/CK (DQV0_12TR40)
+                                                          0.00       0.00 r
+  engine/u_kse/u_mm/u_arr/u_weights/wr_data_reg[148]/Q (DQV0_12TR40)
+                                                          0.29       0.29 f
+  engine/u_kse/u_mm/u_arr/u_weights/u_primary/wr_data[148] (k64_skew_plane_4_3_0_0)
+                                                          0.00       0.29 f
+  engine/u_kse/u_mm/u_arr/u_weights/u_primary/U722/ZN (AOI21V0_12TR40)
+                                                          0.11       0.40 r
+  engine/u_kse/u_mm/u_arr/u_weights/u_primary/U723/ZN (OAI211V0_12TR40)
+                                                          0.07       0.47 f
+  engine/u_kse/u_mm/u_arr/u_weights/u_primary/g_bank[2].g_macro[0].u_ram/D[12] (RAMSP128X16)
+                                                          0.00       0.47 f
+  data arrival time                                                  0.47
+
+  clock core_clk (rise edge)                              0.00       0.00
+  clock network delay (ideal)                             0.00       0.00
+  clock uncertainty                                       0.05       0.05
+  engine/u_kse/u_mm/u_arr/u_weights/u_primary/g_bank[2].g_macro[0].u_ram/CLK (RAMSP128X16)
+                                                          0.00       0.05 r
+  library hold time                                       0.42       0.47
+  data required time                                                 0.47
+  --------------------------------------------------------------------------
+  data required time                                                 0.47
+  data arrival time                                                 -0.47
+  --------------------------------------------------------------------------
+  slack (MET)                                                        0.00
+
+
+  Startpoint: engine/u_kse/u_mm/u_arr/u_weights/wr_data_reg[148]
+              (rising edge-triggered flip-flop clocked by core_clk)
+  Endpoint: engine/u_kse/u_mm/u_arr/u_weights/u_primary/g_bank[2].g_macro[0].u_ram
+            (rising edge-triggered flip-flop clocked by core_clk)
+  Path Group: core_clk
+  Path Type: min
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock core_clk (rise edge)                              0.00       0.00
+  clock network delay (ideal)                             0.00       0.00
+  engine/u_kse/u_mm/u_arr/u_weights/wr_data_reg[148]/CK (DQV0_12TR40)
+                                                          0.00       0.00 r
+  engine/u_kse/u_mm/u_arr/u_weights/wr_data_reg[148]/Q (DQV0_12TR40)
+                                                          0.29       0.29 f
+  engine/u_kse/u_mm/u_arr/u_weights/u_primary/wr_data[148] (k64_skew_plane_4_3_0_0)
+                                                          0.00       0.29 f
+  engine/u_kse/u_mm/u_arr/u_weights/u_primary/U722/ZN (AOI21V0_12TR40)
+                                                          0.11       0.40 r
+  engine/u_kse/u_mm/u_arr/u_weights/u_primary/U2117/ZN (OAI211V0_12TR40)
+                                                          0.07       0.47 f
+  engine/u_kse/u_mm/u_arr/u_weights/u_primary/g_bank[2].g_macro[0].u_ram/D[4] (RAMSP128X16)
+                                                          0.00       0.47 f
+  data arrival time                                                  0.47
+
+  clock core_clk (rise edge)                              0.00       0.00
+  clock network delay (ideal)                             0.00       0.00
+  clock uncertainty                                       0.05       0.05
+  engine/u_kse/u_mm/u_arr/u_weights/u_primary/g_bank[2].g_macro[0].u_ram/CLK (RAMSP128X16)
+                                                          0.00       0.05 r
+  library hold time                                       0.42       0.47
+  data required time                                                 0.47
+  --------------------------------------------------------------------------
+  data required time                                                 0.47
+  data arrival time                                                 -0.47
+  --------------------------------------------------------------------------
+  slack (MET)                                                        0.00
+
+
+1

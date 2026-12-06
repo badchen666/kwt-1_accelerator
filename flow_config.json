@@ -1,0 +1,16 @@
+{
+  "macros": 6,
+  "read_groups": 3,
+  "ln": 2,
+  "sm": 2,
+  "sums": 8,
+  "shared_activation": true,
+  "post": 8,
+  "release_on_commit": false,
+  "dot_icg": true,
+  "isolate_modes": true,
+  "weight_capture_icg": true,
+  "l00_prefix": true,
+  "host_prefix": true,
+  "reuse_b": "all"
+}

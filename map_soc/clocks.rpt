@@ -1,0 +1,29 @@
+ 
+****************************************
+Report : clocks
+Design : e203_soc_top
+Version: O-2018.06-SP1
+Date   : Sun Dec  6 16:54:30 2026
+****************************************
+
+Attributes:
+    d - dont_touch_network
+    f - fix_hold
+    p - propagated_clock
+    G - generated_clock
+    g - lib_generated_clock
+
+Clock          Period   Waveform            Attrs     Sources
+--------------------------------------------------------------------------------
+hf_ai            6.67   {0 3.33333}         G f       {u_k64_bridge/clk}
+hf_input         6.67   {0 3.33333}         f         {hfextclk}
+jtag_input     100.00   {0 50}              f         {io_pads_jtag_TCK_i_ival}
+lf_input      30517.58  {0 15258.8}         f         {lfextclk}
+--------------------------------------------------------------------------------
+
+Generated     Master         Generated      Master         Waveform
+Clock         Source         Source         Clock          Modification
+--------------------------------------------------------------------------------
+hf_ai         hfextclk       {u_k64_bridge/clk} hf_input   divide_by(1)
+--------------------------------------------------------------------------------
+1
