@@ -1,0 +1,90 @@
+{
+  "config": "ABCD",
+  "timing": {
+    "status": "MX33_DUAL_ROUTE_MAPPED_WITH_NATIVE_REPORTS",
+    "mapping": "/home/user005/work/mx33_icg_opt_20261205/8b8c/ABCD/soc_map_ss_repair_cones",
+    "DDC_sha256": "0f06f72f7c8e093601ea253bcc7092558c6c41d38b1b667241fa0376e4aa5929",
+    "macro_counts": {
+      "RAMSP128X16": 198,
+      "RAMTP128X16": 14,
+      "RAMSP4KX64": 24,
+      "RAMSP8KX32": 4,
+      "ROM1KX32": 1
+    },
+    "macro_clocks": 255,
+    "physical_cores": 8,
+    "timing": {
+      "max": 5.81741e-05,
+      "min": 0.00145483,
+      "clocks": 5.0,
+      "registers": 64770.0
+    },
+    "timing_groups": [
+      [
+        "max",
+        "sram_write_clk",
+        "2.50299"
+      ],
+      [
+        "max",
+        "hf_ai",
+        "5.81741e-05"
+      ],
+      [
+        "max",
+        "jtag_input",
+        "48.0875"
+      ],
+      [
+        "max",
+        "lf_input",
+        "30512.4"
+      ],
+      [
+        "max",
+        "hf_input",
+        "0.00192213"
+      ],
+      [
+        "min",
+        "sram_write_clk",
+        "3.12679"
+      ],
+      [
+        "min",
+        "hf_ai",
+        "0.00145483"
+      ],
+      [
+        "min",
+        "jtag_input",
+        "0.186668"
+      ],
+      [
+        "min",
+        "lf_input",
+        "0.156298"
+      ],
+      [
+        "min",
+        "hf_input",
+        "0.00420493"
+      ]
+    ],
+    "timing_pass": true,
+    "platform_ICG_count": 523,
+    "area_um2": {
+      "engine": 1241145.647726296,
+      "added_interface": 22521.9548499996,
+      "shared_SRAM": 1475275.6249919995,
+      "cpu_platform": 1224710.54809637
+    },
+    "accelerator_budget_mm2": 1.2636676025762956,
+    "full_SoC_mm2": 3.963653775664665,
+    "leaf_inventory_sha256": "2b5bade3030c6c5fe616fb8325594c1569f16f60ed8bb70619487a308b886541",
+    "leaf_groups_sha256": "aa6e3576cce8a3c93b1122d68d57708e7583ccd758d82f528796d4c29c704e0f",
+    "standalone_AI_sha256": "730e51657bc6b024f06db592a102d65a8076c96917f6756eaa777e11645a9ddd",
+    "namespace_identity_sha256": "d1a5c7f29c3c30c197d09b737596465bfaf344a958696969e22bf4fcfc11c5a3"
+  },
+  "mapping_path": "/home/user005/work/mx33_icg_opt_20261205/8b8c/ABCD/soc_map_ss_repair_cones"
+}

@@ -1,0 +1,304 @@
+{
+  "config": "ABCD",
+  "timing": {
+    "status": "MX33_DUAL_ROUTE_MAPPED_WITH_NATIVE_REPORTS",
+    "mapping": "/home/user005/work/mx33_icg_opt_20261205/8b8c/ABCD/soc_map_ss_repair_cones",
+    "DDC_sha256": "0f06f72f7c8e093601ea253bcc7092558c6c41d38b1b667241fa0376e4aa5929",
+    "macro_counts": {
+      "RAMSP128X16": 198,
+      "RAMTP128X16": 14,
+      "RAMSP4KX64": 24,
+      "RAMSP8KX32": 4,
+      "ROM1KX32": 1
+    },
+    "macro_clocks": 255,
+    "physical_cores": 8,
+    "timing": {
+      "max": 5.81741e-05,
+      "min": 0.00145483,
+      "clocks": 5.0,
+      "registers": 64770.0
+    },
+    "timing_groups": [
+      [
+        "max",
+        "sram_write_clk",
+        "2.50299"
+      ],
+      [
+        "max",
+        "hf_ai",
+        "5.81741e-05"
+      ],
+      [
+        "max",
+        "jtag_input",
+        "48.0875"
+      ],
+      [
+        "max",
+        "lf_input",
+        "30512.4"
+      ],
+      [
+        "max",
+        "hf_input",
+        "0.00192213"
+      ],
+      [
+        "min",
+        "sram_write_clk",
+        "3.12679"
+      ],
+      [
+        "min",
+        "hf_ai",
+        "0.00145483"
+      ],
+      [
+        "min",
+        "jtag_input",
+        "0.186668"
+      ],
+      [
+        "min",
+        "lf_input",
+        "0.156298"
+      ],
+      [
+        "min",
+        "hf_input",
+        "0.00420493"
+      ]
+    ],
+    "timing_pass": true,
+    "platform_ICG_count": 523,
+    "area_um2": {
+      "engine": 1241145.647726296,
+      "added_interface": 22521.9548499996,
+      "shared_SRAM": 1475275.6249919995,
+      "cpu_platform": 1224710.54809637
+    },
+    "accelerator_budget_mm2": 1.2636676025762956,
+    "full_SoC_mm2": 3.963653775664665,
+    "leaf_inventory_sha256": "2b5bade3030c6c5fe616fb8325594c1569f16f60ed8bb70619487a308b886541",
+    "leaf_groups_sha256": "aa6e3576cce8a3c93b1122d68d57708e7583ccd758d82f528796d4c29c704e0f",
+    "standalone_AI_sha256": "730e51657bc6b024f06db592a102d65a8076c96917f6756eaa777e11645a9ddd",
+    "namespace_identity_sha256": "d1a5c7f29c3c30c197d09b737596465bfaf344a958696969e22bf4fcfc11c5a3"
+  },
+  "power": {
+    "status": "JOINT_NATIVE_POWER_PILOT_AUDITED",
+    "DDC_sha256": "0f06f72f7c8e093601ea253bcc7092558c6c41d38b1b667241fa0376e4aa5929",
+    "ROM_sha256": "892a68974002c21bb1188223f5d58acc850578b1cd824d5a460f01a3a0cfa60d",
+    "windows": 1,
+    "seconds": 0.013720307352682001,
+    "throughput_tasks_s": 72.88466462848758,
+    "full_SoC_mW": 23.9513,
+    "energy_per_inference_uJ": 328.6191974962924,
+    "group_mW": {
+      "cpu_platform": 4.970432257871697,
+      "engine": 11.467793297026518,
+      "added_interface": 0.6535063644753358,
+      "shared_SRAM": 6.85977578
+    },
+    "scoped_mW": {
+      "residual_add": 0.1238757441369191,
+      "softmax_probability_cache": 0.05292368755480001,
+      "whole_ffn": 1.1339598459322158,
+      "ffn_add": 0.12301432494516604,
+      "ffn_activation": 0.21118679757467967
+    },
+    "macro_activity_checks": 510,
+    "qualified_macro_count": 241,
+    "temperature_C": 125,
+    "standard_cell_voltage_V": 0.99,
+    "prelayout": true,
+    "rows": [
+      {
+        "task": 0,
+        "seconds": 0.013720307352682001,
+        "full_SoC": {
+          "internal_mW": 15.8105,
+          "switching_mW": 2.9706,
+          "leakage_mW": 5.1702,
+          "dynamic_mW": 18.7811,
+          "total_mW": 23.9513
+        },
+        "groups": {
+          "cpu_platform": {
+            "cells": 43087,
+            "area_mm2": 1.2247105480949767,
+            "internal_mW": 2.4904682687672746,
+            "switching_mW": 0.9025416891039264,
+            "leakage_mW": 1.5774223000004957,
+            "dynamic_mW": 3.393009957871201,
+            "total_mW": 4.970432257871697
+          },
+          "engine": {
+            "cells": 292797,
+            "area_mm2": 1.2411456477248384,
+            "internal_mW": 8.001781083120695,
+            "switching_mW": 1.9024095139068238,
+            "leakage_mW": 1.563602699998998,
+            "dynamic_mW": 9.904190597027519,
+            "total_mW": 11.467793297026518
+          },
+          "added_interface": {
+            "cells": 5620,
+            "area_mm2": 0.022521954850000532,
+            "internal_mW": 0.46606303089920637,
+            "switching_mW": 0.16526353357612972,
+            "leakage_mW": 0.022179799999999708,
+            "dynamic_mW": 0.6313265644753361,
+            "total_mW": 0.6535063644753358
+          },
+          "shared_SRAM": {
+            "cells": 16,
+            "area_mm2": 1.4752756249920003,
+            "internal_mW": 4.8527,
+            "switching_mW": 0.00033978000000000003,
+            "leakage_mW": 2.006736,
+            "dynamic_mW": 4.85303978,
+            "total_mW": 6.85977578
+          }
+        },
+        "scoped": {
+          "residual_add": {
+            "area_rows": 2620,
+            "internal_mW": 0.09336948029541911,
+            "switching_mW": 0.026813863841499995,
+            "leakage_mW": 0.0036923999999999933,
+            "total_mW": 0.1238757441369191
+          },
+          "softmax_probability_cache": {
+            "area_rows": 254,
+            "internal_mW": 0.042190929202799994,
+            "switching_mW": 0.0005533583520000002,
+            "leakage_mW": 0.01017940000000002,
+            "total_mW": 0.052923687554800015
+          },
+          "whole_ffn": {
+            "area_rows": 17124,
+            "internal_mW": 0.8775082269974932,
+            "switching_mW": 0.12656501893470928,
+            "leakage_mW": 0.12988660000001329,
+            "total_mW": 1.1339598459322158
+          },
+          "ffn_add": {
+            "area_rows": 2884,
+            "internal_mW": 0.09472561111455612,
+            "switching_mW": 0.023685213830609998,
+            "leakage_mW": 0.004603499999999927,
+            "total_mW": 0.12301432494516604
+          },
+          "ffn_activation": {
+            "area_rows": 7740,
+            "internal_mW": 0.13594224913349984,
+            "switching_mW": 0.06643034844118015,
+            "leakage_mW": 0.008814199999999685,
+            "total_mW": 0.21118679757467967
+          }
+        },
+        "coverage": {
+          "Nets": {
+            "user": 123104,
+            "default": 18880,
+            "propagated": 220985,
+            "total": 362969
+          },
+          "Ports": {
+            "user": 421,
+            "default": 0,
+            "propagated": 0,
+            "total": 421
+          },
+          "Pins": {
+            "user": 421579,
+            "default": 108180,
+            "propagated": 738608,
+            "total": 1268367
+          }
+        },
+        "macro_input_annotation_flags": {
+          "true": 14298
+        },
+        "dut_measured_clocks": {
+          "residual_paths[1].path.adder": {
+            "gated_high_fraction": 0.07405374945987546,
+            "gated_edges": 609624
+          },
+          "residual_paths[0].path.adder": {
+            "gated_high_fraction": 0.03916288172851792,
+            "gated_edges": 322396
+          },
+          "arithmetic[1].activation": {
+            "gated_high_fraction": 0.041504666471388084,
+            "gated_edges": 341674
+          },
+          "arithmetic[1].add": {
+            "gated_high_fraction": 0.042602066791291034,
+            "gated_edges": 350708
+          },
+          "arithmetic[0].activation": {
+            "gated_high_fraction": 0.041504666471388084,
+            "gated_edges": 341674
+          },
+          "arithmetic[0].add": {
+            "gated_high_fraction": 0.042602066791291034,
+            "gated_edges": 350708
+          }
+        },
+        "directly_calibrated_FFN_pins": 44,
+        "directly_calibrated_residual_pins": 16,
+        "matched_macro_pins": 510,
+        "new_probability_macro_pins": {
+          "u_kwt_engine/compute/layer/main/score/softmax/payload_banks[1].probability_cache/low_bits/banks[0].lanes[0].sp.small_macro.memory/CLK": {
+            "toggle_per_ns": 0.29999998500000075,
+            "probability": 0.5000000749999962,
+            "flag": "true"
+          },
+          "u_kwt_engine/compute/layer/main/score/softmax/payload_banks[1].probability_cache/low_bits/banks[0].lanes[0].sp.small_macro.memory/CEN": {
+            "toggle_per_ns": 0.0006926958526291461,
+            "probability": 0.9595927399096036,
+            "flag": "true"
+          },
+          "u_kwt_engine/compute/layer/main/score/softmax/payload_banks[0].probability_cache/low_bits/banks[0].lanes[0].sp.small_macro.memory/CLK": {
+            "toggle_per_ns": 0.29999998500000075,
+            "probability": 0.5000000749999962,
+            "flag": "true"
+          },
+          "u_kwt_engine/compute/layer/main/score/softmax/payload_banks[0].probability_cache/low_bits/banks[0].lanes[0].sp.small_macro.memory/CEN": {
+            "toggle_per_ns": 0.0006909466206780623,
+            "probability": 0.9261124386918466,
+            "flag": "true"
+          }
+        },
+        "ROM_sha256": "892a68974002c21bb1188223f5d58acc850578b1cd824d5a460f01a3a0cfa60d",
+        "DDC_sha256": "0f06f72f7c8e093601ea253bcc7092558c6c41d38b1b667241fa0376e4aa5929",
+        "independent_review_sha256": "9c423b288ae3bab96938a6c769504237ff56356c5a67696975f33b221b702139",
+        "original_platform_models": {
+          "RAMSP8KX32": {
+            "original_liberty": "/home/user005/asic_lib/platform_hbirdv2_original/rtl/e203/mem_gen/RAMSP8KX32/lib/RAMSP8KX32_ss_0p99v_0p99v_125c.lib",
+            "SHA256": "39c1a361a787f4d9b3ba9b623f55007dcc6c0f48c94edd411ede098097c0ac96",
+            "native_library": "RAMSP8KX32_ss_0p99v_0p99v_125c",
+            "native_memory_handle": "/home/user005/asic_lib/platform_hbirdv2_original/rtl/e203/mem_gen/RAMSP8KX32/lib/RAMSP8KX32_ss_0p99v_0p99v_125c.db",
+            "handle_file_exists": false
+          },
+          "ROM1KX32": {
+            "original_liberty": "/home/user005/asic_lib/platform_hbirdv2_original/rtl/e203/mem_gen/ROM1KX32/lib/ROM1KX32_ss_0p99v_0p99v_125c.lib",
+            "SHA256": "d88ba0e5b0ab514c97af4539cda82f20f92cf66de8d35260ac19c7912cec0824",
+            "native_library": "ROM1KX32_ss_0p99v_0p99v_125c",
+            "native_memory_handle": "/home/user005/asic_lib/platform_hbirdv2_original/rtl/e203/mem_gen/ROM1KX32/lib/ROM1KX32_ss_0p99v_0p99v_125c.db",
+            "handle_file_exists": false
+          }
+        }
+      }
+    ]
+  },
+  "mapping_path": "/home/user005/work/mx33_icg_opt_20261205/8b8c/ABCD/soc_map_ss_repair_cones",
+  "power_path": "/home/user005/work/mx33_icg_opt_20261205/8b8c/ABCD/power_soc_map_ss_repair_cones/pilot.json",
+  "control_polarity": {
+    "assignment_sha256": "f0a9caf60f9e19bb587d88b1e603c8a8fa7d59efd841a1ff7f96275e79576a93",
+    "readback_sha256": "0e0162678f7c30d717a78411731c9c8a281569ff0b600fe4fd70ec5fe7d2c80d"
+  }
+}

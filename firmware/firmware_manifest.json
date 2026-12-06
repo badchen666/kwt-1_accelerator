@@ -1,0 +1,111 @@
+{
+  "tasks": 1,
+  "options": {
+    "unroll": 16,
+    "group": "2",
+    "prefetch": 8,
+    "ln2_early": false,
+    "wait_without_done_poll": false,
+    "stream_x": 32,
+    "fast_address": true,
+    "counted_bulk": true,
+    "order": [
+      0,
+      1,
+      2,
+      4,
+      5,
+      7,
+      9,
+      10,
+      3,
+      6,
+      8
+    ]
+  },
+  "ROM_sha256": "892a68974002c21bb1188223f5d58acc850578b1cd824d5a460f01a3a0cfa60d",
+  "frozen_ROM_sha256": "c5e8e64ba0ee19c9d45222de678b3fe15cb2dfe96ec9438e05c16f0f3435c8cf",
+  "frozen_generator_reproduced": true,
+  "instructions": 878,
+  "segment_layout": [
+    [
+      "WQ",
+      0,
+      4224
+    ],
+    [
+      "WK",
+      4224,
+      4224
+    ],
+    [
+      "WV",
+      8448,
+      4224
+    ],
+    [
+      "Wo",
+      12672,
+      4224
+    ],
+    [
+      "bc",
+      50688,
+      256
+    ],
+    [
+      "LN1",
+      52224,
+      512
+    ],
+    [
+      "W1",
+      16896,
+      16896
+    ],
+    [
+      "b1",
+      50944,
+      1024
+    ],
+    [
+      "W2",
+      33792,
+      16896
+    ],
+    [
+      "b2",
+      51968,
+      256
+    ],
+    [
+      "LN2",
+      52736,
+      512
+    ]
+  ],
+  "R0_ROM_sha256": "574311b915dea5985ce531128c21c5726a7ea4b870cdbf4dbc773f3d9f3fe3d3",
+  "early_q_firmware": true,
+  "host_order": [
+    0,
+    1,
+    11,
+    12,
+    13,
+    2,
+    4,
+    5,
+    7,
+    9,
+    10,
+    3,
+    6,
+    8
+  ],
+  "cold_published_x_rows": [
+    1,
+    32,
+    64,
+    99
+  ]
+}
